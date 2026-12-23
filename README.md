@@ -39,6 +39,7 @@ Moving uses Google's Tasks MCP server (`tasksmcp.googleapis.com`), because the T
 | `extension/shared` | logic without browser state, covered by tests |
 | `extension/ui`, `extension/pages` | toolbar menu, settings page and their parts |
 | `server` | the sign-in server and privacy policy |
+| `apps-script` | the optional Google script that moves tasks nightly with the computer off |
 
 Everything that depends on how Calendar labels its page is in `extension/shared/calendar-format.js`, apart from the `[data-eventchip]` and `[role="dialog"]` checks in `extension/content/details-popup.js`.
 
