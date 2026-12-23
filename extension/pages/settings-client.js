@@ -13,6 +13,12 @@ function field(name, label, value, type, placeholder) {
   });
 }
 
+function useHint({ hasServer }) {
+  const hint = "Press Connect again afterwards.";
+
+  return hasServer ? `${hint} Save both fields empty to use one-click sign-in.` : hint;
+}
+
 export function clientSection({ client }, actions) {
   const save = element("button", {
     type: "button", class: "tonal", "data-focus": "saveClient", text: "Save",
@@ -31,5 +37,5 @@ export function clientSection({ client }, actions) {
     settingRow("Redirect address", `Add this to your Google client: ${client.redirectUri}`, copy),
     settingRow("Client ID", "From your Google Cloud web client", field("clientId", "Client ID", client.clientId, "text", "")),
     settingRow("Client secret", "Stays in this browser", field("clientSecret", "Client secret", "", "password", client.hasSecret ? "Saved" : "")),
-    settingRow("Use this client", "Press Connect again afterwards", save));
+    settingRow("Use this client", useHint(client), save));
 }
