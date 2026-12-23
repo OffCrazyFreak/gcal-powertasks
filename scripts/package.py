@@ -30,7 +30,10 @@ def main():
     manifest = json.loads((SOURCE / "manifest.json").read_text())
     (ROOT / "dist").mkdir(exist_ok=True)
     # Chrome's and Edge's stores assign their own id; "key" only fixes the id of an unpacked copy.
-    build("chrome", {key: value for key, value in manifest.items() if key != "key"})
+    chromium = {key: value for key, value in manifest.items() if key != "key"}
+    # Edge's store refuses Firefox's "background.scripts".
+    chromium["background"] = {key: value for key, value in manifest["background"].items() if key != "scripts"}
+    build("chrome", chromium)
     build("firefox", manifest)
 
 
