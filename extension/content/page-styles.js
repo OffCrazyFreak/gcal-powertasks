@@ -6,8 +6,8 @@ const PAGE_CSS = `
   font:14px/20px "Google Sans",Roboto,system-ui,sans-serif}
 .powertasks-toast p{flex:1 1 100%;margin:0}
 .powertasks-toast button{border:0;border-radius:20px;padding:6px 12px;background:none;color:#a8c7fa;font:500 14px/20px inherit;cursor:pointer}
-.powertasks-row{padding:8px 16px 12px;font:14px/20px "Google Sans",Roboto,system-ui,sans-serif}
-.powertasks-row>button{display:flex;align-items:center;gap:10px;border:0;padding:4px 0;background:none;color:inherit;font:inherit;cursor:pointer}
+.powertasks-row{padding:4px 16px 8px 21px;font:14px/20px "Google Sans",Roboto,system-ui,sans-serif}
+.powertasks-row>button{display:flex;align-items:center;gap:16px;border:0;padding:4px 0;background:none;color:inherit;font:inherit;cursor:pointer}
 .powertasks-row>button i{width:16px;height:16px;border-radius:50%}
 `;
 

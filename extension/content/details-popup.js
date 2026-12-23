@@ -10,6 +10,20 @@ function isVisible(node) {
   return node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden";
 }
 
+// The dialog is an invisible frame; the row goes inside its card, above the button bar.
+function insertIntoCard(dialog, row) {
+  const shown = (node) => [...node.children].filter((child) => child.offsetWidth > 0);
+  let column = dialog;
+  let parts = shown(column);
+
+  while (parts.length === 1) {
+    column = parts[0];
+    parts = shown(column);
+  }
+
+  column.insertBefore(row, parts.at(-1) ?? null);
+}
+
 // Calendar reuses popup nodes, so a mark must not outlive the task it was made for.
 function forget(dialog) {
   dialog.removeAttribute(DETAILS_MARK);
@@ -97,7 +111,7 @@ export function createDetailsPopup({ onPick, onClose }) {
       if (row?.dataset.task === `${task.id} ${colour}`) continue;
 
       row?.remove();
-      dialog.append(buildRow(task, colour, onPick));
+      insertIntoCard(dialog, buildRow(task, colour, onPick));
     }
 
     if (count < openCount) onClose();
