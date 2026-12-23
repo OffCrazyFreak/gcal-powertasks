@@ -31,7 +31,7 @@ export function redirectUri() {
 export async function describeClient() {
   const client = await readOwnClient();
 
-  return { clientId: client?.clientId ?? "", hasSecret: Boolean(client?.clientSecret), redirectUri: redirectUri() };
+  return { clientId: client?.clientId ?? "", hasSecret: Boolean(client?.clientSecret), hasServer: Boolean(BROKER.clientId), redirectUri: redirectUri() };
 }
 
 export async function saveClient({ clientId = "", clientSecret = "" }) {

@@ -26,7 +26,7 @@ export function clientSection({ client }, actions) {
     },
   });
 
-  return element("details", { open: isOpen ?? !client.hasSecret, ontoggle: (event) => { isOpen = event.target.open; } },
+  return element("details", { open: isOpen ?? (!client.hasSecret && !client.hasServer), ontoggle: (event) => { isOpen = event.target.open; } },
     element("summary", { text: "Advanced: your own Google client" }),
     settingRow("Redirect address", `Add this to your Google client: ${client.redirectUri}`, copy),
     settingRow("Client ID", "From your Google Cloud web client", field("clientId", "Client ID", client.clientId, "text", "")),
