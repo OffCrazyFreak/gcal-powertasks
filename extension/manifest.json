@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PowerTasks",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "minimum_chrome_version": "140",
   "description": "Colours Google Calendar tasks by their Google Tasks list.",
   "icons": {

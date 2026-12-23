@@ -11,6 +11,11 @@ async function loadClient() {
   return client;
 }
 
+// Google's terms ask that nothing of the user's is kept once access is taken back. Colours and settings stay.
+async function forgetAccount() {
+  await chrome.storage.local.remove(["refreshToken", "lists", "tasks", "sync", "lastMove", "firstDays", "moveError"]);
+}
+
 async function requestToken(fields) {
   const { clientId, clientSecret, tokenUrl } = await loadClient();
   // The sign-in server adds the id and secret itself.
@@ -19,7 +24,8 @@ async function requestToken(fields) {
   // An overloaded server answers with a web page rather than JSON.
   const data = await response.json().catch(() => ({ error: `the server answered ${response.status}` }));
 
-  if (data.error === "invalid_grant") await chrome.storage.local.remove("refreshToken");
+  // A refused sign-in code is only a failed attempt; a refused renewal means access is gone.
+  if (data.error === "invalid_grant" && fields.grant_type === "refresh_token") await forgetAccount();
   if (!response.ok) throw new Error(`Google sign-in failed: ${data.error_description ?? data.error}`);
 
   await chrome.storage.session.set({

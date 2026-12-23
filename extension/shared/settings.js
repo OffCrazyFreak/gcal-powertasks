@@ -3,6 +3,10 @@ import { isColour, PALETTE } from "./colours.js";
 export const STYLES = ["solid", "faded", "outline"];
 
 const FLAGS = ["enabled", "fadeFinished", "deadlineWarning", "singleTaskColours", "showFirstDay", "autoMove"];
+// Calendar's own event colours, ordered so neighbouring lists stand apart; later lists take the rest of the palette.
+const FIRST_COLOURS = ["#4285f4", "#0b8043", "#f4511e", "#8e24aa", "#f6bf26", "#039be5", "#e67c73", "#616161"];
+const LIST_COLOURS = [...FIRST_COLOURS, ...PALETTE.map(({ colour }) => colour).filter((colour) => !FIRST_COLOURS.includes(colour))];
+
 export const DEFAULTS = {
   enabled: true,
   style: "solid",
@@ -66,8 +70,7 @@ export function addNewLists(settings, lists) {
 
   if (!fresh.length) return settings;
 
-  // Five steps apart, so neighbouring lists do not look alike.
-  const entries = fresh.map(({ id }, index) => [id, { colour: PALETTE[((known + index) * 5) % PALETTE.length].colour, shown: true }]);
+  const entries = fresh.map(({ id }, index) => [id, { colour: LIST_COLOURS[(known + index) % LIST_COLOURS.length], shown: true }]);
 
   return { ...settings, lists: { ...settings.lists, ...Object.fromEntries(entries) } };
 }

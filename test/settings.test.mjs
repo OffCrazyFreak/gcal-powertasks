@@ -15,7 +15,7 @@ function fileWith(change) {
 }
 
 test("lists start with different colours and keep them after a rename", () => {
-  assert.notEqual(settings.lists["1"].colour, settings.lists["2"].colour);
+  assert.deepEqual([settings.lists["1"].colour, settings.lists["2"].colour], ["#4285f4", "#0b8043"]);
   assert.deepEqual(addNewLists(settings, [{ id: "1", title: "Renamed" }]).lists["1"], settings.lists["1"]);
 });
 
