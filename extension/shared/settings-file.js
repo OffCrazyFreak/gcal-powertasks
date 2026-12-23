@@ -1,0 +1,40 @@
+import { isColour } from "./colours.js";
+import { DEFAULTS, isRecord, normaliseSettings, STYLES } from "./settings.js";
+
+const APP = "gcal-powertasks";
+const VERSION = 1;
+
+export function exportSettings(settings) {
+  return JSON.stringify({ app: APP, version: VERSION, settings }, null, 2);
+}
+
+function readJson(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error("This file is not a settings file. Pick one exported from here.");
+  }
+}
+
+function isValidField(field, value) {
+  if (field === "style") return STYLES.includes(value);
+  if (field === "taskColours") return isRecord(value) && Object.values(value).every(isColour);
+  if (field !== "lists") return typeof value === "boolean";
+
+  return isRecord(value) && Object.values(value).every((list) => isColour(list?.colour) && typeof list.shown === "boolean");
+}
+
+export function importSettings(text) {
+  const file = readJson(text);
+
+  if (file?.app !== APP || !isRecord(file.settings)) {
+    throw new Error("This file is not a settings file. Pick one exported from here.");
+  }
+  if (file.version !== VERSION) throw new Error("This file comes from a different version of gCal PowerTasks.");
+
+  const broken = Object.keys(DEFAULTS).filter((field) => !isValidField(field, file.settings[field]));
+
+  if (broken.length) throw new Error(`This file has settings that cannot be read: ${broken.join(", ")}.`);
+
+  return normaliseSettings(file.settings);
+}

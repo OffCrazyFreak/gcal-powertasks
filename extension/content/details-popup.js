@@ -1,0 +1,127 @@
+import { CHIP_KEY_ATTRIBUTE, DETAILS_MARK, parseChipKey } from "../shared/calendar-format.js";
+import { colourFor } from "../shared/settings.js";
+import { createColourMenu } from "../ui/colour-menu.js";
+import { element } from "../ui/dom.js";
+
+const ROW = "powertasks-row";
+const CLICK_AGE = 5000;
+
+function isVisible(node) {
+  return node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden";
+}
+
+// The dialog is an invisible frame; the row goes inside its card, above the button bar.
+function insertIntoCard(dialog, row) {
+  const shown = (node) => [...node.children].filter((child) => child.offsetWidth > 0);
+  let column = dialog;
+  let parts = shown(column);
+
+  while (parts.length === 1) {
+    column = parts[0];
+    parts = shown(column);
+  }
+
+  // Not laid out yet: a later change to the page tries again.
+  if (!parts.length) return;
+  column.insertBefore(row, parts.at(-1));
+}
+
+// Calendar reuses popup nodes, so a mark must not outlive the task it was made for.
+function forget(dialog) {
+  dialog.removeAttribute(DETAILS_MARK);
+  dialog.querySelector(`.${ROW}`)?.remove();
+}
+
+function forgetAll() {
+  document.querySelectorAll(`[${DETAILS_MARK}]`).forEach(forget);
+}
+
+function buildRow(task, colour, onPick) {
+  const dot = element("i");
+  const menu = createColourMenu({ id: "details", value: colour, resetLabel: "Use the list colour", onPick: (next) => onPick(task.id, next) });
+  const toggle = element("button", {
+    type: "button",
+    "aria-expanded": "false",
+    onclick: () => {
+      menu.hidden = !menu.hidden;
+      toggle.setAttribute("aria-expanded", String(!menu.hidden));
+    },
+  }, dot, element("span", { text: "Task colour" }));
+
+  dot.style.background = colour ?? "";
+  menu.hidden = true;
+
+  return element("div", { class: ROW, "data-task": `${task.id} ${colour}` }, toggle, menu);
+}
+
+export function createDetailsPopup({ onPick, onClose }) {
+  let clicked = null;
+  let openCount = 0;
+
+  function noteClick(event) {
+    const target = event.target.closest?.(`[${CHIP_KEY_ATTRIBUTE}]`);
+
+    if (target?.closest("[data-eventchip]")) {
+      const key = target.getAttribute(CHIP_KEY_ATTRIBUTE);
+
+      clicked = { key, at: Date.now() };
+      forgetAll();
+    } else if (!event.target.closest?.('[role="dialog"]')) {
+      // Some other dialog, such as "Create", must not inherit the last task.
+      clicked = null;
+      forgetAll();
+    }
+  }
+
+  function keyFor(dialog) {
+    const own = [...dialog.querySelectorAll(`[${CHIP_KEY_ATTRIBUTE}]`)]
+      .map((node) => node.getAttribute(CHIP_KEY_ATTRIBUTE))
+      .find(parseChipKey);
+
+    return own ?? (clicked && Date.now() - clicked.at < CLICK_AGE ? clicked.key : null);
+  }
+
+  document.addEventListener("click", noteClick, true);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") noteClick(event);
+  }, true);
+
+  return function update({ settings, findTask }) {
+    // A dialog that lists chips is "+N more", not the details of one task.
+    const dialogs = [...document.querySelectorAll('[role="dialog"]')].filter((dialog) => !dialog.querySelector("[data-eventchip]"));
+    let count = 0;
+
+    for (const dialog of dialogs) {
+      if (!isVisible(dialog)) {
+        forget(dialog);
+        continue;
+      }
+
+      const key = keyFor(dialog);
+      const task = findTask(key) ?? findTask(null, dialog.getAttribute(DETAILS_MARK));
+      const row = dialog.querySelector(`.${ROW}`);
+
+      if (!task || !settings.enabled || !settings.singleTaskColours) {
+        row?.remove();
+        continue;
+      }
+
+      const colour = colourFor(task, settings);
+
+      count += 1;
+      dialog.setAttribute(DETAILS_MARK, task.id);
+      if (row?.dataset.task === `${task.id} ${colour}`) continue;
+
+      const focused = row?.contains(document.activeElement);
+      const next = buildRow(task, colour, onPick);
+
+      row?.remove();
+      insertIntoCard(dialog, next);
+      // Keeps focus inside the box, so Escape still closes it.
+      if (focused) next.querySelector("button").focus();
+    }
+
+    if (count < openCount) onClose();
+    openCount = count;
+  };
+}

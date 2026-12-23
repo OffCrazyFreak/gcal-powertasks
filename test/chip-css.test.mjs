@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { buildCss } from "../extension/shared/chip-css.js";
+import { DEFAULTS } from "../extension/shared/settings.js";
+
+const task = { id: "t", list: "l", done: false, deadline: "" };
+const lists = { l: { colour: "#4285f4", shown: true } };
+
+function css(overrides = {}, settings = {}, extra = {}) {
+  return buildCss({
+    matched: new Map([["tasks_a", { ...task, ...overrides }]]),
+    settings: { ...DEFAULTS, lists, ...settings },
+    today: "2026-05-10",
+    surface: "#ffffff",
+    ...extra,
+  });
+}
+
+test("an open task is filled with its list colour, only where Calendar colours", () => {
+  assert.ok(css().includes('[data-eventid="tasks_a"]'));
+  assert.ok(css().includes("background-color:#4285f4!important"));
+  assert.ok(css().includes('[style*="background-color"]'));
+});
+
+test("master switch off gives no rules", () => {
+  assert.equal(css({}, { enabled: false }), "");
+});
+
+test("a finished task looks different, unless fading is off", () => {
+  assert.ok(css({ done: true }).includes("line-through"));
+  assert.ok(!css({ done: true }, { fadeFinished: false }).includes("line-through"));
+  assert.ok(css({ done: true }, {}, { isSchedule: true }).includes("opacity"));
+});
+
+test("styles differ", () => {
+  const looks = ["solid", "faded", "outline"].map((style) => css({}, { style }));
+
+  assert.equal(new Set(looks).size, 3);
+});
+
+test("a passed deadline is marked, a future or finished one is not", () => {
+  assert.ok(css({ deadline: "2026-05-09" }).includes("#d93025"));
+  assert.ok(!css({ deadline: "2026-05-10" }).includes("#d93025"));
+  assert.ok(!css({ deadline: "2026-05-09", done: true }).includes("#d93025"));
+  assert.ok(!css({ deadline: "2026-05-09" }, { deadlineWarning: false }).includes("#d93025"));
+});
+
+test("a hidden list is hidden and a single-task colour wins", () => {
+  assert.ok(css({}, { lists: { l: { colour: "#4285f4", shown: false } } }).includes("display:none"));
+  assert.ok(css({}, { taskColours: { t: "#d50000" } }).includes("#d50000"));
+  assert.ok(!css({}, { taskColours: { t: "#d50000" }, singleTaskColours: false }).includes("#d50000"));
+});

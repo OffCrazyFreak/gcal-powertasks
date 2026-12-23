@@ -1,0 +1,13 @@
+body{width:356px}
+header,footer,li{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;padding:14px 16px}
+h1{font-size:16px}
+ul{list-style:none}
+li{padding:8px 16px}
+li b{font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li.off b,li.off .dot{opacity:.45}
+.eye{display:flex;color:var(--dim);border-radius:50%}
+footer{justify-content:space-between;padding:12px 8px 12px 16px;margin-top:8px}
+footer span{display:flex;align-items:center;gap:8px}
+footer u{width:8px;height:8px;border-radius:50%;background:#34a853}
+footer u.idle{background:var(--dim)}
