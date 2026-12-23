@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readClient, saveClient } from "../extension/background/client.js";
+import { readClient, saveClient, signInRoute } from "../extension/background/client.js";
 
 const server = { clientId: "app", tokenUrl: "https://example.test/token" };
 
@@ -35,4 +35,15 @@ test("a blank local file does not hide the sign-in server", async () => {
   fakeChrome({}, { clientId: "", clientSecret: "" });
 
   assert.equal(await readClient(server), server);
+});
+
+test("only the sign-in server's client, outside Firefox, comes back through our domain", () => {
+  const via = { callbackUrl: "https://example.test/oauth/callback" };
+  const at = (url) => (globalThis.chrome = { identity: { getRedirectURL: () => url } });
+
+  at("https://abc.chromiumapp.org/");
+  assert.deepEqual(signInRoute(via, "t"), { redirect: via.callbackUrl, state: "abc.t" });
+  assert.deepEqual(signInRoute({}, "t"), { redirect: "https://abc.chromiumapp.org/", state: "t" });
+  at("https://abc.extensions.allizom.org/");
+  assert.deepEqual(signInRoute(via, "t"), { redirect: "http://127.0.0.1/mozoauth2/abc", state: "t" });
 });

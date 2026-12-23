@@ -30,6 +30,15 @@ export function redirectUri() {
   return hostname.endsWith(".extensions.allizom.org") ? `http://127.0.0.1/mozoauth2/${hostname.split(".")[0]}` : url;
 }
 
+// Where Google sends the sign-in answer, and the state that lets the server pass it on.
+export function signInRoute(client, token) {
+  const own = redirectUri();
+
+  if (!client.callbackUrl || !own.endsWith(".chromiumapp.org/")) return { redirect: own, state: token };
+
+  return { redirect: client.callbackUrl, state: `${new URL(own).hostname.split(".")[0]}.${token}` };
+}
+
 export async function describeClient() {
   const client = await readOwnClient();
 

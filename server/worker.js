@@ -10,8 +10,12 @@ const FIELDS = {
   refresh_token: ["refresh_token"],
 };
 
+// The extension asks from its own origin and holds no permission for this server, so any origin may read.
+// That gives a website nothing: it would still need a sign-in code and its verifier, or a renewal token.
+const OPEN = { "Access-Control-Allow-Origin": "*" };
+
 function refuse(status, error) {
-  return Response.json({ error: "invalid_request", error_description: error }, { status });
+  return Response.json({ error: "invalid_request", error_description: error }, { status, headers: OPEN });
 }
 
 // Only the fields a grant needs go on to Google, and only for this extension's addresses.
@@ -25,9 +29,13 @@ function checkedFields(form, allowed) {
   return Object.fromEntries([["grant_type", grant], ...names.map((name) => [name, form.get(name)])]);
 }
 
+function allowedRedirects(env) {
+  return (env.ALLOWED_REDIRECTS ?? "").split(",").map((entry) => entry.trim());
+}
+
 async function exchange(request, env) {
   const form = new URLSearchParams(await request.text());
-  const fields = checkedFields(form, (env.ALLOWED_REDIRECTS ?? "").split(",").map((entry) => entry.trim()));
+  const fields = checkedFields(form, allowedRedirects(env));
 
   if (!fields) return refuse(400, "That is not a PowerTasks sign-in request.");
 
@@ -36,14 +44,30 @@ async function exchange(request, env) {
 
   return new Response(answer.body, {
     status: answer.status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...OPEN },
+  });
+}
+
+// Google only verifies addresses on a domain we own, so Chrome's and Edge's sign-in answer comes here
+// and is handed on. The state starts with the extension's id, and only listed extensions get it.
+function handOn(url, allowed) {
+  const [id] = (url.searchParams.get("state") ?? "").split(".");
+  const target = `https://${id}.chromiumapp.org/`;
+
+  if (!allowed.includes(target)) return refuse(400, "That is not a PowerTasks sign-in answer.");
+
+  return new Response(null, {
+    status: 302,
+    headers: { Location: `${target}${url.search}`, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
   });
 }
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
 
+    if (pathname === "/oauth/callback") return handOn(url, allowedRedirects(env));
     if (pathname === "/token") return request.method === "POST" ? exchange(request, env) : refuse(405, "Use POST.");
     if (Object.hasOwn(PAGES, pathname)) {
       return new Response(PAGES[pathname], { headers: { "Content-Type": "text/html; charset=utf-8" } });

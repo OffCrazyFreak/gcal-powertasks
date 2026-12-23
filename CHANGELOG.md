@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+- The website, terms, privacy policy and sign-in server moved to powertasks.app.
+
 ## 0.4.2
 
 - New lists get Google Calendar's colours.
