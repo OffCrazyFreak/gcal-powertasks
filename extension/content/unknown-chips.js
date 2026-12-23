@@ -16,16 +16,24 @@ export function createUnknownChips({ onSettled }) {
   let isBusy = false;
   let timer = 0;
 
+  async function match(batch) {
+    const chips = batch.map((chip) => ({ key: chip.key, text: chipText(chip) }));
+    const found = await matchByTitle(chips);
+
+    for (const [key, hit] of Object.entries(found)) byTitle.set(key, hit);
+  }
+
   async function readAndMatch(batch) {
+    // The saved tasks answer at once; the fresh read below corrects them.
+    await match(batch);
+    onSettled();
+
     const wait = await ask("refresh");
 
     if (wait > 0) return wait;
 
-    const chips = batch.map((chip) => ({ key: chip.key, text: chipText(chip) }));
-    const found = await matchByTitle(chips);
-
-    for (const [key, taskId] of Object.entries(found)) byTitle.set(key, taskId);
-    for (const chip of chips) settled.set(chip.key, chip);
+    await match(batch);
+    for (const chip of batch) settled.set(chip.key, { key: chip.key, text: chipText(chip) });
     onSettled();
 
     return 0;
@@ -73,7 +81,7 @@ export function createUnknownChips({ onSettled }) {
 
       if (isSame) return;
       byTitle.clear();
-      for (const [key, taskId] of Object.entries(found)) byTitle.set(key, taskId);
+      for (const [key, hit] of Object.entries(found)) byTitle.set(key, hit);
       onSettled();
     },
     // Timed blocks share their prefix with other things, so they never count as lost.

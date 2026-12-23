@@ -38,7 +38,7 @@ function render(isForced = false) {
   const { pathname } = location;
   const signature = [pathname, dayKey(new Date()), ...chips.map(({ key }) => key)].join(" ");
 
-  updatePopup({ settings: data.settings, findTask: (key, id) => byId.get(id ?? unknown.byTitle.get(key)) ?? taskForChip(key, byForm) });
+  updatePopup({ settings: data.settings, findTask: (key, id) => byId.get(id ?? unknown.byTitle.get(key)?.id) ?? taskForChip(key, byForm) });
   if (!isForced && signature === drawn) return;
   drawn = signature;
 

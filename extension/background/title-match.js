@@ -74,11 +74,11 @@ export function matchByTitle(chips, tasks, language) {
       return rest !== null && saysDay(rest, due, formats);
     });
 
-    if (found.length === 1) return [[key, found[0][0]]];
+    if (found.length === 1) return [[key, { id: found[0][0] }]];
 
     // Several on one day, or none: a copy from the only list that owns the title will do.
     const copy = sameSeries(label, found.length ? found : named);
 
-    return copy ? [[key, copy]] : [];
+    return copy ? [[key, { id: copy, isCopy: true }]] : [];
   }));
 }

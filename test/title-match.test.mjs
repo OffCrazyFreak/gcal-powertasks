@@ -7,8 +7,8 @@ const tasks = { a: { title: "Buy milk", due: "2026-01-01" }, b: { title: "Call",
 const match = (text, known = tasks) => matchByTitle([{ key: "k", text }], known, "en");
 
 test("title and day together match, in either day order", () => {
-  assert.deepEqual(match("task: Buy milk, 1 January 2026"), { k: "a" });
-  assert.deepEqual(match("task: Buy milk, January 1, 2026"), { k: "a" });
+  assert.deepEqual(match("task: Buy milk, 1 January 2026"), { k: { id: "a" } });
+  assert.deepEqual(match("task: Buy milk, January 1, 2026"), { k: { id: "a" } });
 });
 
 test("another copy of a repeating task takes its list, from an open copy", () => {
@@ -17,7 +17,7 @@ test("another copy of a repeating task takes its list, from an open copy", () =>
     next: { title: "Pay rent", due: "2026-02-01", list: "l", done: false },
   };
 
-  assert.deepEqual(match("task: Pay rent, 1 March 2026", known), { k: "next" });
+  assert.deepEqual(match("task: Pay rent, 1 March 2026", known), { k: { id: "next", isCopy: true } });
   assert.deepEqual(match("task: Pay rent, 1 March 2026", { ...known, other: { ...known.next, list: "m" } }), {});
 });
 
@@ -25,7 +25,7 @@ test("two copies on the same day match when one list owns both", () => {
   const done = { title: "Pay rent", due: "2026-01-01", list: "l", done: true };
   const known = { done, open: { ...done, done: false } };
 
-  assert.deepEqual(match("task: Pay rent, 1 January 2026", known), { k: "open" });
+  assert.deepEqual(match("task: Pay rent, 1 January 2026", known), { k: { id: "open", isCopy: true } });
   assert.deepEqual(match("task: Pay rent, 1 January 2026", { done, open: { ...known.open, list: "m" } }), {});
 });
 
@@ -38,7 +38,7 @@ test("a short title does not match a longer one", () => {
   const known = { a: { title: "Call", due: "2026-01-01" }, b: { title: "task", due: "2026-01-01" } };
 
   assert.deepEqual(match("task: Call mom, 1 January 2026; Call mom", known), {});
-  assert.deepEqual(match("task: Call, 1 January 2026", known), { k: "a" });
+  assert.deepEqual(match("task: Call, 1 January 2026", known), { k: { id: "a" } });
 });
 
 test("a year or date inside the title does not stand for the day", () => {
@@ -47,5 +47,5 @@ test("a year or date inside the title does not stand for the day", () => {
 
   assert.deepEqual(match("task: Report 2026, 1 January 2027", twins("Report 2026")), {});
   assert.deepEqual(match("task: Pay 1 January, 9 January 2026", twins("Pay 1 January")), {});
-  assert.deepEqual(match("task: Report 2026, 1 January 2026", twins("Report 2026")), { k: "a" });
+  assert.deepEqual(match("task: Report 2026, 1 January 2026", twins("Report 2026")), { k: { id: "a" } });
 });

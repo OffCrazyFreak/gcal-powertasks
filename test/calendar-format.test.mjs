@@ -32,7 +32,7 @@ test("every id form on a chip finds the task", () => {
 
 test("title matches are a counted fallback", () => {
   const chips = [{ key: `tasks_${apiId}` }, { key: "tasks_other" }, { key: "tasks_lost" }];
-  const result = resolveChips(chips, { byForm, byId: new Map([[apiId, task]]), byTitle: new Map([["tasks_other", apiId]]) });
+  const result = resolveChips(chips, { byForm, byId: new Map([[apiId, task]]), byTitle: new Map([["tasks_other", { id: apiId }]]) });
 
   assert.equal(result.matched.size, 2);
   assert.equal(result.fromTitles, 1);
@@ -51,4 +51,13 @@ test("the viewed day comes from grid addresses only", () => {
   assert.deepEqual(viewedDay("/calendar/u/0/r", "2026-01-01"), { view: "default", date: "2026-01-01" });
   assert.equal(viewedDay("/calendar/u/0/r/settings", "2026-01-01"), null);
   assert.equal(viewedDay("/calendar/u/0/r/year/2026/1/1", "2026-01-01"), null);
+});
+
+test("a borrowed copy does not pass on its finished look or deadline", () => {
+  const done = { id: "t", done: true, deadline: "2026-01-01", list: "l" };
+  const sources = { byForm: new Map(), byId: new Map([["t", done]]) };
+  const read = (hit) => resolveChips([{ key: "tasks_next" }], { ...sources, byTitle: new Map([["tasks_next", hit]]) }).matched.get("tasks_next");
+
+  assert.deepEqual(read({ id: "t", isCopy: true }), { ...done, done: false, deadline: "" });
+  assert.deepEqual(read({ id: "t" }), done);
 });

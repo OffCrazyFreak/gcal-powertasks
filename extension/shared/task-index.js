@@ -10,6 +10,13 @@ export function taskForChip(key, tasksByForm) {
   return chip ? findTask(chip.id, tasksByForm) : undefined;
 }
 
+// A borrowed copy lends its list and colour; its state belongs to another day.
+function titleTask(found, byId) {
+  const task = byId.get(found?.id);
+
+  return task && found.isCopy ? { ...task, done: false, deadline: "" } : task;
+}
+
 // An id match wins over an earlier title match, which is only a fallback.
 export function resolveChips(chips, { byForm, byId, byTitle }) {
   const matched = new Map();
@@ -18,7 +25,7 @@ export function resolveChips(chips, { byForm, byId, byTitle }) {
 
   for (const chip of chips) {
     const byIdForm = taskForChip(chip.key, byForm);
-    const task = byIdForm ?? byId.get(byTitle.get(chip.key));
+    const task = byIdForm ?? titleTask(byTitle.get(chip.key), byId);
 
     if (!task) unmatched.push(chip);
     else matched.set(chip.key, task);
