@@ -12,7 +12,8 @@
   "host_permissions": [
     "https://calendar.google.com/*",
     "https://oauth2.googleapis.com/*",
-    "https://tasks.googleapis.com/*"
+    "https://tasks.googleapis.com/*",
+    "https://tasksmcp.googleapis.com/*"
   ],
   "background": {
     "service_worker": "background/service-worker.js",
