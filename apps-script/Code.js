@@ -76,11 +76,55 @@ function day(offset) {
   return Utilities.formatDate(date, Session.getScriptTimeZone(), "yyyy-MM-dd");
 }
 
+function stopForLostTime(task) {
+  ScriptApp.getProjectTriggers().forEach(function (trigger) { ScriptApp.deleteTrigger(trigger); });
+  throw new Error("Google changed the time of \"" + task.title + "\" (it was " + task.scheduledTime + "), so nightly moving is now off.");
+}
+
+// A run cut off between changing a task and checking it is checked by the next one.
+function checkInterrupted(accessToken) {
+  var store = PropertiesService.getScriptProperties();
+  var pending = store.getProperty("PENDING");
+
+  if (!pending) return;
+
+  var task = JSON.parse(pending);
+  var current = callTool(accessToken, "get_task", { taskId: task.id });
+
+  store.deleteProperty("PENDING");
+  if ((current.task || current).scheduledTime !== task.scheduledTime) stopForLostTime(task);
+}
+
+function skippedIds(accessToken) {
+  var lists = callTool(accessToken, "list_task_lists", {}).taskLists || [];
+
+  return SKIP_LISTS.map(function (name) {
+    var list = lists.filter(function (candidate) { return candidate.title === name; })[0];
+
+    // A renamed list must not start moving without a word.
+    if (!list) throw new Error("No list is called \"" + name + "\". Fix SKIP_LISTS; nothing was moved.");
+
+    return list.id;
+  });
+}
+
+function moveOne(accessToken, task) {
+  var store = PropertiesService.getScriptProperties();
+
+  if (task.scheduledTime) store.setProperty("PENDING", JSON.stringify({ id: task.id, title: task.title, scheduledTime: task.scheduledTime }));
+
+  var answer = callTool(accessToken, "update_task", { taskId: task.id, scheduledDate: day(0) });
+
+  store.deleteProperty("PENDING");
+  // Stop at the first lost time, rather than repeat it on every task.
+  if (task.scheduledTime && (answer.task || answer).scheduledTime !== task.scheduledTime) stopForLostTime(task);
+}
+
 function moveUnfinished() {
   var accessToken = token({ grant_type: "refresh_token", refresh_token: property("REFRESH_TOKEN") }).access_token;
-  var skipped = (callTool(accessToken, "list_task_lists", {}).taskLists || [])
-    .filter(function (list) { return SKIP_LISTS.indexOf(list.title) >= 0; })
-    .map(function (list) { return list.id; });
+  checkInterrupted(accessToken);
+
+  var skipped = skippedIds(accessToken);
   var filter = { timeFilter: { property: "SCHEDULED_TIME", startDate: day(-MAX_AGE_DAYS), endDate: day(-1) } };
   var tasks = [];
   var pageToken = "";
@@ -93,20 +137,21 @@ function moveUnfinished() {
   } while (pageToken);
 
   var moved = 0;
+  var failures = [];
 
   tasks.forEach(function (task) {
     // Repeating tasks stay: moving one could shift its whole series.
     if (task.completed || task.recurrenceRule || skipped.indexOf(task.taskListId) >= 0) return;
 
-    var answer = callTool(accessToken, "update_task", { taskId: task.id, scheduledDate: day(0) });
-    var changed = answer.task || answer;
-
-    moved += 1;
-    // Stop at the first lost time, rather than repeat it on every task.
-    if (task.scheduledTime && changed.scheduledTime !== task.scheduledTime) {
-      ScriptApp.getProjectTriggers().forEach(function (trigger) { ScriptApp.deleteTrigger(trigger); });
-      throw new Error("Google changed the time of \"" + task.title + "\" (it was " + task.scheduledTime + "), so nightly moving is now off.");
+    try {
+      moveOne(accessToken, task);
+      moved += 1;
+    } catch (error) {
+      if (/nightly moving is now off/.test(error.message)) throw error;
+      // One task Google refuses must not hold back the rest.
+      failures.push(task.title + ": " + error.message);
     }
   });
   console.log("Moved " + moved + " tasks to " + day(0));
+  if (failures.length) throw new Error("These tasks did not move. " + failures.join("; "));
 }

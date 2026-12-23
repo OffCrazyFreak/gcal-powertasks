@@ -5,13 +5,14 @@ import { createContext, runInContext } from "node:vm";
 
 const code = readFileSync(new URL("../apps-script/Code.js", import.meta.url), "utf8");
 
-function run(tasks, { isTimeLost = false } = {}) {
+function run(tasks, { isTimeLost = false, refused = "", skip = ["Hobbies"] } = {}) {
   const updated = [];
   let triggers = 1;
   const answers = {
     list_task_lists: () => ({ taskLists: [{ id: "keep", title: "Hobbies" }] }),
     list_tasks: () => ({ tasks }),
     update_task: ({ taskId }) => {
+      if (taskId === refused) throw new Error("refused");
       updated.push(taskId);
 
       return isTimeLost ? { id: taskId } : tasks.find(({ id }) => id === taskId);
@@ -19,7 +20,7 @@ function run(tasks, { isTimeLost = false } = {}) {
   };
   const context = createContext({
     console: { log() {} },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (name) => name }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (name) => (name === "PENDING" ? null : name), setProperty() {}, deleteProperty() {} }) },
     Session: { getScriptTimeZone: () => "Europe/Zagreb" },
     Utilities: { formatDate: (date) => date.toISOString().slice(0, 10) },
     ScriptApp: { getProjectTriggers: () => [{}], deleteTrigger: () => { triggers -= 1; } },
@@ -33,7 +34,7 @@ function run(tasks, { isTimeLost = false } = {}) {
     },
   });
 
-  runInContext(`${code}\nSKIP_LISTS = ["Hobbies"];`, context);
+  runInContext(`${code}\nSKIP_LISTS = ${JSON.stringify(skip)};`, context);
 
   return { context, updated, triggers: () => triggers };
 }
@@ -56,4 +57,18 @@ test("a lost time stops the run and removes the nightly trigger", () => {
   assert.throws(() => context.moveUnfinished(), /06:00/);
   assert.deepEqual(updated, ["a"]);
   assert.equal(triggers(), 0);
+});
+
+test("a refused task is reported and the rest still move", () => {
+  const { context, updated } = run([{ id: "a", title: "A" }, { id: "b", title: "B" }], { refused: "a" });
+
+  assert.throws(() => context.moveUnfinished(), /A: refused/);
+  assert.deepEqual(updated, ["b"]);
+});
+
+test("a skipped list that no longer exists stops the run", () => {
+  const { context, updated } = run([{ id: "a" }], { skip: ["hobbies"] });
+
+  assert.throws(() => context.moveUnfinished(), /nothing was moved/);
+  assert.deepEqual(updated, []);
 });
