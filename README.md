@@ -44,7 +44,7 @@ A developer can instead run `python3 -I scripts/make-config.py <downloaded clien
 
 ## Privacy
 
-Your tasks stay in your browser's extension storage and travel only between your browser and Google. Calendar's page scripts never receive task titles. With one-click sign-in, sign-in requests pass through our server, which adds the app's secret and stores nothing. There are no analytics or ads. See the [privacy policy](https://powertasks.pages.dev/privacy) and [terms](https://powertasks.pages.dev/terms).
+Your tasks stay in your browser's extension storage and travel only between your browser and Google. Calendar's page scripts never receive task titles. With one-click sign-in, sign-in requests pass through our server, which adds the app's secret and stores nothing. There are no analytics or ads. See the [privacy policy](https://powertasks.app/privacy) and [terms](https://powertasks.app/terms).
 
 ## How it works
 
@@ -65,7 +65,7 @@ Everything that depends on how Calendar labels its page is in `extension/shared/
 
 ## Sign-in server
 
-`server/worker.js` is a Cloudflare Pages worker at `powertasks.pages.dev`. It serves the terms of use and privacy policy and adds the app's Google secret to token requests, for people without their own client. It reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ALLOWED_REDIRECTS` (comma separated redirect addresses) and stores nothing. `python3 -I server/bundle.py <name> <contact address> <output folder>/_worker.js` builds the single file to deploy. Anyone can start their own Google sign-in through it under the PowerTasks name, and the user still has to allow it on Google's screen; a flood of requests can use up Cloudflare's free daily limit. `extension/shared/broker.js` points the extension at it, and the manifest's `host_permissions` lists it. A client of your own takes precedence.
+`server/worker.js` is a Cloudflare Pages worker at `powertasks.app`. It serves the terms of use and privacy policy, hands Chrome's and Edge's sign-in answer back to the extension (`/oauth/callback`) and adds the app's Google secret to token requests, for people without their own client. It reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ALLOWED_REDIRECTS` (comma separated redirect addresses) and stores nothing. `python3 -I server/bundle.py <name> <contact address> <output folder>/_worker.js` builds the single file to deploy. Anyone can start their own Google sign-in through it under the PowerTasks name, and the user still has to allow it on Google's screen; a flood of requests can use up Cloudflare's free daily limit. `extension/shared/broker.js` points the extension at it, and the manifest's `host_permissions` lists it. A client of your own takes precedence.
 
 ## Development
 

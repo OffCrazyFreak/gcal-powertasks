@@ -34,6 +34,15 @@ test("a renewal works without an address", async () => {
   assert.equal(sent[0].body.refresh_token, "r");
 });
 
+test("a sign-in answer is handed only to a listed extension", async () => {
+  const visit = async (state) => worker.fetch(new Request(`https://server/oauth/callback?code=c&state=${state}`), env);
+  const passed = await visit("a.xyz");
+
+  assert.equal(passed.status, 302);
+  assert.equal(passed.headers.get("Location"), "https://a.chromiumapp.org/?code=c&state=a.xyz");
+  for (const state of ["b.xyz", "", "evil.example%2F.xyz"]) assert.equal((await visit(state)).status, 400);
+});
+
 test("other addresses, grants and methods never reach Google", async () => {
   for (const fields of [{ ...signIn, redirect_uri: "https://evil.example/" }, { grant_type: "client_credentials" }, { grant_type: "__proto__" }, { ...signIn, code_verifier: "" }]) {
     const { sent, status } = await post(fields);

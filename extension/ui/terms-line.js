@@ -1,6 +1,6 @@
 import { element } from "./dom.js";
 
-const SITE = "https://powertasks.pages.dev";
+const SITE = "https://powertasks.app";
 
 // Shown beside every Connect button, so the terms can be read before agreeing to them.
 export function termsLine() {

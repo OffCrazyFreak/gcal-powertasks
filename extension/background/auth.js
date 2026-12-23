@@ -1,4 +1,4 @@
-import { readClient, redirectUri } from "./client.js";
+import { readClient, signInRoute } from "./client.js";
 import { buildAuthUrl, challengeFor, randomToken, readAuthCode } from "./oauth-request.js";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -62,10 +62,10 @@ async function requestToken(fields) {
 }
 
 export async function connect() {
-  const { clientId } = await loadClient();
-  const redirect = redirectUri();
+  const client = await loadClient();
+  const { clientId } = client;
+  const { redirect, state } = signInRoute(client, randomToken());
   const verifier = randomToken();
-  const state = randomToken();
   const url = buildAuthUrl({ clientId, redirectUri: redirect, challenge: await challengeFor(verifier), state });
   const answer = await chrome.identity.launchWebAuthFlow({ url, interactive: true });
 

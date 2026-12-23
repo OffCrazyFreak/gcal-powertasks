@@ -1,5 +1,5 @@
 // The public terms and privacy pages. NAME and CONTACT are filled in when the server is bundled.
-const UPDATED = "2026-12-23";
+const UPDATED = "2026-12-24";
 const WHO = "CONTROLLER-NAME-TO-BE-SET, Croatia";
 const CONTACT = "CONTACT-ADDRESS-TO-BE-SET";
 
@@ -63,7 +63,7 @@ export const PRIVACY_PAGE = page("Privacy policy", `
 <p>Your Google Tasks lists and tasks (titles, dates, times, deadlines, whether they are done), the task chips on the Google Calendar page, your PowerTasks settings and your Google sign-in tokens. Your tasks and settings stay in your browser. Sign-in codes and tokens pass through our server as described below; we do not store them.</p>
 <p>The extension talks to Google's services, to read your tasks and, when you ask or switch on daily moving, to change the day of unfinished ones, and, unless you use your own Google client, to our sign-in server.</p>
 <h2>The sign-in server</h2>
-<p>If you sign in without your own Google client, Google's one-time code or renewal token passes through our server, which adds the app's secret, forwards the request to Google and returns the answer. The server code stores and logs none of it. Cloudflare, which hosts the server and these pages, processes your IP address and request details to deliver and protect them, under its own <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.</p>
+<p>If you sign in without your own Google client, Google's one-time code or renewal token passes through our server, which hands the sign-in answer back to the extension, adds the app's secret, forwards the request to Google and returns the answer. The server code stores and logs none of it. Cloudflare, which hosts the server and these pages, processes your IP address and request details to deliver and protect them, under its own <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.</p>
 <p>You do not have to give us any data, but without the sign-in data the server cannot sign you in.</p>
 <p>The legal basis is providing the service you ask for (Article 6(1)(b) GDPR), and for security and abuse protection our legitimate interest (Article 6(1)(f) GDPR).</p>
 <h2>The optional Google script</h2>
