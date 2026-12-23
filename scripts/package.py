@@ -2,12 +2,18 @@
 """Zip the extension for the stores: dist/powertasks-<version>-{chrome,firefox}.zip."""
 import json
 import pathlib
+import subprocess
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "extension"
-# Never ship the local Google client.
-LEFT_OUT = {"config.local.json"}
+
+
+def tracked():
+    # Only committed files ship, so a local client or key lying in the folder never does.
+    listed = subprocess.run(["git", "ls-files", "-z", "."], cwd=SOURCE, check=True, capture_output=True, text=True)
+
+    return sorted(name for name in listed.stdout.split("\0") if name and name != "manifest.json")
 
 
 def build(browser, manifest):
@@ -15,10 +21,8 @@ def build(browser, manifest):
 
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("manifest.json", json.dumps(manifest, indent=2))
-        for path in sorted(SOURCE.rglob("*")):
-            name = path.relative_to(SOURCE).as_posix()
-            if path.is_file() and name != "manifest.json" and path.name not in LEFT_OUT:
-                archive.write(path, name)
+        for name in tracked():
+            archive.write(SOURCE / name, name)
     print(target.relative_to(ROOT))
 
 

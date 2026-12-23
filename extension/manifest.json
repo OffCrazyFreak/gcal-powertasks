@@ -62,7 +62,10 @@
       "128": "icons/icon-128.png"
     }
   },
-  "options_page": "pages/settings.html",
+  "options_ui": {
+    "page": "pages/settings.html",
+    "open_in_tab": true
+  },
   "commands": {
     "toggle-colours": {
       "suggested_key": {

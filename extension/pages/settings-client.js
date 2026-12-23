@@ -3,6 +3,7 @@ import { settingRow } from "./setting-row.js";
 
 // Kept here, because a background change redraws the page while someone is typing.
 const typed = {};
+let isOpen;
 
 function field(name, label, value, type, placeholder) {
   return element("input", {
@@ -25,7 +26,7 @@ export function clientSection({ client }, actions) {
     },
   });
 
-  return element("details", { open: !client.hasSecret },
+  return element("details", { open: isOpen ?? !client.hasSecret, ontoggle: (event) => { isOpen = event.target.open; } },
     element("summary", { text: "Advanced: your own Google client" }),
     settingRow("Redirect address", `Add this to your Google client: ${client.redirectUri}`, copy),
     settingRow("Client ID", "From your Google Cloud web client", field("clientId", "Client ID", client.clientId, "text", "")),

@@ -33,7 +33,11 @@ export async function saveClient({ clientId = "", clientSecret = "" }) {
 
   if (!id || !secret) throw new Error("Fill in both the client ID and the client secret.");
 
+  const current = await readClient();
+  const isSame = current?.clientId === id && current.clientSecret === secret;
+
   await chrome.storage.local.set({ client: { clientId: id, clientSecret: secret } });
+  if (isSame) return;
   // A sign-in made with another client cannot be renewed by this one.
   await chrome.storage.local.remove("refreshToken");
   await chrome.storage.session.remove(["accessToken", "expiresAt"]);
