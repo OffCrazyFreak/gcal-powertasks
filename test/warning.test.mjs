@@ -40,3 +40,12 @@ test("diagnostics carry ids and counts, never titles", () => {
   assert.ok(text.includes("tasks_x"));
   assert.ok(!text.includes("Secret"));
 });
+
+test("diagnostics never carry the owner inside an encoded chip id", () => {
+  const encoded = Buffer.from("taskid123 owner@example.com").toString("base64");
+  const lost = [{ key: `tasks_${encoded}`, kind: "task" }, { key: "tasks_owner@example.com", kind: "task" }];
+  const text = diagnosticsText({ chips: lost, matched: 0, fromTitles: 0, lost, tasks: 0, warning: null });
+
+  assert.ok(text.includes("tasks_taskid123 (owner removed)"));
+  assert.ok(!text.includes("example.com") && !text.includes(encoded));
+});

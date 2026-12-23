@@ -66,7 +66,8 @@ export function addNewLists(settings, lists) {
   if (!fresh.length) return settings;
 
   const entries = fresh.map(({ id, title }, index) => {
-    const colour = INITIAL_COLOURS[title] ?? PALETTE[((known + index) * 5) % PALETTE.length].colour;
+    const spare = PALETTE[((known + index) * 5) % PALETTE.length].colour;
+    const colour = Object.hasOwn(INITIAL_COLOURS, title) ? INITIAL_COLOURS[title] : spare;
 
     return [id, { colour, shown: true }];
   });

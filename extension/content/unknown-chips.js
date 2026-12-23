@@ -3,45 +3,56 @@ import { chipText } from "./page-chips.js";
 
 const BLOCK = "block";
 
+function matchByTitle(chips) {
+  return ask("matchChips", { chips, language: document.documentElement.lang });
+}
+
 // New chips get one fresh read of Google Tasks, then a match by title, before they count as lost.
 export function createUnknownChips({ onSettled }) {
   const seen = new Set();
-  const settled = new Set();
+  const settled = new Map();
   const byTitle = new Map();
   let waiting = [];
   let isBusy = false;
+  let timer = 0;
+
+  async function readAndMatch(batch) {
+    const wait = await ask("refresh");
+
+    if (wait > 0) return wait;
+
+    const chips = batch.map((chip) => ({ key: chip.key, text: chipText(chip) }));
+    const found = await matchByTitle(chips);
+
+    for (const [key, taskId] of Object.entries(found)) byTitle.set(key, taskId);
+    for (const chip of chips) settled.set(chip.key, chip);
+    onSettled();
+
+    return 0;
+  }
 
   async function settle() {
-    if (isBusy || !waiting.length) return;
+    if (isBusy || timer || !waiting.length) return;
     isBusy = true;
 
     const batch = waiting;
+    let wait = 0;
     waiting = [];
 
     try {
-      const wait = await ask("refresh");
-
-      if (wait > 0) {
-        waiting.push(...batch);
-        setTimeout(settle, wait);
-        return;
-      }
-
-      const chips = batch.map((chip) => ({ key: chip.key, text: chipText(chip) }));
-      const found = await ask("matchChips", { chips, language: document.documentElement.lang });
-
-      for (const [key, taskId] of Object.entries(found)) byTitle.set(key, taskId);
-      for (const { key } of batch) settled.add(key);
-      onSettled();
-      isBusy = false;
-      // Chips that showed up during the read are still waiting.
-      settle();
+      wait = await readAndMatch(batch);
+      if (wait > 0) waiting.unshift(...batch);
     } catch {
       // Offline or signed out: the popup shows why, and a later look retries these.
       for (const { key } of batch) seen.delete(key);
-    } finally {
-      isBusy = false;
     }
+    isBusy = false;
+
+    if (wait <= 0) return settle();
+    timer = setTimeout(() => {
+      timer = 0;
+      settle();
+    }, wait);
   }
 
   return {
@@ -52,6 +63,18 @@ export function createUnknownChips({ onSettled }) {
       for (const { key } of fresh) seen.add(key);
       waiting.push(...fresh);
       settle();
+    },
+    // Newly read tasks may match, or no longer match, a chip that only its title can identify.
+    async rematch() {
+      if (!settled.size) return;
+
+      const found = await matchByTitle([...settled.values()]).catch(() => null);
+      const isSame = !found || JSON.stringify([...byTitle]) === JSON.stringify(Object.entries(found));
+
+      if (isSame) return;
+      byTitle.clear();
+      for (const [key, taskId] of Object.entries(found)) byTitle.set(key, taskId);
+      onSettled();
     },
     // Timed blocks share their prefix with other things, so they never count as lost.
     lostAmong: (unmatched) => unmatched.filter(({ key, kind }) => kind !== BLOCK && settled.has(key)),

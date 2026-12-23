@@ -16,5 +16,5 @@ export function readChips() {
 export function chipText({ element }) {
   const chip = element.closest("[data-eventchip]") ?? element;
 
-  return `${chip.getAttribute("aria-label") ?? ""} ${chip.textContent}`;
+  return [chip.getAttribute("aria-label"), chip.textContent].filter(Boolean).join("; ");
 }

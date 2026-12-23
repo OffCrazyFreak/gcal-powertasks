@@ -3,6 +3,7 @@ import { buildCss } from "../shared/chip-css.js";
 import { dayKey } from "../shared/dates.js";
 import { diagnosticsText } from "../shared/diagnostics.js";
 import { ask } from "../shared/messages.js";
+import { retry } from "../shared/retry.js";
 import { indexTasks, resolveChips, taskForChip } from "../shared/task-index.js";
 import { warningFor } from "../shared/warning.js";
 import { createDetailsPopup } from "./details-popup.js";
@@ -75,6 +76,7 @@ function use(next) {
   byForm = indexTasks(next.tasks);
   byId = new Map(next.tasks.map((task) => [task.id, task]));
   render(true);
+  unknown.rematch();
 }
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
@@ -85,7 +87,12 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
 
 async function start() {
   addPageStyles();
-  use(await ask("readPageData"));
+
+  const first = await retry(() => ask("readPageData"), { isAlive: () => Boolean(chrome.runtime?.id) });
+
+  if (!first) return;
+  // A push that arrived while retrying is newer than nothing, so it stays.
+  if (!data) use(first);
 
   new MutationObserver(() => render()).observe(document.documentElement, {
     subtree: true,

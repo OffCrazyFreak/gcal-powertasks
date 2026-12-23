@@ -3,6 +3,7 @@ import { COLOUR_MENU_CSS } from "../ui/colour-menu.js";
 import { redraw } from "../ui/controls.js";
 import { element } from "../ui/dom.js";
 import { createActions } from "./actions.js";
+import { latestOnly } from "./latest.js";
 import { backupSection } from "./settings-backup.js";
 import { listsSection } from "./settings-lists.js";
 import { lookSection } from "./settings-look.js";
@@ -25,18 +26,28 @@ function markCurrent() {
   const current = location.hash || "#lists";
 
   for (const link of document.querySelectorAll("nav a")) {
-    link.toggleAttribute("aria-current", link.getAttribute("href") === current);
+    if (link.getAttribute("href") === current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
   }
 }
 
-async function draw() {
-  const overview = await ask("readOverview");
+async function read() {
+  return Promise.all([ask("readOverview"), shortcutsSection()]);
+}
 
+function show([overview, shortcuts]) {
   fill("lists", listsSection(overview, actions));
   fill("look", lookSection(overview, actions));
-  fill("shortcuts", await shortcutsSection());
+  fill("shortcuts", shortcuts);
   fill("backup", backupSection(overview, actions));
 }
+
+// A function declaration, because createActions takes it before this line runs.
+function draw() {
+  return redrawLatest();
+}
+
+const redrawLatest = latestOnly(read, show);
 
 document.head.append(element("style", { text: COLOUR_MENU_CSS }));
 window.addEventListener("hashchange", markCurrent);

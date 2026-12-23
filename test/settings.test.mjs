@@ -23,6 +23,7 @@ test("a patch changes one list field and removes a task colour with null", () =>
   const next = applyPatch(applyPatch(settings, { taskColours: { t: "#d50000" } }), { lists: { 1: { shown: false } } });
 
   assert.deepEqual(next.lists["1"], { colour: "#7cb342", shown: false });
+  assert.deepEqual(next.lists["2"], settings.lists["2"]);
   assert.deepEqual(applyPatch(next, { taskColours: { t: null } }).taskColours, {});
 });
 
@@ -37,4 +38,8 @@ test("broken files are refused with a reason", () => {
   assert.throws(() => importSettings(fileWith((file) => { file.settings.style = "neon"; })), /style/);
   assert.throws(() => importSettings(fileWith((file) => { file.settings.lists["1"].colour = "red;}"; })), /lists/);
   assert.throws(() => importSettings(fileWith((file) => { file.settings.taskColours = { t: 1 }; })), /taskColours/);
+});
+
+test("a list named like an object property still gets a colour", () => {
+  assert.match(addNewLists(normaliseSettings(), [{ id: "1", title: "constructor" }]).lists["1"].colour, /^#[0-9a-f]{6}$/);
 });

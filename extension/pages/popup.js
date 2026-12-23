@@ -4,6 +4,7 @@ import { element } from "../ui/dom.js";
 import { createActions } from "./actions.js";
 import { readCalendarStatus } from "./calendar-status.js";
 import { eyeIcon } from "./eye-icon.js";
+import { latestOnly } from "./latest.js";
 
 const root = document.getElementById("popup");
 let error = "";
@@ -51,11 +52,7 @@ function footer(page) {
     element("button", { type: "button", class: "text", text: "Settings", onclick: () => chrome.runtime.openOptionsPage() }));
 }
 
-async function draw() {
-  const [{ settings, lists, sync, isConnected }, page] = await Promise.all([
-    ask("readOverview"),
-    readCalendarStatus({ active: true, currentWindow: true }),
-  ]);
+function show([{ settings, lists, sync, isConnected }, page]) {
   const problem = error || sync.error;
 
   redraw(root,
@@ -68,5 +65,16 @@ async function draw() {
     page?.warning && warningNote(page),
     footer(page));
 }
+
+function read() {
+  return Promise.all([ask("readOverview"), readCalendarStatus({ active: true, currentWindow: true })]);
+}
+
+// A function declaration, because createActions takes it before this line runs.
+function draw() {
+  return redrawLatest();
+}
+
+const redrawLatest = latestOnly(read, show);
 
 draw();

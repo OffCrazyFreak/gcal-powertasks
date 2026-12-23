@@ -21,6 +21,15 @@ function hasWhole(text, part) {
   return hasWhole(text.slice(start + 1), part);
 }
 
+// The title has to be a whole part of the label, so "Call" does not match "Call mom".
+function withoutTitle(label, title) {
+  const escaped = title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const segment = new RegExp(`(?<=(?:^|[,:;.])\\s*)${escaped}(?=\\s*(?:$|[,;]|\\.(?:\\s|$)))`, "gu");
+  const rest = label.replace(segment, "");
+
+  return rest === label ? null : rest;
+}
+
 function saysDay(text, day, formats) {
   const date = new Date(`${day}T00:00:00Z`);
   const year = day.slice(0, 4);
@@ -44,7 +53,12 @@ export function matchByTitle(chips, tasks, language) {
 
   return Object.fromEntries(chips.flatMap(({ key, text }) => {
     const label = clean(text);
-    const found = candidates.filter(([, { title, due }]) => hasWhole(label, clean(title)) && saysDay(label, due, formats));
+    const found = candidates.filter(([, { title, due }]) => {
+      // Dates and years inside the title say nothing about the day.
+      const rest = withoutTitle(label, clean(title));
+
+      return rest !== null && saysDay(rest, due, formats);
+    });
 
     return found.length === 1 ? [[key, found[0][0]]] : [];
   }));

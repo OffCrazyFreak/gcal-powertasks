@@ -6,6 +6,20 @@ import { element } from "../ui/dom.js";
 const ROW = "powertasks-row";
 const CLICK_AGE = 5000;
 
+function isVisible(node) {
+  return node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden";
+}
+
+// Calendar reuses popup nodes, so a mark must not outlive the task it was made for.
+function forget(dialog) {
+  dialog.removeAttribute(DETAILS_MARK);
+  dialog.querySelector(`.${ROW}`)?.remove();
+}
+
+function forgetAll() {
+  document.querySelectorAll(`[${DETAILS_MARK}]`).forEach(forget);
+}
+
 function buildRow(task, colour, onPick) {
   const dot = element("i");
   const menu = createColourMenu({ id: "details", value: colour, resetLabel: "Use the list colour", onPick: (next) => onPick(task.id, next) });
@@ -35,11 +49,11 @@ export function createDetailsPopup({ onPick, onClose }) {
       const key = target.getAttribute(CHIP_KEY_ATTRIBUTE);
 
       clicked = { key, at: Date.now() };
-      // Calendar reuses the popup, so the last task must not stick to the next one.
-      for (const dialog of document.querySelectorAll(`[${DETAILS_MARK}]`)) dialog.removeAttribute(DETAILS_MARK);
+      forgetAll();
     } else if (!event.target.closest?.('[role="dialog"]')) {
       // Some other dialog, such as "Create", must not inherit the last task.
       clicked = null;
+      forgetAll();
     }
   }
 
@@ -62,6 +76,11 @@ export function createDetailsPopup({ onPick, onClose }) {
     let count = 0;
 
     for (const dialog of dialogs) {
+      if (!isVisible(dialog)) {
+        forget(dialog);
+        continue;
+      }
+
       const key = keyFor(dialog);
       const task = findTask(key) ?? findTask(null, dialog.getAttribute(DETAILS_MARK));
       const row = dialog.querySelector(`.${ROW}`);

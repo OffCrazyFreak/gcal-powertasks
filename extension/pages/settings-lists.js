@@ -25,10 +25,10 @@ function listRow(list, settings, actions) {
     "data-focus": `colour-${list.id}`,
     "aria-label": `Colour of ${list.title}`,
     "aria-expanded": String(openList === list.id),
+    // Redrawing closes any other open menu and catches up on changes held back meanwhile.
     onclick: () => {
       openList = openList === list.id ? "" : list.id;
-      menu.hidden = openList !== list.id;
-      dot.setAttribute("aria-expanded", String(!menu.hidden));
+      actions.draw();
     },
   });
 

@@ -50,6 +50,18 @@ export function findTask(chipId, tasksByForm) {
   return candidates.map((candidate) => tasksByForm.get(candidate)).find(Boolean);
 }
 
+// Some chip ids encode "<id> <owner email>"; the owner never leaves the page.
+export function shareableKey(key) {
+  const id = parseChipKey(key)?.id ?? key;
+  const decoded = decodeId(id);
+  const isEncoded = /^[\x20-\x7e]+$/.test(decoded) && /[ @]/.test(decoded);
+  const [first] = (isEncoded ? decoded : id).split(" ");
+
+  if (!isEncoded && !id.includes("@")) return key;
+
+  return `${key.slice(0, key.length - id.length)}${first.includes("@") ? "" : first} (owner removed)`;
+}
+
 function quote(value) {
   const escaped = value.replace(/["\\\x00-\x1f\x7f]/g, (char) => `\\${char.charCodeAt(0).toString(16)} `);
 

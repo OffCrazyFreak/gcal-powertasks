@@ -5,7 +5,7 @@ import { listAll } from "./tasks-api.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 const SHORTEST_GAP = 10 * 1000;
-// Google stamps changes with its own clock, so each read reaches back past the last one.
+// Lists are read side by side, so each read reaches back a little past the newest change seen.
 const OVERLAP = 2 * 60 * 1000;
 
 let running = null;
@@ -23,18 +23,21 @@ async function readTasks({ lists, tasks, sync }, isFull) {
   const token = await getAccessToken();
   const current = (await listAll("/users/@me/lists", token)).map(({ id, title }) => ({ id, title }));
   const known = new Set(lists.map(({ id }) => id));
-  const updatedMin = new Date((sync.readAt ?? 0) - OVERLAP).toISOString();
+  // Google's own timestamps are used, because a fast computer clock would skip edits.
+  const updatedMin = new Date(Math.max((sync.changedAt ?? 0) - OVERLAP, 0)).toISOString();
 
   const reads = await Promise.all(
     current.map(({ id }) => readList(id, token, isFull || !known.has(id) ? undefined : updatedMin)),
   );
   const fullAt = isFull ? startedAt : sync.fullAt;
+  const stamps = reads.flatMap(({ items }) => items.map(({ updated }) => Date.parse(updated) || 0));
+  const changedAt = stamps.reduce((newest, stamp) => Math.max(newest, stamp), sync.changedAt ?? 0);
 
   await rememberLists(current);
   await chrome.storage.local.set({
     lists: current,
     tasks: mergeReads(tasks, reads),
-    sync: { triedAt: startedAt, readAt: startedAt, fullAt, error: "" },
+    sync: { triedAt: startedAt, readAt: startedAt, changedAt, fullAt, error: "" },
   });
 }
 
@@ -57,8 +60,7 @@ async function runSync(wantsFull) {
 
 // Resolves to how many milliseconds to wait when the last read was too recent.
 export async function syncTasks({ isFull = false } = {}) {
-  if (running && !isFull) return running;
-
+  // A read already under way started before this request, so it cannot answer it.
   const previous = running;
   const current = Promise.resolve(previous).catch(() => {}).then(() => runSync(isFull));
 
