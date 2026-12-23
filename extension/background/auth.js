@@ -12,9 +12,10 @@ async function loadClient() {
 }
 
 async function requestToken(fields) {
-  const { clientId, clientSecret } = await loadClient();
-  const body = new URLSearchParams({ client_id: clientId, client_secret: clientSecret, ...fields });
-  const response = await fetch(TOKEN_URL, { method: "POST", body });
+  const { clientId, clientSecret, tokenUrl } = await loadClient();
+  // The sign-in server adds the id and secret itself.
+  const body = new URLSearchParams(tokenUrl ? fields : { client_id: clientId, client_secret: clientSecret, ...fields });
+  const response = await fetch(tokenUrl ?? TOKEN_URL, { method: "POST", body });
   const data = await response.json();
 
   if (data.error === "invalid_grant") await chrome.storage.local.remove("refreshToken");
