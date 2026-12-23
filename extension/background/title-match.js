@@ -47,9 +47,23 @@ function formatsFor(language) {
   return locales.flatMap((name) => DATE_FORMATS.map((options) => new Intl.DateTimeFormat(name, { ...options, timeZone: "UTC" })));
 }
 
+// Google hands out only one copy of a repeating task, so other copies match on the title when one list owns it.
+function sameSeries(label, named) {
+  const found = named.filter(([, task]) => withoutTitle(label, clean(task.title)) !== null);
+  const longest = Math.max(0, ...found.map(([, task]) => task.title.length));
+  const best = found.filter(([, task]) => task.title.length === longest);
+
+  if (new Set(best.map(([, task]) => task.list)).size !== 1) return null;
+
+  // An open copy, so a finished one does not fade the others.
+  return (best.find(([, task]) => !task.done) ?? best[0])[0];
+}
+
 export function matchByTitle(chips, tasks, language) {
   const formats = formatsFor(language);
   const candidates = Object.entries(tasks).filter(([, task]) => task.title && task.due);
+
+  const named = Object.entries(tasks).filter(([, task]) => task.title);
 
   return Object.fromEntries(chips.flatMap(({ key, text }) => {
     const label = clean(text);
@@ -60,6 +74,10 @@ export function matchByTitle(chips, tasks, language) {
       return rest !== null && saysDay(rest, due, formats);
     });
 
-    return found.length === 1 ? [[key, found[0][0]]] : [];
+    if (found.length === 1) return [[key, found[0][0]]];
+
+    const copy = found.length ? null : sameSeries(label, named);
+
+    return copy ? [[key, copy]] : [];
   }));
 }
