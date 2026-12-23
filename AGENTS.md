@@ -10,7 +10,7 @@ PowerTasks is a browser extension (Chrome, Edge, Firefox) with no dependencies a
 ## Rules
 
 - Add no dependencies.
-- Keep everything that depends on Google Calendar's page in `extension/shared/calendar-format.js`.
+- Put new code that depends on Google Calendar's page in `extension/shared/calendar-format.js`; the readme lists the existing exceptions.
 - Settings and task copies outlive updates: keep old saves loading, or add a migration.
 - A new permission or host can switch the extension off for users; treat it as a release decision.
 - Change the moving rules in the extension and in `apps-script/Code.js` together.
