@@ -1,0 +1,30 @@
+# Maintaining PowerTasks
+
+## Release
+
+1. Raise `version` in `extension/manifest.json` and add the changes to `CHANGELOG.md`, in a pull request.
+2. After merging, tag that commit `v<version>` and push the tag. The release workflow tests, builds both zips and publishes a GitHub release.
+3. Upload `powertasks-<version>-chrome.zip` to the Chrome Web Store and to Edge's Partner Center, and `-firefox.zip` to Firefox Add-ons. Stores review each upload, which takes from hours to weeks.
+
+`python3 -I scripts/package.py` builds the same zips locally, from the last commit.
+
+## Before changing these
+
+- **Permissions** (`manifest.json`): a new one can switch the extension off in Chrome until the user accepts, and Firefox does not ask about new site access. Moving the sign-in server to another address is such a change.
+- **Saved data**: settings and task copies outlive updates. A changed shape needs a migration in the `onInstalled` handler; `test/settings.test.mjs` holds an old save that must keep loading.
+- **Minimum browser versions**: raising them leaves people on older browsers without updates.
+
+## A new store or extension id
+
+Each store assigns its own id, and sign-in works only for registered addresses. Add `https://<id>.chromiumapp.org/` (or Firefox's loopback address shown under Advanced) to the Google client's redirect addresses and to `ALLOWED_REDIRECTS` on the sign-in server, then deploy the server again.
+
+## Sign-in server
+
+Build it with `python3 -I server/bundle.py <name> <contact address> <folder>/_worker.js` and deploy that folder to the Cloudflare Pages project `powertasks`. The repository does not show which version is live, so deploy after every merged change to `server/`.
+
+## Look now and then
+
+- Google Calendar's page is not a public interface. After Google redesigns it, check colouring; selectors are in `extension/shared/calendar-format.js`.
+- The nightly script repeats the moving rules of `extension/background/mover.js`; change both.
+- Read store policy emails. Keep two-step sign-in and recovery codes for the Google, Mozilla and Microsoft accounts.
+- Moving uses Google's Tasks MCP server, which has a daily request limit for the whole app. Check its use in Google Cloud as the number of users grows.

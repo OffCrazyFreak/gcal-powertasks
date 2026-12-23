@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.4.1
+
+- One task Google refuses no longer stops the others from moving, and a lost task time is always noticed.
+- Tasks are read again after an update.
+- A warning appears if Google Calendar changes so that tasks can no longer be coloured.
+- New lists start with palette colours.
+- Settings say how to return to one-click sign-in.
+
+## 0.4.0
+
+First store version: colours by list and by single task, moving unfinished tasks to today with Undo, one-click sign-in or your own Google client.
