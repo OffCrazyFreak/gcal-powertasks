@@ -31,9 +31,10 @@ export const HOME_PAGE = page("PowerTasks", `
 export const TERMS_PAGE = page("Terms of use", `
 <p><strong>In short.</strong> PowerTasks is free and offered as it is. It can change the day of your tasks. Check your tasks yourself and do not rely on it for anything where a mistake would cost you.</p>
 <h2>Accepting these terms</h2>
-<p>These terms apply to the extension, the sign-in server, the optional Google script and these pages. Read them before you sign in or use the service; by using it you accept them. If you do not agree, do not use it, and uninstall the extension.</p>
+<p>These terms apply to the extension, the sign-in server, the optional Google script and these pages. By continuing to sign in, or by using PowerTasks, you accept them; you can view, save and print them first. If you do not agree, do not use it, and uninstall the extension.</p>
 <h2>The service</h2>
 <p>PowerTasks is a free, non-commercial project run by one private person. There is no payment, no advertising and no promise of support.</p>
+<p>You may use PowerTasks to organise your own tasks. You may not sell it, or offer it or a copy of it to others as a product or service.</p>
 <h2>No warranty</h2>
 <p>To the fullest extent the law allows, PowerTasks is provided "as is" and "as available", without any warranty or guarantee of any kind, express or implied, including that it is accurate, secure, uninterrupted, free of errors, fit for a particular purpose, or that it will keep working. It depends on Google Calendar, Google Tasks, Cloudflare and your browser, which can change or stop at any time.</p>
 <h2>Your tasks are your responsibility</h2>

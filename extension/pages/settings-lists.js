@@ -1,6 +1,7 @@
 import { createColourMenu } from "../ui/colour-menu.js";
 import { switchControl } from "../ui/controls.js";
 import { element } from "../ui/dom.js";
+import { termsLine } from "../ui/terms-line.js";
 import { settingRow } from "./setting-row.js";
 
 let openList = "";
@@ -52,6 +53,7 @@ export function listsSection(overview, actions) {
 
   return [
     connectionRow(overview, actions),
+    termsLine(),
     lists.length > 0 && element("table", {}, head, ...lists.map((list) => listRow(list, settings, actions))),
   ];
 }
