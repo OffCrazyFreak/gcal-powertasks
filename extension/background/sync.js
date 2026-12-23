@@ -1,4 +1,4 @@
-import { getAccessToken } from "./auth.js";
+import { forgetIfRevoked, getAccessToken } from "./auth.js";
 import { mergeReads } from "./merge-tasks.js";
 import { readCache, rememberLists } from "./store.js";
 import { listAll } from "./tasks-api.js";
@@ -53,6 +53,8 @@ async function runSync(wantsFull) {
   } catch (error) {
     await chrome.storage.local.set({ sync: { ...cache.sync, triedAt: Date.now(), error: error.message } });
     throw error;
+  } finally {
+    await forgetIfRevoked();
   }
 
   return 0;

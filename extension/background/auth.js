@@ -12,8 +12,27 @@ async function loadClient() {
 }
 
 // Google's terms ask that nothing of the user's is kept once access is taken back. Colours and settings stay.
-async function forgetAccount() {
-  await chrome.storage.local.remove(["refreshToken", "lists", "tasks", "sync", "lastMove", "firstDays", "moveError"]);
+const ACCOUNT_DATA = ["lists", "tasks", "sync", "lastMove", "firstDays", "moveError"];
+
+// Run again after every job that saves, because one already under way can write the data back.
+export async function forgetIfRevoked() {
+  const { isRevoked } = await chrome.storage.local.get("isRevoked");
+
+  if (isRevoked) await chrome.storage.local.remove(ACCOUNT_DATA);
+}
+
+// A refusal of an older sign-in must not wipe a newer one.
+async function markRevoked(refused) {
+  const { refreshToken } = await chrome.storage.local.get("refreshToken");
+
+  if (refreshToken !== refused) return;
+  await chrome.storage.local.set({ isRevoked: true });
+  await chrome.storage.local.remove("refreshToken");
+  await forgetIfRevoked();
+}
+
+function signedOut(message) {
+  return Object.assign(new Error(message), { isSignedOut: true });
 }
 
 async function requestToken(fields) {
@@ -25,8 +44,14 @@ async function requestToken(fields) {
   const data = await response.json().catch(() => ({ error: `the server answered ${response.status}` }));
 
   // A refused sign-in code is only a failed attempt; a refused renewal means access is gone.
-  if (data.error === "invalid_grant" && fields.grant_type === "refresh_token") await forgetAccount();
-  if (!response.ok) throw new Error(`Google sign-in failed: ${data.error_description ?? data.error}`);
+  const isRevoked = data.error === "invalid_grant" && fields.grant_type === "refresh_token";
+
+  if (isRevoked) await markRevoked(fields.refresh_token);
+  if (!response.ok) {
+    const message = `Google sign-in failed: ${data.error_description ?? data.error}`;
+
+    throw isRevoked ? signedOut(message) : new Error(message);
+  }
 
   await chrome.storage.session.set({
     accessToken: data.access_token,
@@ -51,7 +76,7 @@ export async function connect() {
     redirect_uri: redirect,
   });
 
-  await chrome.storage.local.set({ refreshToken: data.refresh_token });
+  await chrome.storage.local.set({ refreshToken: data.refresh_token, isRevoked: false });
 }
 
 export async function getAccessToken() {
@@ -61,7 +86,7 @@ export async function getAccessToken() {
 
   const { refreshToken } = await chrome.storage.local.get("refreshToken");
 
-  if (!refreshToken) throw new Error("Not connected to Google Tasks.");
+  if (!refreshToken) throw signedOut("Not connected to Google Tasks.");
 
   const data = await requestToken({ grant_type: "refresh_token", refresh_token: refreshToken });
 
