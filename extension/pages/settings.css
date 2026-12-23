@@ -20,3 +20,4 @@ main>.note{margin:0 0 16px}
 .segmented button{padding:4px 12px;font-size:13px}
 .segmented button[aria-pressed="true"]{background:var(--tonal);color:var(--tfg)}
 @media(max-width:560px){nav{display:none}main{border:0;padding:16px}}
+input.field{width:80px;border:0;color:inherit;font:inherit}

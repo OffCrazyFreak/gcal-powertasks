@@ -1,0 +1,81 @@
+import { sinceLabel, dayKey } from "../shared/dates.js";
+import { ask } from "../shared/messages.js";
+import { element } from "../ui/dom.js";
+
+const count = (number) => `${number} ${number === 1 ? "task" : "tasks"}`;
+
+function taskList(tasks) {
+  const today = dayKey(new Date());
+
+  return element("ol", {}, ...tasks.map(({ title, from }) =>
+    element("li", {}, element("b", { text: title }), element("span", { text: sinceLabel(from, today) }))));
+}
+
+function note(text, buttons, list, kind = "") {
+  return element("div", { class: `note ${list ? "open" : ""} ${kind}`, role: "status" }, element("p", { text }),
+    ...buttons.map(([label, onclick]) => element("button", { type: "button", class: "text", text: label, "data-focus": label, onclick })),
+    list);
+}
+
+// The toolbar menu's part about unfinished tasks: preview, move, Undo and what stayed.
+export function createMoveNotes({ draw, actions }) {
+  let state = null;
+  let failure = "";
+  let opened = "";
+  let isBusy = false;
+
+  async function load() {
+    try {
+      state = await ask("readMoveState");
+      failure = state.moveError;
+    } catch (error) {
+      failure = error.message;
+    }
+    draw();
+  }
+
+  async function run(type) {
+    isBusy = true;
+    opened = "";
+    draw();
+    await actions.run(type);
+    isBusy = false;
+    await load();
+  }
+
+  const toggle = (name) => () => {
+    opened = opened === name ? "" : name;
+    draw();
+  };
+
+  function render() {
+    if (isBusy) return [note("Working…", [])];
+
+    const { lastMove, preview } = state ?? {};
+    const notes = [];
+
+    if (failure) notes.push(note(failure, [], null, "warning"));
+    if (lastMove) {
+      const time = new Date(lastMove.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+      notes.push(note(`Moved ${count(lastMove.moves.length)} to today at ${time}`, [["Undo", () => run("undoMove")]]));
+    }
+    if (preview?.moves.length) {
+      const isOpen = opened === "moves";
+
+      notes.push(note(`${count(preview.moves.length)} unfinished from earlier days`,
+        isOpen ? [["Move to today", () => run("moveNow")], ["Close", toggle("moves")]] : [["Review", toggle("moves")]],
+        isOpen && taskList(preview.moves)));
+    }
+    if (preview?.older.length) {
+      const isOpen = opened === "older";
+
+      notes.push(note(`${preview.older.length}${preview.hasMoreOlder ? "+" : ""} older than ${preview.maxAge} days stayed`,
+        [[isOpen ? "Close" : "Review", toggle("older")]], isOpen && taskList(preview.older)));
+    }
+
+    return notes;
+  }
+
+  return { load, render };
+}

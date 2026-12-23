@@ -3,3 +3,18 @@ export function dayKey(date) {
 
   return parts.map((part) => String(part).padStart(2, "0")).join("-");
 }
+
+export function shiftDay(day, by) {
+  const date = new Date(`${day}T00:00:00Z`);
+
+  date.setUTCDate(date.getUTCDate() + by);
+
+  return date.toISOString().slice(0, 10);
+}
+
+// "since Tue" within a week, "since 3 Dec" further back.
+export function sinceLabel(day, today) {
+  const format = day > shiftDay(today, -7) ? { weekday: "short" } : { day: "numeric", month: "short" };
+
+  return `since ${new Intl.DateTimeFormat("en-GB", { ...format, timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))}`;
+}

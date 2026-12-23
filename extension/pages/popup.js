@@ -5,11 +5,13 @@ import { createActions } from "./actions.js";
 import { readCalendarStatus } from "./calendar-status.js";
 import { eyeIcon } from "./eye-icon.js";
 import { latestOnly } from "./latest.js";
+import { createMoveNotes } from "./move-notes.js";
 
 const root = document.getElementById("popup");
 let error = "";
 
 const actions = createActions({ draw, showError: (message) => { error = message; } });
+const moveNotes = createMoveNotes({ draw, actions });
 
 function listRow(list, settings) {
   const { colour, shown } = settings.lists[list.id] ?? { shown: true };
@@ -62,6 +64,7 @@ function show([{ settings, lists, sync, isConnected }, page]) {
     !isConnected && note("Connect Google Tasks to colour your tasks.", "Connect Google Tasks", () => actions.run("connect")),
     isConnected && problem && note(problem, "Try again", () => actions.run("refreshAll"), "warning"),
     !isConnected && error && note(error, "", null, "warning"),
+    ...(isConnected ? moveNotes.render() : []),
     page?.warning && warningNote(page),
     footer(page));
 }
@@ -78,3 +81,4 @@ function draw() {
 const redrawLatest = latestOnly(read, show);
 
 draw();
+moveNotes.load();

@@ -17,7 +17,7 @@ function connectionRow({ isConnected, sync }, actions) {
 }
 
 function listRow(list, settings, actions) {
-  const { colour, shown } = settings.lists[list.id] ?? { shown: true };
+  const { colour, shown, move = true } = settings.lists[list.id] ?? { shown: true };
   const menu = createColourMenu({ id: `swatch-${list.id}`, value: colour, onPick: (next) => actions.changeList(list.id, { colour: next }) });
   const dot = element("button", {
     type: "button",
@@ -40,12 +40,15 @@ function listRow(list, settings, actions) {
     element("td", { text: list.title }),
     element("td", {}, switchControl({
       id: `show-${list.id}`, label: `Show ${list.title}`, isOn: shown, onChange: (next) => actions.changeList(list.id, { shown: next }),
+    })),
+    element("td", {}, switchControl({
+      id: `move-${list.id}`, label: `Move unfinished tasks of ${list.title}`, isOn: move, onChange: (next) => actions.changeList(list.id, { move: next }),
     })));
 }
 
 export function listsSection(overview, actions) {
   const { lists, settings } = overview;
-  const head = element("tr", {}, ...["Colour", "List", "Show"].map((text) => element("th", { scope: "col", text })));
+  const head = element("tr", {}, ...["Colour", "List", "Show", "Move unfinished"].map((text) => element("th", { scope: "col", text })));
 
   return [
     connectionRow(overview, actions),

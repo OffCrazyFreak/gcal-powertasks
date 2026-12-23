@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "gCal PowerTasks",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "minimum_chrome_version": "120",
   "description": "Colours Google Calendar tasks by their Google Tasks list.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqO0BipJilyHNtFGUJYr0iMG7hBBR4BY8DQpN80D91WdKw1UIRr52fuIqepLrbxzY3PjZ3X6ActtPYDCQgsXB9qhULrcpIN/higcjBBdVAOaL+orTiV45uhZ/rBkGFM6ExNFlI3x4bgaTWJpRlKZscg5azKlaNIMKgUKhNJ29kF2OZUqYSKb64aBvDalrW9JPGEloKwEgoX5mq6hOtdF/jhvBa3F+0HcBPVZNNBux89Kl9NFIKrGfexpneAxihoFJTEvEwEKkmXXwGNgFUxJQxiWrQYqvZrkwlVekuxFlzxDKLehTxejgTNyIpkEg2lsB0jBBrHop+QlFxaKao9p0CQIDAQAB",
   "permissions": [
+    "alarms",
     "identity",
     "storage"
   ],
@@ -53,6 +54,12 @@
         "default": "Alt+Shift+C"
       },
       "description": "Turn task colours on or off"
+    },
+    "move-now": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "Move unfinished tasks to today"
     }
   }
 }

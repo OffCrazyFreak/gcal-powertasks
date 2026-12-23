@@ -41,7 +41,9 @@ export async function readCache() {
 }
 
 export async function readPageData() {
-  const [{ tasks, sync }, settings] = await Promise.all([readCache(), readSettings()]);
+  const [{ tasks, sync }, settings, { firstDays = {} }] = await Promise.all([
+    readCache(), readSettings(), chrome.storage.local.get("firstDays"),
+  ]);
 
   return {
     settings,
@@ -49,6 +51,7 @@ export async function readPageData() {
     // Titles stay out of the page: matching by title happens in the background.
     tasks: Object.entries(tasks).map(([id, { list, due, deadline, done, webId }]) => ({
       id, list, due, deadline, done, forms: idForms(id, webId),
+      since: settings.showFirstDay && !done && firstDays[webId] < due ? firstDays[webId] : "",
     })),
   };
 }

@@ -58,6 +58,6 @@ test("a borrowed copy does not pass on its finished look or deadline", () => {
   const sources = { byForm: new Map(), byId: new Map([["t", done]]) };
   const read = (hit) => resolveChips([{ key: "tasks_next" }], { ...sources, byTitle: new Map([["tasks_next", hit]]) }).matched.get("tasks_next");
 
-  assert.deepEqual(read({ id: "t", isCopy: true }), { ...done, done: false, deadline: "" });
+  assert.deepEqual(read({ id: "t", isCopy: true }), { ...done, done: false, deadline: "", since: "" });
   assert.deepEqual(read({ id: "t" }), done);
 });

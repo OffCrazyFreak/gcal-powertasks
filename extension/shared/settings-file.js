@@ -1,8 +1,10 @@
 import { isColour } from "./colours.js";
-import { DEFAULTS, isRecord, normaliseSettings, STYLES } from "./settings.js";
+import { DEFAULTS, isMaxAge, isRecord, normaliseSettings, STYLES } from "./settings.js";
 
 const APP = "gcal-powertasks";
 const VERSION = 1;
+// Added after the first export format, so older files may leave them out.
+const LATER = ["showFirstDay", "autoMove", "maxAge"];
 
 export function exportSettings(settings) {
   return JSON.stringify({ app: APP, version: VERSION, settings }, null, 2);
@@ -18,6 +20,7 @@ function readJson(text) {
 
 function isValidField(field, value) {
   if (field === "style") return STYLES.includes(value);
+  if (field === "maxAge") return isMaxAge(value);
   if (field === "taskColours") return isRecord(value) && Object.values(value).every(isColour);
   if (field !== "lists") return typeof value === "boolean";
 
@@ -32,7 +35,8 @@ export function importSettings(text) {
   }
   if (file.version !== VERSION) throw new Error("This file comes from a different version of gCal PowerTasks.");
 
-  const broken = Object.keys(DEFAULTS).filter((field) => !isValidField(field, file.settings[field]));
+  const isLeftOut = (field) => LATER.includes(field) && file.settings[field] === undefined;
+  const broken = Object.keys(DEFAULTS).filter((field) => !isLeftOut(field) && !isValidField(field, file.settings[field]));
 
   if (broken.length) throw new Error(`This file has settings that cannot be read: ${broken.join(", ")}.`);
 
