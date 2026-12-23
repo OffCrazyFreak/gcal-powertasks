@@ -21,6 +21,14 @@ test("another copy of a repeating task takes its list, from an open copy", () =>
   assert.deepEqual(match("task: Pay rent, 1 March 2026", { ...known, other: { ...known.next, list: "m" } }), {});
 });
 
+test("two copies on the same day match when one list owns both", () => {
+  const done = { title: "Pay rent", due: "2026-01-01", list: "l", done: true };
+  const known = { done, open: { ...done, done: false } };
+
+  assert.deepEqual(match("task: Pay rent, 1 January 2026", known), { k: "open" });
+  assert.deepEqual(match("task: Pay rent, 1 January 2026", { done, open: { ...known.open, list: "m" } }), {});
+});
+
 test("partial words, and a title two lists share, do not match", () => {
   assert.deepEqual(match("Calls, January 12"), {});
   assert.deepEqual(match("Buy milk, January 1", { a: { ...tasks.a, list: "l" }, c: { ...tasks.a, list: "m" } }), {});

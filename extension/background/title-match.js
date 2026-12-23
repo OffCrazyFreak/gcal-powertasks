@@ -76,7 +76,8 @@ export function matchByTitle(chips, tasks, language) {
 
     if (found.length === 1) return [[key, found[0][0]]];
 
-    const copy = found.length ? null : sameSeries(label, named);
+    // Several on one day, or none: a copy from the only list that owns the title will do.
+    const copy = sameSeries(label, found.length ? found : named);
 
     return copy ? [[key, copy]] : [];
   }));
