@@ -4,6 +4,9 @@ import { readSettings, updateSettings } from "./store.js";
 import { syncTasks } from "./sync.js";
 import { callTool } from "./tool-api.js";
 
+// Several refusals in a row mean Google or the connection is down, not one odd task.
+const GIVE_UP_AFTER = 3;
+
 let queue = Promise.resolve();
 
 // One change at a time, so a shortcut press, the daily run and Undo cannot cross.
@@ -64,7 +67,30 @@ async function moveOne(batch, task) {
   if (!task.time || changed.scheduledTime === task.time) return;
   // Moving must not carry on unattended once a time has been lost.
   await updateSettings({ autoMove: false });
-  throw new Error(`Google changed the time of "${task.title}" (it was ${task.time.slice(0, 5)}), so daily moving is now off.`);
+  const lost = new Error(`Google changed the time of "${task.title}" (it was ${task.time.slice(0, 5)}), so daily moving is now off.`);
+
+  throw Object.assign(lost, { isLostTime: true });
+}
+
+async function moveEach(batch, tasks) {
+  const failed = [];
+  let inARow = 0;
+
+  for (const task of tasks) {
+    try {
+      await moveOne(batch, task);
+      inARow = 0;
+    } catch (error) {
+      if (error.isLostTime || ++inARow === GIVE_UP_AFTER) throw error;
+      failed.push(`${task.title}: ${error.message}`);
+    }
+  }
+  if (!failed.length) return;
+
+  const partial = new Error(`These tasks did not move. ${failed.join("; ")}`);
+
+  // With some tasks moved, the day counts as done rather than being retried every half hour.
+  throw Object.assign(partial, { isPartial: failed.length < tasks.length });
 }
 
 async function move() {
@@ -75,10 +101,8 @@ async function move() {
     const { moves, older } = await readMoves(today);
     const batch = await startBatch(today, older.length);
 
-    for (const task of moves) {
-      hasMoved = true;
-      await moveOne(batch, task);
-    }
+    hasMoved = moves.length > 0;
+    await moveEach(batch, moves);
     await chrome.storage.local.set({ moveError: "" });
   } catch (error) {
     await chrome.storage.local.set({ moveError: error.message });
@@ -134,7 +158,10 @@ export const moveIfDue = () => inTurn(async () => {
   const today = dayKey(new Date());
 
   if (!autoMove || !refreshToken || autoDay === today) return;
-  await move();
+  await move().catch(async (error) => {
+    if (error.isPartial) await chrome.storage.local.set({ autoDay: today });
+    throw error;
+  });
   await chrome.storage.local.set({ autoDay: today });
 });
 

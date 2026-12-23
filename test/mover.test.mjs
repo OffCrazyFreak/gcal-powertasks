@@ -80,6 +80,14 @@ test("one task that fails does not block Undo for the others", async () => {
   assert.match(store.moveError, /could not be put back/);
 });
 
+test("one refused task does not hold back the others", async () => {
+  failing = "a";
+  await assert.rejects(moveIfDue(), /did not move. a: gone/);
+
+  assert.equal(tasks[1].scheduledDate, today);
+  assert.equal(store.autoDay, today);
+});
+
 test("a lost time stops the run and switches daily moving off", async () => {
   tasks[0].scheduledTime = "06:00:00";
   isTimeLost = true;

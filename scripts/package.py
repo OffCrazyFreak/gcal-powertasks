@@ -6,14 +6,21 @@ import subprocess
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "extension"
 
 
-def tracked():
-    # Only committed files ship, so a local client or key lying in the folder never does.
-    listed = subprocess.run(["git", "ls-files", "-z", "."], cwd=SOURCE, check=True, capture_output=True, text=True)
+def git(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, check=True, capture_output=True).stdout
 
-    return sorted(name for name in listed.stdout.split("\0") if name and name != "manifest.json")
+
+def committed(path):
+    return git("show", f"HEAD:{path}")
+
+
+def shipped():
+    # Read from the last commit, so a local client, a key or a half-made edit never ships.
+    listed = git("ls-tree", "-r", "--name-only", "-z", "HEAD", "extension").decode()
+
+    return sorted(path for path in listed.split("\0") if path and path != "extension/manifest.json")
 
 
 def build(browser, manifest):
@@ -21,13 +28,14 @@ def build(browser, manifest):
 
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("manifest.json", json.dumps(manifest, indent=2))
-        for name in tracked():
-            archive.write(SOURCE / name, name)
+        archive.writestr("LICENSE", committed("LICENSE"))
+        for path in shipped():
+            archive.writestr(path.removeprefix("extension/"), committed(path))
     print(target.relative_to(ROOT))
 
 
 def main():
-    manifest = json.loads((SOURCE / "manifest.json").read_text())
+    manifest = json.loads(committed("extension/manifest.json"))
     (ROOT / "dist").mkdir(exist_ok=True)
     # Chrome's and Edge's stores assign their own id; "key" only fixes the id of an unpacked copy.
     chromium = {key: value for key, value in manifest.items() if key != "key"}

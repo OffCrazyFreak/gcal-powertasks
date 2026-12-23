@@ -3,14 +3,6 @@ import { isColour, PALETTE } from "./colours.js";
 export const STYLES = ["solid", "faded", "outline"];
 
 const FLAGS = ["enabled", "fadeFinished", "deadlineWarning", "singleTaskColours", "showFirstDay", "autoMove"];
-const INITIAL_COLOURS = {
-  "To Do": "#4285f4",
-  Faks: "#616161",
-  Work: "#7cb342",
-  Hobbies: "#7986cb",
-  BEST: "#f4511e",
-};
-
 export const DEFAULTS = {
   enabled: true,
   style: "solid",
@@ -74,12 +66,8 @@ export function addNewLists(settings, lists) {
 
   if (!fresh.length) return settings;
 
-  const entries = fresh.map(({ id, title }, index) => {
-    const spare = PALETTE[((known + index) * 5) % PALETTE.length].colour;
-    const colour = Object.hasOwn(INITIAL_COLOURS, title) ? INITIAL_COLOURS[title] : spare;
-
-    return [id, { colour, shown: true }];
-  });
+  // Five steps apart, so neighbouring lists do not look alike.
+  const entries = fresh.map(({ id }, index) => [id, { colour: PALETTE[((known + index) * 5) % PALETTE.length].colour, shown: true }]);
 
   return { ...settings, lists: { ...settings.lists, ...Object.fromEntries(entries) } };
 }
