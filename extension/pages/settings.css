@@ -21,3 +21,7 @@ main>.note{margin:0 0 16px}
 .segmented button[aria-pressed="true"]{background:var(--tonal);color:var(--tfg)}
 @media(max-width:560px){nav{display:none}main{border:0;padding:16px}}
 input.field{width:80px;border:0;color:inherit;font:inherit}
+input.field.wide{width:260px}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--dim)}
+.row small{overflow-wrap:anywhere}

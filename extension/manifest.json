@@ -1,9 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "gCal PowerTasks",
-  "version": "0.3.0",
-  "minimum_chrome_version": "120",
+  "name": "PowerTasks",
+  "version": "0.4.0",
+  "minimum_chrome_version": "140",
   "description": "Colours Google Calendar tasks by their Google Tasks list.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqO0BipJilyHNtFGUJYr0iMG7hBBR4BY8DQpN80D91WdKw1UIRr52fuIqepLrbxzY3PjZ3X6ActtPYDCQgsXB9qhULrcpIN/higcjBBdVAOaL+orTiV45uhZ/rBkGFM6ExNFlI3x4bgaTWJpRlKZscg5azKlaNIMKgUKhNJ29kF2OZUqYSKb64aBvDalrW9JPGEloKwEgoX5mq6hOtdF/jhvBa3F+0HcBPVZNNBux89Kl9NFIKrGfexpneAxihoFJTEvEwEKkmXXwGNgFUxJQxiWrQYqvZrkwlVekuxFlzxDKLehTxejgTNyIpkEg2lsB0jBBrHop+QlFxaKao9p0CQIDAQAB",
   "permissions": [
     "alarms",
@@ -18,6 +24,9 @@
   ],
   "background": {
     "service_worker": "background/service-worker.js",
+    "scripts": [
+      "background/service-worker.js"
+    ],
     "type": "module"
   },
   "content_scripts": [
@@ -44,10 +53,19 @@
     }
   ],
   "action": {
-    "default_title": "gCal PowerTasks",
-    "default_popup": "pages/popup.html"
+    "default_title": "PowerTasks",
+    "default_popup": "pages/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
   },
-  "options_page": "pages/settings.html",
+  "options_ui": {
+    "page": "pages/settings.html",
+    "open_in_tab": true
+  },
   "commands": {
     "toggle-colours": {
       "suggested_key": {
@@ -60,6 +78,17 @@
         "default": "Alt+Shift+M"
       },
       "description": "Move unfinished tasks to today"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{a0df1643-cf00-4926-bd7f-971655b8c44e}",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "authenticationInfo"
+        ]
+      }
     }
   }
 }

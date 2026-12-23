@@ -54,13 +54,20 @@ function footer(page) {
     element("button", { type: "button", class: "text", text: "Settings", onclick: () => chrome.runtime.openOptionsPage() }));
 }
 
-function show([{ settings, lists, sync, isConnected }, page]) {
+// Firefox lets people take a site permission away, and nothing works without this one.
+const CALENDAR = { origins: ["https://calendar.google.com/*"] };
+
+function show([{ settings, lists, sync, isConnected }, page, isAllowed]) {
   const problem = error || sync.error;
 
   redraw(root,
-    element("header", {}, element("h1", { text: "gCal PowerTasks" }),
+    element("header", {}, element("h1", { text: "PowerTasks" }),
       switchControl({ id: "enabled", label: "Task colours", isOn: settings.enabled, onChange: (enabled) => actions.change({ enabled }) })),
     element("ul", {}, ...lists.map((list) => listRow(list, settings))),
+    !isAllowed && note("Allow PowerTasks to work on Google Calendar.", "Allow", async () => {
+      await chrome.permissions.request(CALENDAR);
+      draw();
+    }, "warning"),
     !isConnected && note("Connect Google Tasks to colour your tasks.", "Connect Google Tasks", () => actions.run("connect")),
     isConnected && problem && note(problem, "Try again", () => actions.run("refreshAll"), "warning"),
     !isConnected && error && note(error, "", null, "warning"),
@@ -70,7 +77,8 @@ function show([{ settings, lists, sync, isConnected }, page]) {
 }
 
 function read() {
-  return Promise.all([ask("readOverview"), readCalendarStatus({ active: true, currentWindow: true })]);
+  return Promise.all([ask("readOverview"), readCalendarStatus({ active: true, currentWindow: true }),
+    chrome.permissions.contains(CALENDAR)]);
 }
 
 // A function declaration, because createActions takes it before this line runs.

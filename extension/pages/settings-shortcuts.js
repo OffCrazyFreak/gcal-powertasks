@@ -1,12 +1,20 @@
 import { element } from "../ui/dom.js";
 import { settingRow } from "./setting-row.js";
 
+function whereToChange(agent) {
+  if (agent.includes("Firefox")) return "Change it in Add-ons, under the gear, Manage Extension Shortcuts";
+
+  const scheme = agent.includes("OPR/") ? "opera" : agent.includes("Edg/") ? "edge" : "chrome";
+
+  return `Change it in ${scheme}://extensions/shortcuts`;
+}
+
 export async function shortcutsSection() {
   const commands = await chrome.commands.getAll();
   const row = (command, title) => {
     const { shortcut } = commands.find(({ name }) => name === command) ?? {};
 
-    return settingRow(title, "Change it in opera://extensions/shortcuts",
+    return settingRow(title, whereToChange(navigator.userAgent),
       element("span", { class: "field", text: shortcut || "Not set" }));
   };
 

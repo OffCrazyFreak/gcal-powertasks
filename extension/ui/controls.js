@@ -26,8 +26,14 @@ export function segmented({ id, label, options, value, onChange }) {
 
 // Redrawing replaces the controls, so keyboard focus is put back on the same one.
 export function redraw(container, ...children) {
-  const focused = document.activeElement?.dataset?.focus;
+  const { dataset, selectionStart, selectionEnd } = document.activeElement ?? {};
 
   container.replaceChildren(...children.filter(Boolean));
-  if (focused) container.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus();
+  if (!dataset?.focus) return;
+
+  const next = container.querySelector(`[data-focus="${CSS.escape(dataset.focus)}"]`);
+
+  next?.focus();
+  // A rebuilt text field puts the cursor at the start, so typing would go in front.
+  if (next && selectionStart != null) next.setSelectionRange(selectionStart, selectionEnd);
 }

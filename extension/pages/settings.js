@@ -5,6 +5,7 @@ import { element } from "../ui/dom.js";
 import { createActions } from "./actions.js";
 import { latestOnly } from "./latest.js";
 import { backupSection } from "./settings-backup.js";
+import { clientSection } from "./settings-client.js";
 import { listsSection } from "./settings-lists.js";
 import { lookSection } from "./settings-look.js";
 import { movingSection } from "./settings-moving.js";
@@ -33,11 +34,11 @@ function markCurrent() {
 }
 
 async function read() {
-  return Promise.all([ask("readOverview"), shortcutsSection()]);
+  return Promise.all([ask("readOverview"), shortcutsSection(), ask("describeClient")]);
 }
 
-function show([overview, shortcuts]) {
-  fill("lists", listsSection(overview, actions));
+function show([overview, shortcuts, client]) {
+  fill("lists", [...listsSection(overview, actions), clientSection({ client }, actions)]);
   fill("look", lookSection(overview, actions));
   fill("moving", movingSection(overview, actions));
   fill("shortcuts", shortcuts);

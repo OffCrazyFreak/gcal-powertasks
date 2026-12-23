@@ -5,7 +5,7 @@ export function diagnosticsText({ version, browser, language, view, isSchedule, 
   const count = (kind) => chips.filter((chip) => chip.kind === kind).length;
 
   return [
-    `gCal PowerTasks ${version}`,
+    `PowerTasks ${version}`,
     `Browser: ${browser}`,
     `Calendar: language ${language || "unknown"}, view ${view?.view ?? "other"}${isSchedule ? " (schedule)" : ""}`,
     `Task chips on the page: ${count("task")} task, ${count("deadline")} deadline, ${count("block")} time block`,
