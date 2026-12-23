@@ -13,7 +13,7 @@ A browser extension that colours Google Calendar tasks by their Google Tasks lis
 
 ## Set up
 
-1. In Google Cloud, create a personal-mode "Web application" OAuth client with the the redirect address shown under Advanced in the extension settings, and enable the Google Tasks API and the Google Tasks MCP API.
+1. In Google Cloud, create a personal-mode "Web application" OAuth client with the redirect address shown under Advanced in the extension settings, and enable the Google Tasks API and the Google Tasks MCP API.
 2. Load the extension. Chrome, Edge, Brave, Vivaldi and Opera 140-based or newer: turn on developer mode on the extensions page and load the `extension` folder unpacked. Firefox and Zen 142 or newer: open `about:debugging`, "This Firefox", "Load Temporary Add-on", and pick `extension/manifest.json`.
 3. Open the extension's settings, put the client ID and secret under Advanced, and press Save.
 4. Press "Connect Google Tasks", then reload any Calendar tab that was already open.
