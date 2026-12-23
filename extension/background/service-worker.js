@@ -40,7 +40,7 @@ const calendarHandlers = {
 const pageHandlers = {
   readOverview,
   describeClient,
-  saveClient,
+  saveClient: (message) => saveClient(message),
   readMoveState,
   moveNow,
   undoMove,

@@ -9,7 +9,9 @@ export async function readOwnClient() {
   try {
     const response = await fetch(chrome.runtime.getURL("config.local.json"));
 
-    return await response.json();
+    const local = await response.json();
+
+    return local.clientId && local.clientSecret ? local : null;
   } catch {
     return null;
   }
@@ -34,9 +36,24 @@ export async function describeClient() {
   return { clientId: client?.clientId ?? "", hasSecret: Boolean(client?.clientSecret), hasServer: Boolean(BROKER.clientId), redirectUri: redirectUri() };
 }
 
-export async function saveClient({ clientId = "", clientSecret = "" }) {
+// A sign-in made with one client cannot be renewed by another.
+async function forgetSignIn() {
+  await chrome.storage.local.remove("refreshToken");
+  await chrome.storage.session.remove(["accessToken", "expiresAt"]);
+}
+
+// Saving both fields empty goes back to the sign-in server.
+export async function saveClient({ clientId = "", clientSecret = "" }, broker = BROKER) {
   const id = clientId.trim();
   const secret = clientSecret.trim();
+
+  if (!id && !secret && broker.clientId) {
+    const { client } = await chrome.storage.local.get("client");
+
+    if (!client) return;
+    await chrome.storage.local.remove("client");
+    return forgetSignIn();
+  }
 
   if (!id || !secret) throw new Error("Fill in both the client ID and the client secret.");
 
@@ -44,8 +61,5 @@ export async function saveClient({ clientId = "", clientSecret = "" }) {
   const isSame = current?.clientId === id && current.clientSecret === secret;
 
   await chrome.storage.local.set({ client: { clientId: id, clientSecret: secret } });
-  if (isSame) return;
-  // A sign-in made with another client cannot be renewed by this one.
-  await chrome.storage.local.remove("refreshToken");
-  await chrome.storage.session.remove(["accessToken", "expiresAt"]);
+  if (!isSame) await forgetSignIn();
 }

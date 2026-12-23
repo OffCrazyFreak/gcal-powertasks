@@ -13,10 +13,10 @@ A browser extension that colours Google Calendar tasks by their Google Tasks lis
 
 ## Set up
 
-1. In Google Cloud, create a personal-mode "Web application" OAuth client with the redirect address shown under Advanced in the extension settings, and enable the Google Tasks API and the Google Tasks MCP API.
-2. Load the extension. Chrome, Edge, Brave, Vivaldi and Opera 140-based or newer: turn on developer mode on the extensions page and load the `extension` folder unpacked. Firefox and Zen 142 or newer: open `about:debugging`, "This Firefox", "Load Temporary Add-on", and pick `extension/manifest.json`.
-3. Open the extension's settings, put the client ID and secret under Advanced, and press Save.
-4. Press "Connect Google Tasks", then reload any Calendar tab that was already open.
+1. Load the extension. Chrome, Edge, Brave, Vivaldi and Opera 140-based or newer: turn on developer mode on the extensions page and load the `extension` folder unpacked. Firefox and Zen 142 or newer: open `about:debugging`, "This Firefox", "Load Temporary Add-on", and pick `extension/manifest.json`.
+2. Press "Connect Google Tasks", then reload any Calendar tab that was already open. While the app is in testing, only accounts added as test users can sign in, and the sign-in lasts seven days.
+
+To use your own Google client instead: in Google Cloud, create a personal-mode "Web application" OAuth client with the redirect address shown under Advanced in the extension settings, enable the Google Tasks API and the Google Tasks MCP API, put the client ID and secret under Advanced, and press Save. Saving both fields empty goes back to one-click sign-in.
 
 A developer can instead run `python3 -I scripts/make-config.py <downloaded client file>`.
 
@@ -28,7 +28,7 @@ Business Source License 1.1, see `LICENSE`: you may use it to organise your own 
 
 ## Sign-in server
 
-`server/worker.js` is a Cloudflare Pages worker at `powertasks.pages.dev`. It serves the terms of use and privacy policy and adds the app's Google secret to token requests, for people without their own client. It reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ALLOWED_REDIRECTS` (comma separated redirect addresses) and stores nothing. `python3 -I server/bundle.py <name> <contact address> <output folder>/_worker.js` builds the single file to deploy. Anyone can start their own Google sign-in through it under the PowerTasks name, and the user still has to allow it on Google's screen; a flood of requests can use up Cloudflare's free daily limit. The extension uses the server once `extension/shared/broker.js` is filled in, which also needs the server in the manifest's `host_permissions`.
+`server/worker.js` is a Cloudflare Pages worker at `powertasks.pages.dev`. It serves the terms of use and privacy policy and adds the app's Google secret to token requests, for people without their own client. It reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ALLOWED_REDIRECTS` (comma separated redirect addresses) and stores nothing. `python3 -I server/bundle.py <name> <contact address> <output folder>/_worker.js` builds the single file to deploy. Anyone can start their own Google sign-in through it under the PowerTasks name, and the user still has to allow it on Google's screen; a flood of requests can use up Cloudflare's free daily limit. `extension/shared/broker.js` points the extension at it, and the manifest's `host_permissions` lists it. A client of your own takes precedence.
 
 ## How it works
 
