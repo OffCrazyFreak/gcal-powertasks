@@ -1,6 +1,8 @@
 // PowerTasks' sign-in server: adds the app's Google secret to a token request and passes the answer back.
 // It stores nothing and logs nothing.
-import { PRIVACY_PAGE } from "./privacy.js";
+import { HOME_PAGE, PRIVACY_PAGE, TERMS_PAGE } from "./legal.js";
+
+const PAGES = { "/": HOME_PAGE, "/privacy": PRIVACY_PAGE, "/terms": TERMS_PAGE };
 
 const GOOGLE = "https://oauth2.googleapis.com/token";
 const FIELDS = {
@@ -43,8 +45,8 @@ export default {
     const { pathname } = new URL(request.url);
 
     if (pathname === "/token") return request.method === "POST" ? exchange(request, env) : refuse(405, "Use POST.");
-    if (pathname === "/" || pathname === "/privacy") {
-      return new Response(PRIVACY_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    if (Object.hasOwn(PAGES, pathname)) {
+      return new Response(PAGES[pathname], { headers: { "Content-Type": "text/html; charset=utf-8" } });
     }
 
     return new Response("Not found", { status: 404 });
