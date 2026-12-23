@@ -12,10 +12,12 @@ async function loadClient() {
 }
 
 async function requestToken(fields) {
-  const { clientId, clientSecret } = await loadClient();
-  const body = new URLSearchParams({ client_id: clientId, client_secret: clientSecret, ...fields });
-  const response = await fetch(TOKEN_URL, { method: "POST", body });
-  const data = await response.json();
+  const { clientId, clientSecret, tokenUrl } = await loadClient();
+  // The sign-in server adds the id and secret itself.
+  const body = new URLSearchParams(tokenUrl ? fields : { client_id: clientId, client_secret: clientSecret, ...fields });
+  const response = await fetch(tokenUrl ?? TOKEN_URL, { method: "POST", body });
+  // An overloaded server answers with a web page rather than JSON.
+  const data = await response.json().catch(() => ({ error: `the server answered ${response.status}` }));
 
   if (data.error === "invalid_grant") await chrome.storage.local.remove("refreshToken");
   if (!response.ok) throw new Error(`Google sign-in failed: ${data.error_description ?? data.error}`);

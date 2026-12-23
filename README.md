@@ -22,6 +22,10 @@ A developer can instead run `python3 -I scripts/make-config.py <downloaded clien
 
 `python3 -I scripts/package.py` writes the store zips to `dist/`, without the local client. `python3 -I design/icon.py` redraws the icons (needs Pillow).
 
+## Sign-in server
+
+`server/worker.js` is a Cloudflare Pages worker at `powertasks.pages.dev`. It serves the privacy policy and adds the app's Google secret to token requests, for people without their own client. It reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ALLOWED_REDIRECTS` (comma separated redirect addresses) and stores nothing. `python3 -I server/bundle.py <contact address> <output folder>/_worker.js` builds the single file to deploy. Anyone can start their own Google sign-in through it under the PowerTasks name, and the user still has to allow it on Google's screen; a flood of requests can use up Cloudflare's free daily limit. The extension uses the server once `extension/shared/broker.js` is filled in, which also needs the server in the manifest's `host_permissions`.
+
 ## How it works
 
 The background worker reads Google Tasks (changes only, everything once a day) and keeps them in `chrome.storage.local`, which page scripts cannot read. The content script gets task ids, lists, dates and finished state by message, never titles, and writes one style block for the chips on the page. Chips whose id matches no task are matched by title and day in the background. Google hands out only one copy of a repeating task, so its other copies take the list and colour of a task with the same title, when one list owns that title.
@@ -34,6 +38,7 @@ Moving uses Google's Tasks MCP server (`tasksmcp.googleapis.com`), because the T
 | `extension/content` | everything that runs on the Calendar page |
 | `extension/shared` | logic without browser state, covered by tests |
 | `extension/ui`, `extension/pages` | toolbar menu, settings page and their parts |
+| `server` | the sign-in server and privacy policy |
 
 Everything that depends on how Calendar labels its page is in `extension/shared/calendar-format.js`, apart from the `[data-eventchip]` and `[role="dialog"]` checks in `extension/content/details-popup.js`.
 

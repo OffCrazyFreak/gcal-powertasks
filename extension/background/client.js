@@ -1,5 +1,7 @@
-// The Google OAuth client to sign in with: the one typed under Advanced, else a local config file.
-export async function readClient() {
+import { BROKER } from "../shared/broker.js";
+
+// A client of your own (typed under Advanced, or in a local file) talks to Google directly.
+export async function readOwnClient() {
   const { client } = await chrome.storage.local.get("client");
 
   if (client?.clientId && client.clientSecret) return client;
@@ -13,6 +15,11 @@ export async function readClient() {
   }
 }
 
+// Without one, the sign-in server holds the secret.
+export async function readClient(broker = BROKER) {
+  return (await readOwnClient()) ?? (broker.clientId ? broker : null);
+}
+
 // Google refuses Firefox's own redirect domain, but Firefox also accepts this loopback address.
 export function redirectUri() {
   const url = chrome.identity.getRedirectURL();
@@ -22,9 +29,9 @@ export function redirectUri() {
 }
 
 export async function describeClient() {
-  const client = await readClient();
+  const client = await readOwnClient();
 
-  return { clientId: client?.clientId ?? "", hasSecret: Boolean(client?.clientSecret), redirectUri: redirectUri() };
+  return { clientId: client?.clientId ?? "", hasSecret: Boolean(client?.clientSecret), hasServer: Boolean(BROKER.clientId), redirectUri: redirectUri() };
 }
 
 export async function saveClient({ clientId = "", clientSecret = "" }) {
@@ -33,7 +40,7 @@ export async function saveClient({ clientId = "", clientSecret = "" }) {
 
   if (!id || !secret) throw new Error("Fill in both the client ID and the client secret.");
 
-  const current = await readClient();
+  const current = await readOwnClient();
   const isSame = current?.clientId === id && current.clientSecret === secret;
 
   await chrome.storage.local.set({ client: { clientId: id, clientSecret: secret } });
