@@ -14,6 +14,7 @@ export function lookSection({ settings }, actions) {
     })),
     toggle("fadeFinished", "Fade finished tasks", "Keeps done and open tasks easy to tell apart"),
     toggle("deadlineWarning", "Deadline warning", "Marks tasks whose deadline has passed"),
+    toggle("showFirstDay", "Show the first planned day", "Adds “since Tue” to moved tasks"),
     toggle("singleTaskColours", "Colour single tasks", "Pick a colour from a task’s details"),
   ];
 }

@@ -5,6 +5,7 @@ import { sendPageData, showWarningBadge } from "./calendar-tabs.js";
 import { readCache, readOverview, readPageData, readSettings, replaceSettings, updateSettings } from "./store.js";
 import { syncTasks } from "./sync.js";
 import { matchByTitle } from "./title-match.js";
+import { moveIfDue, moveNow, readMoveState, undoMove } from "./mover.js";
 
 // The refresh token must never be readable from a page script.
 chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
@@ -36,6 +37,9 @@ const calendarHandlers = {
 
 const pageHandlers = {
   readOverview,
+  readMoveState,
+  moveNow,
+  undoMove,
   connect: connectGoogle,
   refreshAll: () => syncTasks({ isFull: true }),
   updateSettings: ({ patch }) => updateSettings(patch),
@@ -73,9 +77,23 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 chrome.commands.onCommand.addListener(async (command) => {
+  // The mover keeps its error for the toolbar menu to show.
+  if (command === "move-now") return void moveNow().catch(() => {});
   if (command !== "toggle-colours") return;
 
   const { enabled } = await readSettings();
 
   await updateSettings({ enabled: !enabled });
 });
+
+const DAILY = "daily-move";
+const tryDailyMove = () => moveIfDue().catch(() => {});
+
+// Checked often, so a browser opened in the afternoon still moves that day.
+async function scheduleDailyMove() {
+  if (!(await chrome.alarms.get(DAILY))) await chrome.alarms.create(DAILY, { delayInMinutes: 1, periodInMinutes: 30 });
+}
+
+chrome.alarms.onAlarm.addListener(({ name }) => name === DAILY && tryDailyMove());
+chrome.runtime.onStartup.addListener(tryDailyMove);
+scheduleDailyMove();

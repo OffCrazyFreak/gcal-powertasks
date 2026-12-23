@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import { beforeEach, test } from "node:test";
+
+import { moveIfDue, moveNow, undoMove } from "../extension/background/mover.js";
+import { dayKey, shiftDay } from "../extension/shared/dates.js";
+
+const today = dayKey(new Date());
+const yesterday = shiftDay(today, -1);
+const listId = Buffer.from("abc").toString("base64url");
+let store;
+let tasks;
+let isTimeLost;
+let failing;
+
+function area(data) {
+  return {
+    get: async (keys) => Object.fromEntries([keys].flat().filter((key) => key in data).map((key) => [key, structuredClone(data[key])])),
+    set: async (values) => Object.assign(data, structuredClone(values)),
+    remove: async () => {},
+  };
+}
+
+function answer(name, args) {
+  if (name === "list_task_lists") return { taskLists: [{ id: "abc", title: "Work" }] };
+  if (name === "list_tasks") return { tasks: args.filter.timeFilter.startDate ? tasks.filter((task) => task.scheduledDate < today) : [] };
+
+  const task = tasks.find(({ id }) => id === args.taskId);
+
+  if (failing === task.id) return null;
+  if (name === "update_task") {
+    task.scheduledDate = args.scheduledDate;
+    if (isTimeLost) delete task.scheduledTime;
+  }
+
+  return { ...task };
+}
+
+globalThis.fetch = async (url, options) => {
+  if (!String(url).includes("mcp")) throw new Error("offline");
+
+  const { name, arguments: args } = JSON.parse(options.body).params;
+  const data = answer(name, args);
+  const result = data ? { structuredContent: data } : { isError: true, content: [{ text: "gone" }] };
+
+  return { ok: true, status: 200, text: async () => JSON.stringify({ result }) };
+};
+
+beforeEach(() => {
+  isTimeLost = false;
+  failing = "";
+  tasks = ["a", "b"].map((id) => ({ id, taskListId: "abc", title: id, scheduledDate: yesterday, link: `https://x/task/${id}` }));
+  store = { lists: [{ id: listId, title: "Work" }], refreshToken: "r", settings: { autoMove: true } };
+  globalThis.chrome = {
+    storage: { local: area(store), session: area({ accessToken: "t", expiresAt: Date.now() + 100000 }) },
+  };
+});
+
+test("Undo covers two runs on one day and puts the tasks back", async () => {
+  const [first, second] = tasks;
+
+  tasks = [first];
+  await moveNow();
+  tasks = [first, second];
+  await moveNow();
+  assert.deepEqual(store.lastMove.moves.map(({ id }) => id), ["a", "b"]);
+
+  await undoMove();
+  assert.deepEqual(tasks.map((task) => task.scheduledDate), [yesterday, yesterday]);
+  assert.equal(store.lastMove, null);
+});
+
+test("one task that fails does not block Undo for the others", async () => {
+  failing = "b";
+  await assert.rejects(moveNow(), /gone/);
+  assert.deepEqual(store.lastMove.moves.map(({ id }) => id), ["a", "b"]);
+
+  failing = "a";
+  await undoMove();
+  assert.deepEqual(store.lastMove.moves.map(({ id }) => id), ["a"]);
+  assert.match(store.moveError, /could not be put back/);
+});
+
+test("a lost time stops the run and switches daily moving off", async () => {
+  tasks[0].scheduledTime = "06:00:00";
+  isTimeLost = true;
+
+  await assert.rejects(moveIfDue(), /06:00/);
+  assert.equal(store.settings.autoMove, false);
+  assert.equal(tasks[1].scheduledDate, yesterday);
+});
+
+test("a daily run queued behind Undo moves nothing back", async () => {
+  await moveNow();
+  await Promise.all([undoMove(), moveIfDue()]);
+
+  assert.deepEqual(tasks.map((task) => task.scheduledDate), [yesterday, yesterday]);
+});

@@ -11,3 +11,7 @@ footer{justify-content:space-between;padding:12px 8px 12px 16px;margin-top:8px}
 footer span{display:flex;align-items:center;gap:8px}
 footer u{width:8px;height:8px;border-radius:50%;background:#34a853}
 footer u.idle{background:var(--dim)}
+.note ol{list-style:none;max-height:180px;overflow:auto;width:100%}
+.note ol li{padding:2px 0;gap:8px}
+.note ol span{color:var(--dim)}
+.note.open{flex-wrap:wrap}

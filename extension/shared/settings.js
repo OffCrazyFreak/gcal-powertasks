@@ -2,7 +2,7 @@ import { isColour, PALETTE } from "./colours.js";
 
 export const STYLES = ["solid", "faded", "outline"];
 
-const FLAGS = ["enabled", "fadeFinished", "deadlineWarning", "singleTaskColours"];
+const FLAGS = ["enabled", "fadeFinished", "deadlineWarning", "singleTaskColours", "showFirstDay", "autoMove"];
 const INITIAL_COLOURS = {
   "To Do": "#4285f4",
   Faks: "#616161",
@@ -17,12 +17,19 @@ export const DEFAULTS = {
   fadeFinished: true,
   deadlineWarning: true,
   singleTaskColours: true,
+  showFirstDay: true,
+  autoMove: false,
+  maxAge: 30,
   lists: {},
   taskColours: {},
 };
 
 export function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function isMaxAge(value) {
+  return Number.isInteger(value) && value >= 1 && value <= 365;
 }
 
 function isList(value) {
@@ -43,7 +50,9 @@ export function normaliseSettings(raw) {
   return {
     ...Object.fromEntries(flags),
     style: STYLES.includes(source.style) ? source.style : DEFAULTS.style,
-    lists: pickValid(source.lists, isList, ({ colour, shown }) => ({ colour, shown })),
+    maxAge: isMaxAge(source.maxAge) ? source.maxAge : DEFAULTS.maxAge,
+    // Lists move by default, so only an opt-out is kept.
+    lists: pickValid(source.lists, isList, ({ colour, shown, move }) => ({ colour, shown, ...(move === false && { move }) })),
     taskColours: pickValid(source.taskColours, isColour, (colour) => colour),
   };
 }

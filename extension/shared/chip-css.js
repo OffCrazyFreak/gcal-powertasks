@@ -1,5 +1,6 @@
 import { chipSelector, FILL, LINE } from "./calendar-format.js";
 import { dimTextOn, mix, strongestTextOn, textOn } from "./colours.js";
+import { sinceLabel } from "./dates.js";
 import { colourFor } from "./settings.js";
 
 const WARNING = { light: "#d93025", dark: "#f28b82" };
@@ -40,10 +41,15 @@ function warningRule(selector, surface) {
   return `${selector}{&${FILL},& ${FILL}{box-shadow:inset 0 0 0 2px ${ring},inset 0 0 0 3px ${surface}!important}}`;
 }
 
+function sinceRule(selector, label) {
+  return `${selector} ${FILL}::after{content:"${label}";margin-left:auto;padding:0 6px;opacity:.75;font-size:11px;white-space:nowrap}`;
+}
+
 function groupKeys(matched, settings, today) {
   const hidden = [];
   const late = [];
   const coloured = new Map();
+  const moved = new Map();
 
   for (const [key, task] of matched) {
     const colour = colourFor(task, settings);
@@ -53,6 +59,7 @@ function groupKeys(matched, settings, today) {
       continue;
     }
     if (settings.deadlineWarning && !task.done && task.deadline && task.deadline < today) late.push(key);
+    if (task.since) moved.set(task.since, [...(moved.get(task.since) ?? []), key]);
     if (!colour) continue;
 
     const faded = task.done && settings.fadeFinished;
@@ -62,20 +69,21 @@ function groupKeys(matched, settings, today) {
     coloured.get(group).keys.push(key);
   }
 
-  return { hidden, late, coloured: [...coloured.values()] };
+  return { hidden, late, moved: [...moved], coloured: [...coloured.values()] };
 }
 
 // `matched` maps the chip ids on the page to their tasks, so the rules stay small with thousands of tasks.
 export function buildCss({ matched, settings, today, surface, isSchedule = false }) {
   if (!settings.enabled) return "";
 
-  const { hidden, late, coloured } = groupKeys(matched, settings, today);
+  const { hidden, late, moved, coloured } = groupKeys(matched, settings, today);
   const rules = coloured.map(({ colour, faded, keys }) => {
     const options = { colour, faded, style: settings.style, surface };
 
     return isSchedule ? scheduleRule(chipSelector(keys), options) : chipRule(chipSelector(keys), chipLook(options));
   });
 
+  if (!isSchedule) rules.push(...moved.map(([day, keys]) => sinceRule(chipSelector(keys), sinceLabel(day, today))));
   if (late.length) rules.push(warningRule(chipSelector(late), surface));
   if (hidden.length) rules.push(`${chipSelector(hidden)}{display:none!important}`);
 

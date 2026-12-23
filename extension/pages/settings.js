@@ -7,6 +7,7 @@ import { latestOnly } from "./latest.js";
 import { backupSection } from "./settings-backup.js";
 import { listsSection } from "./settings-lists.js";
 import { lookSection } from "./settings-look.js";
+import { movingSection } from "./settings-moving.js";
 import { shortcutsSection } from "./settings-shortcuts.js";
 
 const message = document.getElementById("message");
@@ -38,6 +39,7 @@ async function read() {
 function show([overview, shortcuts]) {
   fill("lists", listsSection(overview, actions));
   fill("look", lookSection(overview, actions));
+  fill("moving", movingSection(overview, actions));
   fill("shortcuts", shortcuts);
   fill("backup", backupSection(overview, actions));
 }
