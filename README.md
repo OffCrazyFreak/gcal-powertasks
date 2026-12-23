@@ -61,7 +61,7 @@ Moving uses Google's Tasks MCP server (`tasksmcp.googleapis.com`), because the T
 | `server` | the sign-in server and privacy policy |
 | `apps-script` | the optional Google script that moves tasks nightly with the computer off |
 
-Everything that depends on how Calendar labels its page is in `extension/shared/calendar-format.js`, apart from the `[role="dialog"]` checks in `extension/content/details-popup.js`.
+Everything that depends on how Calendar labels its page is in `extension/shared/calendar-format.js`, apart from the `[role="dialog"]` checks in `extension/content/details-popup.js`, and the `/agenda` address and watched attribute in `extension/content/main.js`.
 
 ## Sign-in server
 

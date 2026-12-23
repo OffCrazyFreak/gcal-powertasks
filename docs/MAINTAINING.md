@@ -25,6 +25,6 @@ Build it with `python3 -I server/bundle.py <name> <contact address> <folder>/_wo
 ## Look now and then
 
 - Google Calendar's page is not a public interface. After Google redesigns it, check colouring; selectors are in `extension/shared/calendar-format.js`.
-- The nightly script repeats the moving rules of `extension/background/mover.js`; change both.
+- The nightly script repeats the moving rules of `extension/shared/move-plan.js`, `extension/background/move-read.js` and `mover.js`; change both sides.
 - Read store policy emails. Keep two-step sign-in and recovery codes for the Google, Mozilla and Microsoft accounts.
 - Moving uses Google's Tasks MCP server, which has a daily request limit for the whole app. Check its use in Google Cloud as the number of users grows.
