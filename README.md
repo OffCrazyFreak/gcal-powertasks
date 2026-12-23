@@ -24,7 +24,7 @@ A developer can instead run `python3 -I scripts/make-config.py <downloaded clien
 
 ## Licence
 
-Business Source License 1.1, see `LICENSE`: your own use is allowed, selling it or offering it to others is not. Each version turns into GPL-3.0-or-later after four years.
+Business Source License 1.1, see `LICENSE`: you may use it to organise your own tasks; other production use, such as selling it, needs a commercial licence. Each version turns into GPL-3.0-or-later after four years.
 
 ## Sign-in server
 
