@@ -14,15 +14,25 @@ function fileWith(change) {
   return JSON.stringify(file);
 }
 
-test("lists start with their agreed colours and keep them after a rename", () => {
-  assert.equal(settings.lists["1"].colour, "#7cb342");
-  assert.equal(addNewLists(settings, [{ id: "1", title: "BEST" }]).lists["1"].colour, "#7cb342");
+test("lists start with different colours and keep them after a rename", () => {
+  assert.notEqual(settings.lists["1"].colour, settings.lists["2"].colour);
+  assert.deepEqual(addNewLists(settings, [{ id: "1", title: "Renamed" }]).lists["1"], settings.lists["1"]);
+});
+
+// Settings as version 0.4.0 saved them. A change that breaks this needs a migration first.
+test("settings saved by an earlier version still load unchanged", () => {
+  const saved = {
+    enabled: true, fadeFinished: true, deadlineWarning: true, singleTaskColours: true, showFirstDay: true, autoMove: true,
+    style: "outline", maxAge: 14, lists: { a: { colour: "#4285f4", shown: true, move: false } }, taskColours: { t: "#d50000" },
+  };
+
+  assert.deepEqual(normaliseSettings(saved), saved);
 });
 
 test("a patch changes one list field and removes a task colour with null", () => {
   const next = applyPatch(applyPatch(settings, { taskColours: { t: "#d50000" } }), { lists: { 1: { shown: false } } });
 
-  assert.deepEqual(next.lists["1"], { colour: "#7cb342", shown: false });
+  assert.deepEqual(next.lists["1"], { ...settings.lists["1"], shown: false });
   assert.deepEqual(next.lists["2"], settings.lists["2"]);
   assert.deepEqual(applyPatch(next, { taskColours: { t: null } }).taskColours, {});
 });

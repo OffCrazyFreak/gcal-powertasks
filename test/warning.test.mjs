@@ -18,6 +18,7 @@ const base = {
 test("warns about unmatched chips and about missing chips", () => {
   assert.equal(warningFor({ ...base, lost: 2, chipCount: 2 }).kind, "unmatched");
   assert.equal(warningFor(base).kind, "noChips");
+  assert.equal(warningFor({ ...base, isUnpainted: true, chipCount: 2 }).kind, "unpainted");
 });
 
 test("stays quiet when nothing is wrong or cannot be known", () => {

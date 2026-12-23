@@ -100,4 +100,6 @@ async function scheduleDailyMove() {
 
 chrome.alarms.onAlarm.addListener(({ name }) => name === DAILY && tryDailyMove());
 chrome.runtime.onStartup.addListener(tryDailyMove);
+// A new version may keep more about each task than the old one stored.
+chrome.runtime.onInstalled.addListener(({ reason }) => reason === "update" && syncTasks({ isFull: true }).catch(() => {}));
 scheduleDailyMove();

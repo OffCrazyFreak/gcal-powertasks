@@ -7,7 +7,7 @@ import { retry } from "../shared/retry.js";
 import { indexTasks, resolveChips, taskForChip } from "../shared/task-index.js";
 import { warningFor } from "../shared/warning.js";
 import { createDetailsPopup } from "./details-popup.js";
-import { readChips } from "./page-chips.js";
+import { isPaintable, readChips } from "./page-chips.js";
 import { surfaceColour } from "./page-look.js";
 import { addPageStyles, createStyle } from "./page-styles.js";
 import { createUnknownChips } from "./unknown-chips.js";
@@ -52,7 +52,12 @@ function render(isForced = false) {
   if (colours.textContent !== css) colours.textContent = css;
   page = { chips, matched, lost, fromTitles, view, isSchedule };
   if (data.isRead) unknown.add(unmatched);
-  warnings.update(warningFor({ ...data, lost: lost.length, chipCount: chips.length, view, today }));
+  const found = chips.filter(({ key }) => matched.has(key));
+  const isUnpainted = found.length > 0 && !found.some(isPaintable);
+
+  // Calendar may still be drawing, so an unpainted page is looked at again on its next change.
+  if (isUnpainted) drawn = "";
+  warnings.update(warningFor({ ...data, lost: lost.length, isUnpainted, chipCount: chips.length, view, today }));
 }
 
 function status() {

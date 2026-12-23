@@ -1,9 +1,17 @@
 // Everything that depends on how Calendar labels tasks lives here, so a change on Google's side is fixed in one file.
 export const CHIP_KEY_ATTRIBUTE = "data-eventid";
-export const CHIP = `:is([data-eventchip], [data-eventchip] [${CHIP_KEY_ATTRIBUTE}])`;
+export const EVENT_CHIP = "[data-eventchip]";
+export const CHIP = `:is(${EVENT_CHIP}, ${EVENT_CHIP} [${CHIP_KEY_ATTRIBUTE}])`;
 export const DETAILS_MARK = "data-powertasks-details";
 export const FILL = '[style*="background-color"]';
 export const LINE = '[style*="border-color"]';
+
+// Colours are applied where Calendar sets its own inline, so a chip without that cannot be painted.
+export function canPaint(element) {
+  const painted = `${FILL}, ${LINE}`;
+
+  return element.matches(painted) || Boolean(element.querySelector(painted));
+}
 
 const TASK_PREFIX = "tasks_";
 const DEADLINE_PREFIX = "tasks_/dl_";
