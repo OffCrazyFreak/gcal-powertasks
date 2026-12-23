@@ -21,7 +21,9 @@ function insertIntoCard(dialog, row) {
     parts = shown(column);
   }
 
-  column.insertBefore(row, parts.at(-1) ?? null);
+  // Not laid out yet: a later change to the page tries again.
+  if (!parts.length) return;
+  column.insertBefore(row, parts.at(-1));
 }
 
 // Calendar reuses popup nodes, so a mark must not outlive the task it was made for.

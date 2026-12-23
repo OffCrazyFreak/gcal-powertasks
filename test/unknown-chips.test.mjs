@@ -76,3 +76,14 @@ test("a title-only chip is matched again when tasks change", async () => {
 
   assert.equal(unknown.byTitle.get("a"), "task1");
 });
+
+test("the fresh read removes a match the saved tasks got wrong", async () => {
+  let matches = 0;
+  fakeBackground(({ type }) => ({ data: type === "refresh" ? 0 : matches++ ? {} : { a: { id: "task1" } } }));
+  const unknown = createUnknownChips({ onSettled() {} });
+
+  unknown.add([chip("a")]);
+  await pause(30);
+
+  assert.equal(unknown.byTitle.has("a"), false);
+});

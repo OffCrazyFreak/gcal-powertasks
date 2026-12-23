@@ -1,3 +1,5 @@
+import { parseChipKey } from "../shared/calendar-format.js";
+
 const DATE_FORMATS = [
   { dateStyle: "full" },
   { dateStyle: "long" },
@@ -76,8 +78,15 @@ export function matchByTitle(chips, tasks, language) {
 
     if (found.length === 1) return [[key, { id: found[0][0] }]];
 
-    // Several on one day, or none: a copy from the only list that owns the title will do.
-    const copy = sameSeries(label, found.length ? found : named);
+    // Several copies on this day: their state still belongs to this day.
+    if (found.length) {
+      const twin = sameSeries(label, found);
+
+      return twin ? [[key, { id: twin }]] : [];
+    }
+
+    // Timed blocks share their prefix with other things, so a title alone is not enough.
+    const copy = parseChipKey(key)?.kind === "block" ? null : sameSeries(label, named);
 
     return copy ? [[key, { id: copy, isCopy: true }]] : [];
   }));

@@ -16,11 +16,19 @@ export function createUnknownChips({ onSettled }) {
   let isBusy = false;
   let timer = 0;
 
+  // Only the asked chips change, so a match for other chips survives.
+  function apply(chips, found) {
+    for (const { key } of chips) {
+      if (found[key]) byTitle.set(key, found[key]);
+      else byTitle.delete(key);
+    }
+  }
+
   async function match(batch) {
     const chips = batch.map((chip) => ({ key: chip.key, text: chipText(chip) }));
     const found = await matchByTitle(chips);
 
-    for (const [key, hit] of Object.entries(found)) byTitle.set(key, hit);
+    apply(chips, found);
   }
 
   async function readAndMatch(batch) {
@@ -76,12 +84,15 @@ export function createUnknownChips({ onSettled }) {
     async rematch() {
       if (!settled.size) return;
 
-      const found = await matchByTitle([...settled.values()]).catch(() => null);
-      const isSame = !found || JSON.stringify([...byTitle]) === JSON.stringify(Object.entries(found));
+      const chips = [...settled.values()];
+      const found = await matchByTitle(chips).catch(() => null);
+
+      if (!found) return;
+
+      const isSame = chips.every(({ key }) => JSON.stringify(byTitle.get(key)) === JSON.stringify(found[key]));
 
       if (isSame) return;
-      byTitle.clear();
-      for (const [key, hit] of Object.entries(found)) byTitle.set(key, hit);
+      apply(chips, found);
       onSettled();
     },
     // Timed blocks share their prefix with other things, so they never count as lost.

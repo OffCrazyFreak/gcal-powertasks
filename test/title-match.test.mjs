@@ -25,7 +25,7 @@ test("two copies on the same day match when one list owns both", () => {
   const done = { title: "Pay rent", due: "2026-01-01", list: "l", done: true };
   const known = { done, open: { ...done, done: false } };
 
-  assert.deepEqual(match("task: Pay rent, 1 January 2026", known), { k: { id: "open", isCopy: true } });
+  assert.deepEqual(match("task: Pay rent, 1 January 2026", known), { k: { id: "open" } });
   assert.deepEqual(match("task: Pay rent, 1 January 2026", { done, open: { ...known.open, list: "m" } }), {});
 });
 
@@ -48,4 +48,10 @@ test("a year or date inside the title does not stand for the day", () => {
   assert.deepEqual(match("task: Report 2026, 1 January 2027", twins("Report 2026")), {});
   assert.deepEqual(match("task: Pay 1 January, 9 January 2026", twins("Pay 1 January")), {});
   assert.deepEqual(match("task: Report 2026, 1 January 2026", twins("Report 2026")), { k: { id: "a" } });
+});
+
+test("a timed block never borrows a copy from another day", () => {
+  const known = { a: { title: "Gym", due: "2026-01-01", list: "l", done: true } };
+
+  assert.deepEqual(matchByTitle([{ key: "ttb_x", text: "Gym, 1 March 2026" }], known, "en"), {});
 });
