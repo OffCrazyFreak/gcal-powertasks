@@ -10,8 +10,12 @@ const FIELDS = {
   refresh_token: ["refresh_token"],
 };
 
+// The extension asks from its own origin and holds no permission for this server, so any origin may read.
+// That gives a website nothing: it would still need a sign-in code and its verifier, or a renewal token.
+const OPEN = { "Access-Control-Allow-Origin": "*" };
+
 function refuse(status, error) {
-  return Response.json({ error: "invalid_request", error_description: error }, { status });
+  return Response.json({ error: "invalid_request", error_description: error }, { status, headers: OPEN });
 }
 
 // Only the fields a grant needs go on to Google, and only for this extension's addresses.
@@ -40,7 +44,7 @@ async function exchange(request, env) {
 
   return new Response(answer.body, {
     status: answer.status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...OPEN },
   });
 }
 

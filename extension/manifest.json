@@ -19,7 +19,6 @@
   "host_permissions": [
     "https://calendar.google.com/*",
     "https://oauth2.googleapis.com/*",
-    "https://powertasks.app/*",
     "https://tasks.googleapis.com/*",
     "https://tasksmcp.googleapis.com/*"
   ],

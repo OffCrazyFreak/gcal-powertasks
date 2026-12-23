@@ -10,13 +10,13 @@
 
 ## Before changing these
 
-- **Permissions** (`manifest.json`): a new one can switch the extension off in Chrome until the user accepts, and Firefox does not ask about new site access. Moving the sign-in server to another address is such a change.
+- **Permissions** (`manifest.json`): a new one can switch the extension off in Chrome until the user accepts, and Firefox does not ask about new site access. The sign-in server is deliberately not listed, so it can move without asking users.
 - **Saved data**: settings and task copies outlive updates. A changed shape needs a migration in the `onInstalled` handler; `test/settings.test.mjs` holds an old save that must keep loading.
 - **Minimum browser versions**: raising them leaves people on older browsers without updates.
 
 ## A new store or extension id
 
-Each store assigns its own id, and sign-in works only for registered addresses. Add `https://<id>.chromiumapp.org/` (or Firefox's loopback address shown under Advanced) to the Google client's redirect addresses and to `ALLOWED_REDIRECTS` on the sign-in server, then deploy the server again.
+Each store assigns its own id, and sign-in works only for registered addresses. Add `https://<id>.chromiumapp.org/` (or Firefox's loopback address shown under Advanced) to `ALLOWED_REDIRECTS` on the sign-in server, then deploy the server again. Chrome and Edge sign in through `https://powertasks.app/oauth/callback`, which must be both in `ALLOWED_REDIRECTS` and on the Google client; it hands the answer only to listed ids. Versions before 0.5.0 also need their own address on the Google client.
 
 ## Sign-in server
 
