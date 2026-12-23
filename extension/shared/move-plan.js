@@ -7,7 +7,14 @@ export function moveWindow(today, maxAge) {
 
 // The tool server has its own ids: a list id is the decoded REST id, except for the default list.
 function restListFor(toolList, lists) {
-  return lists.find(({ id }) => decodeId(id) === toolList?.id) ?? lists.find(({ title }) => title === toolList?.title);
+  const byId = lists.find(({ id }) => decodeId(id) === toolList?.id);
+
+  if (byId) return byId;
+
+  // Two lists with one name cannot be told apart, so neither is moved on a guess.
+  const byTitle = lists.filter(({ title }) => title === toolList?.title);
+
+  return byTitle.length === 1 ? byTitle[0] : undefined;
 }
 
 // Repeating tasks stay: moving one could shift its whole series.

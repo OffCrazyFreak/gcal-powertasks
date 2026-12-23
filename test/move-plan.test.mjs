@@ -33,3 +33,9 @@ test("the label names the weekday, then the date", () => {
   assert.equal(sinceLabel("2026-12-22", "2026-12-23"), "since Tue");
   assert.equal(sinceLabel("2026-12-03", "2026-12-23"), "since 3 Dec");
 });
+
+test("a default list sharing its name is left alone", () => {
+  const twins = [...lists, { id: restId("zzz"), title: "To Do" }];
+
+  assert.deepEqual(planMoves({ tasks: [{ ...task, taskListId: "~default" }], toolLists, lists: twins, settings: normaliseSettings() }), []);
+});
