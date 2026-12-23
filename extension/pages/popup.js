@@ -1,5 +1,6 @@
 import { ask } from "../shared/messages.js";
 import { redraw, switchControl } from "../ui/controls.js";
+import { termsLine } from "../ui/terms-line.js";
 import { element } from "../ui/dom.js";
 import { createActions } from "./actions.js";
 import { readCalendarStatus } from "./calendar-status.js";
@@ -69,6 +70,7 @@ function show([{ settings, lists, sync, isConnected }, page, isAllowed]) {
       draw();
     }, "warning"),
     !isConnected && note("Connect Google Tasks to colour your tasks.", "Connect Google Tasks", () => actions.run("connect")),
+    !isConnected && termsLine(),
     isConnected && problem && note(problem, "Try again", () => actions.run("refreshAll"), "warning"),
     !isConnected && error && note(error, "", null, "warning"),
     ...(isConnected ? moveNotes.render() : []),

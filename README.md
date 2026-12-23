@@ -22,9 +22,13 @@ A developer can instead run `python3 -I scripts/make-config.py <downloaded clien
 
 `python3 -I scripts/package.py` writes the store zips to `dist/`, without the local client. `python3 -I design/icon.py` redraws the icons (needs Pillow).
 
+## Licence
+
+Business Source License 1.1, see `LICENSE`: you may use it to organise your own tasks; other production use, such as selling it, needs a commercial licence. Each version turns into GPL-3.0-or-later after four years.
+
 ## Sign-in server
 
-`server/worker.js` is a Cloudflare Pages worker at `powertasks.pages.dev`. It serves the privacy policy and adds the app's Google secret to token requests, for people without their own client. It reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ALLOWED_REDIRECTS` (comma separated redirect addresses) and stores nothing. `python3 -I server/bundle.py <contact address> <output folder>/_worker.js` builds the single file to deploy. Anyone can start their own Google sign-in through it under the PowerTasks name, and the user still has to allow it on Google's screen; a flood of requests can use up Cloudflare's free daily limit. The extension uses the server once `extension/shared/broker.js` is filled in, which also needs the server in the manifest's `host_permissions`.
+`server/worker.js` is a Cloudflare Pages worker at `powertasks.pages.dev`. It serves the terms of use and privacy policy and adds the app's Google secret to token requests, for people without their own client. It reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ALLOWED_REDIRECTS` (comma separated redirect addresses) and stores nothing. `python3 -I server/bundle.py <name> <contact address> <output folder>/_worker.js` builds the single file to deploy. Anyone can start their own Google sign-in through it under the PowerTasks name, and the user still has to allow it on Google's screen; a flood of requests can use up Cloudflare's free daily limit. The extension uses the server once `extension/shared/broker.js` is filled in, which also needs the server in the manifest's `host_permissions`.
 
 ## How it works
 
