@@ -1,3 +1,4 @@
 extension/config.local.json
 *.pem
 client*.json
+.worktrees/
