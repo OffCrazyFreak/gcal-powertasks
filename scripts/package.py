@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Zip the extension for the stores: dist/powertasks-<version>-{chrome,firefox}.zip."""
+import json
+import pathlib
+import zipfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SOURCE = ROOT / "extension"
+# Never ship the local Google client.
+LEFT_OUT = {"config.local.json"}
+
+
+def build(browser, manifest):
+    target = ROOT / "dist" / f"powertasks-{manifest['version']}-{browser}.zip"
+
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("manifest.json", json.dumps(manifest, indent=2))
+        for path in sorted(SOURCE.rglob("*")):
+            name = path.relative_to(SOURCE).as_posix()
+            if path.is_file() and name != "manifest.json" and path.name not in LEFT_OUT:
+                archive.write(path, name)
+    print(target.relative_to(ROOT))
+
+
+def main():
+    manifest = json.loads((SOURCE / "manifest.json").read_text())
+    (ROOT / "dist").mkdir(exist_ok=True)
+    # Chrome's and Edge's stores assign their own id; "key" only fixes the id of an unpacked copy.
+    build("chrome", {key: value for key, value in manifest.items() if key != "key"})
+    build("firefox", manifest)
+
+
+main()

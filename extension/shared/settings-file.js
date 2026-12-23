@@ -33,7 +33,7 @@ export function importSettings(text) {
   if (file?.app !== APP || !isRecord(file.settings)) {
     throw new Error("This file is not a settings file. Pick one exported from here.");
   }
-  if (file.version !== VERSION) throw new Error("This file comes from a different version of gCal PowerTasks.");
+  if (file.version !== VERSION) throw new Error("This file comes from a different version of PowerTasks.");
 
   const isLeftOut = (field) => LATER.includes(field) && file.settings[field] === undefined;
   const broken = Object.keys(DEFAULTS).filter((field) => !isLeftOut(field) && !isValidField(field, file.settings[field]));

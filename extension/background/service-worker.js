@@ -1,6 +1,7 @@
 import { isColour } from "../shared/colours.js";
 import { importSettings } from "../shared/settings-file.js";
 import { connect } from "./auth.js";
+import { describeClient, saveClient } from "./client.js";
 import { sendPageData, showWarningBadge } from "./calendar-tabs.js";
 import { readCache, readOverview, readPageData, readSettings, replaceSettings, updateSettings } from "./store.js";
 import { syncTasks } from "./sync.js";
@@ -8,7 +9,8 @@ import { matchByTitle } from "./title-match.js";
 import { moveIfDue, moveNow, readMoveState, undoMove } from "./mover.js";
 
 // The refresh token must never be readable from a page script.
-chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
+// Firefox has no access levels; only this extension's own scripts can reach its storage there.
+chrome.storage.local.setAccessLevel?.({ accessLevel: "TRUSTED_CONTEXTS" });
 
 async function connectGoogle() {
   await connect();
@@ -37,6 +39,8 @@ const calendarHandlers = {
 
 const pageHandlers = {
   readOverview,
+  describeClient,
+  saveClient,
   readMoveState,
   moveNow,
   undoMove,

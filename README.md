@@ -1,6 +1,6 @@
-# gCal PowerTasks
+# PowerTasks
 
-A personal Opera extension that colours Google Calendar tasks by their Google Tasks list.
+A browser extension that colours Google Calendar tasks by their Google Tasks list.
 
 ## What it does
 
@@ -13,11 +13,14 @@ A personal Opera extension that colours Google Calendar tasks by their Google Ta
 
 ## Set up
 
-1. In Google Cloud, create a personal-mode "Web application" OAuth client with the redirect URI `https://nebfilcpfjgdgdbfljaggiecfanlpkbe.chromiumapp.org/` and enable the Google Tasks API and the Google Tasks MCP API.
-2. Run `python3 -I scripts/make-config.py <downloaded client file>`.
-3. In `opera://extensions`, turn on developer mode and load the `extension` folder unpacked.
-4. Open the toolbar menu and press "Connect Google Tasks".
-5. Reload any Calendar tab that was already open.
+1. In Google Cloud, create a personal-mode "Web application" OAuth client with the the redirect address shown under Advanced in the extension settings, and enable the Google Tasks API and the Google Tasks MCP API.
+2. Load the extension. Chrome, Edge, Brave, Vivaldi and Opera 140-based or newer: turn on developer mode on the extensions page and load the `extension` folder unpacked. Firefox and Zen 142 or newer: open `about:debugging`, "This Firefox", "Load Temporary Add-on", and pick `extension/manifest.json`.
+3. Open the extension's settings, put the client ID and secret under Advanced, and press Save.
+4. Press "Connect Google Tasks", then reload any Calendar tab that was already open.
+
+A developer can instead run `python3 -I scripts/make-config.py <downloaded client file>`.
+
+`python3 -I scripts/package.py` writes the store zips to `dist/`, without the local client. `python3 -I design/icon.py` redraws the icons (needs Pillow).
 
 ## How it works
 

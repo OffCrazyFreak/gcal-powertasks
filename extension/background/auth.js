@@ -1,11 +1,14 @@
+import { readClient, redirectUri } from "./client.js";
 import { buildAuthUrl, challengeFor, randomToken, readAuthCode } from "./oauth-request.js";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 
 async function loadClient() {
-  const response = await fetch(chrome.runtime.getURL("config.local.json"));
+  const client = await readClient();
 
-  return response.json();
+  if (!client) throw new Error("Add your Google client under Advanced in the settings.");
+
+  return client;
 }
 
 async function requestToken(fields) {
@@ -27,17 +30,17 @@ async function requestToken(fields) {
 
 export async function connect() {
   const { clientId } = await loadClient();
-  const redirectUri = chrome.identity.getRedirectURL();
+  const redirect = redirectUri();
   const verifier = randomToken();
   const state = randomToken();
-  const url = buildAuthUrl({ clientId, redirectUri, challenge: await challengeFor(verifier), state });
+  const url = buildAuthUrl({ clientId, redirectUri: redirect, challenge: await challengeFor(verifier), state });
   const answer = await chrome.identity.launchWebAuthFlow({ url, interactive: true });
 
   const data = await requestToken({
     grant_type: "authorization_code",
     code: readAuthCode(answer, state),
     code_verifier: verifier,
-    redirect_uri: redirectUri,
+    redirect_uri: redirect,
   });
 
   await chrome.storage.local.set({ refreshToken: data.refresh_token });

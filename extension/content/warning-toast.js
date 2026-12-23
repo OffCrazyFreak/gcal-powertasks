@@ -21,7 +21,7 @@ export function createToast(readDiagnostics) {
     });
 
     return element("div", { class: "powertasks-toast", role: "status" },
-      element("p", { text: `gCal PowerTasks: ${message}` }), copyButton, dismiss);
+      element("p", { text: `PowerTasks: ${message}` }), copyButton, dismiss);
   }
 
   return {

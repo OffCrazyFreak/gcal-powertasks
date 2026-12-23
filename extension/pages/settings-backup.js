@@ -7,7 +7,7 @@ import { settingRow } from "./setting-row.js";
 function download(settings) {
   const url = URL.createObjectURL(new Blob([exportSettings(settings)], { type: "application/json" }));
 
-  element("a", { href: url, download: `gcal-powertasks-settings-${dayKey(new Date())}.json` }).click();
+  element("a", { href: url, download: `powertasks-settings-${dayKey(new Date())}.json` }).click();
   URL.revokeObjectURL(url);
 }
 
