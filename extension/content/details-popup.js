@@ -110,8 +110,13 @@ export function createDetailsPopup({ onPick, onClose }) {
       dialog.setAttribute(DETAILS_MARK, task.id);
       if (row?.dataset.task === `${task.id} ${colour}`) continue;
 
+      const focused = row?.contains(document.activeElement);
+      const next = buildRow(task, colour, onPick);
+
       row?.remove();
-      insertIntoCard(dialog, buildRow(task, colour, onPick));
+      insertIntoCard(dialog, next);
+      // Keeps focus inside the box, so Escape still closes it.
+      if (focused) next.querySelector("button").focus();
     }
 
     if (count < openCount) onClose();
