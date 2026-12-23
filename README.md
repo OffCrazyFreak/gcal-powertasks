@@ -1,8 +1,20 @@
+<p align="center">
+  <img src="docs/screenshots/calendar-month.png" alt="Google Calendar with tasks coloured by list" width="100%">
+</p>
+
 # PowerTasks
 
-A browser extension that colours Google Calendar tasks by their Google Tasks list.
+**Colour your Google Calendar tasks by list, and carry unfinished ones to today.**
 
-## What it does
+[![CI](https://github.com/OffCrazyFreak/gcal-powertasks/actions/workflows/ci.yml/badge.svg)](https://github.com/OffCrazyFreak/gcal-powertasks/actions/workflows/ci.yml) [![License: BUSL 1.1](https://img.shields.io/badge/License-BUSL%201.1-blue.svg)](LICENSE) ![Chrome 140+](https://img.shields.io/badge/Chrome%20%26%20Edge-140%2B-4285f4) ![Firefox 142+](https://img.shields.io/badge/Firefox%20%26%20Zen-142%2B-ff7139)
+
+## Description
+
+Google Calendar shows every task in the same blue, whichever Google Tasks list it is in. PowerTasks gives each list its own colour, so work, studies and hobbies are told apart at a glance, and moves unfinished tasks to today the way reminders used to.
+
+It is a browser extension with no dependencies and no build step, plus a small sign-in server. The code is source-available under BUSL-1.1. PowerTasks is not made or endorsed by Google.
+
+## Features
 
 - Colours task chips by list. Each list has its own colour and can be hidden, and one switch (or Alt+Shift+C) turns all colouring off.
 - Draws tasks solid, faded or outlined, fades and strikes through finished ones, and puts a red ring around tasks whose deadline has passed.
@@ -11,24 +23,28 @@ A browser extension that colours Google Calendar tasks by their Google Tasks lis
 - Moves unfinished tasks to today, from the toolbar menu (with a preview and Undo), with Alt+Shift+M, or once a day while the browser is running. Lists can opt out, old tasks (30 days by default) and repeating tasks stay, and moved tasks say since which day.
 - Exports and imports settings as a file.
 
-## Set up
+## Install
 
-1. Load the extension. Chrome, Edge, Brave, Vivaldi and Opera 140-based or newer: turn on developer mode on the extensions page and load the `extension` folder unpacked. Firefox and Zen 142 or newer: open `about:debugging`, "This Firefox", "Load Temporary Add-on", and pick `extension/manifest.json`.
-2. Press "Connect Google Tasks", then reload any Calendar tab that was already open. Until Google has verified the app, sign-in shows a "Google hasn't verified this app" screen and only 100 people can use it.
+The store versions are on their way. Until then, clone this repository (or use "Download ZIP") and load the source:
+
+- **Chrome, Edge, Brave, Vivaldi, Opera** (140-based or newer): turn on developer mode on the extensions page, press "Load unpacked" and pick the `extension` folder.
+- **Firefox and Zen** (142 or newer): open `about:debugging`, "This Firefox", "Load Temporary Add-on", and pick `extension/manifest.json`. It stays until the browser closes.
+
+Then press "Connect Google Tasks" in the toolbar menu and reload any open Calendar tab. Until Google has verified the app, sign-in shows a "Google hasn't verified this app" screen and only 100 people can use it.
+
+### Your own Google client (optional)
 
 To use your own Google client instead: in Google Cloud, create a personal-mode "Web application" OAuth client with the redirect address shown under Advanced in the extension settings, enable the Google Tasks API and the Google Tasks MCP API, put the client ID and secret under Advanced, and press Save. Saving both fields empty goes back to one-click sign-in.
 
 A developer can instead run `python3 -I scripts/make-config.py <downloaded client file>`.
 
-`python3 -I scripts/package.py` writes the store zips to `dist/`, without the local client. `python3 -I design/icon.py` redraws the icons (needs Pillow).
+### Moving with the computer off (optional)
 
-## Licence
+[apps-script](apps-script/README.md) has a small script for your own Google account that moves unfinished tasks every night.
 
-Business Source License 1.1, see `LICENSE`: you may use it to organise your own tasks; other production use, such as selling it, needs a commercial licence. Each version turns into GPL-3.0-or-later after four years.
+## Privacy
 
-## Sign-in server
-
-`server/worker.js` is a Cloudflare Pages worker at `powertasks.pages.dev`. It serves the terms of use and privacy policy and adds the app's Google secret to token requests, for people without their own client. It reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ALLOWED_REDIRECTS` (comma separated redirect addresses) and stores nothing. `python3 -I server/bundle.py <name> <contact address> <output folder>/_worker.js` builds the single file to deploy. Anyone can start their own Google sign-in through it under the PowerTasks name, and the user still has to allow it on Google's screen; a flood of requests can use up Cloudflare's free daily limit. `extension/shared/broker.js` points the extension at it, and the manifest's `host_permissions` lists it. A client of your own takes precedence.
+Your tasks stay in your browser's extension storage and travel only between your browser and Google. Calendar's page scripts never receive task titles. With one-click sign-in, sign-in requests pass through our server, which adds the app's secret and stores nothing. There are no analytics or ads. See the [privacy policy](https://powertasks.pages.dev/privacy) and [terms](https://powertasks.pages.dev/terms).
 
 ## How it works
 
@@ -45,8 +61,31 @@ Moving uses Google's Tasks MCP server (`tasksmcp.googleapis.com`), because the T
 | `server` | the sign-in server and privacy policy |
 | `apps-script` | the optional Google script that moves tasks nightly with the computer off |
 
-Everything that depends on how Calendar labels its page is in `extension/shared/calendar-format.js`, apart from the `[data-eventchip]` and `[role="dialog"]` checks in `extension/content/details-popup.js`.
+Everything that depends on how Calendar labels its page is in `extension/shared/calendar-format.js`, apart from the `[role="dialog"]` checks in `extension/content/details-popup.js`, and the `/agenda` address and watched attribute in `extension/content/main.js`.
 
-## Checks
+## Sign-in server
 
-`npm test`
+`server/worker.js` is a Cloudflare Pages worker at `powertasks.pages.dev`. It serves the terms of use and privacy policy and adds the app's Google secret to token requests, for people without their own client. It reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ALLOWED_REDIRECTS` (comma separated redirect addresses) and stores nothing. `python3 -I server/bundle.py <name> <contact address> <output folder>/_worker.js` builds the single file to deploy. Anyone can start their own Google sign-in through it under the PowerTasks name, and the user still has to allow it on Google's screen; a flood of requests can use up Cloudflare's free daily limit. `extension/shared/broker.js` points the extension at it, and the manifest's `host_permissions` lists it. A client of your own takes precedence.
+
+## Development
+
+```sh
+npm test                                  # all tests
+npx web-ext lint --source-dir extension   # Firefox checks
+python3 -I scripts/package.py             # store zips in dist/, from the last commit
+python3 -I design/icon.py                 # redraw the icons (needs Pillow)
+```
+
+A local Google client can also be set with `python3 -I scripts/make-config.py <downloaded client file>`. Releases and upkeep are in [docs/MAINTAINING.md](docs/MAINTAINING.md), changes in [CHANGELOG.md](CHANGELOG.md).
+
+## Contributing
+
+Issues and pull requests are welcome; read [contributing](.github/CONTRIBUTING.md) first. Report security problems [privately](.github/SECURITY.md).
+
+## Attribution
+
+**Created by: Jakov Jakovac**
+
+## Licence
+
+Business Source License 1.1, see [LICENSE](LICENSE): you may use it to organise your own tasks; other production use, such as selling it, needs a commercial licence. Each version turns into GPL-3.0-or-later after four years.

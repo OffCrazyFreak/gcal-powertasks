@@ -1,4 +1,4 @@
-import { CHIP_KEY_ATTRIBUTE, DETAILS_MARK, parseChipKey } from "../shared/calendar-format.js";
+import { CHIP_KEY_ATTRIBUTE, DETAILS_MARK, parseChipKey, EVENT_CHIP } from "../shared/calendar-format.js";
 import { colourFor } from "../shared/settings.js";
 import { createColourMenu } from "../ui/colour-menu.js";
 import { element } from "../ui/dom.js";
@@ -61,7 +61,7 @@ export function createDetailsPopup({ onPick, onClose }) {
   function noteClick(event) {
     const target = event.target.closest?.(`[${CHIP_KEY_ATTRIBUTE}]`);
 
-    if (target?.closest("[data-eventchip]")) {
+    if (target?.closest(EVENT_CHIP)) {
       const key = target.getAttribute(CHIP_KEY_ATTRIBUTE);
 
       clicked = { key, at: Date.now() };
@@ -88,7 +88,7 @@ export function createDetailsPopup({ onPick, onClose }) {
 
   return function update({ settings, findTask }) {
     // A dialog that lists chips is "+N more", not the details of one task.
-    const dialogs = [...document.querySelectorAll('[role="dialog"]')].filter((dialog) => !dialog.querySelector("[data-eventchip]"));
+    const dialogs = [...document.querySelectorAll('[role="dialog"]')].filter((dialog) => !dialog.querySelector(EVENT_CHIP));
     let count = 0;
 
     for (const dialog of dialogs) {
