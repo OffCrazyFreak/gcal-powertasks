@@ -6,18 +6,6 @@ var SKIP_LISTS = []; // List names that stay where they are, for example ["Hobbi
 var TOOL_SERVER = "https://tasksmcp.googleapis.com/mcp/v1";
 var SCOPE = "https://www.googleapis.com/auth/tasks";
 
-function property(name) {
-  var value = PropertiesService.getScriptProperties().getProperty(name);
-
-  if (!value) throw new Error("Set the script property " + name + " first.");
-
-  return value;
-}
-
-function redirectUri() {
-  return "https://script.google.com/macros/d/" + ScriptApp.getScriptId() + "/usercallback";
-}
-
 // Step 1: run this and open the address it logs.
 function setup() {
   var params = {
@@ -29,6 +17,18 @@ function setup() {
 
   console.log("Add this redirect address to your Google client: " + redirectUri());
   console.log("Then open: https://accounts.google.com/o/oauth2/v2/auth?" + query);
+}
+
+function property(name) {
+  var value = PropertiesService.getScriptProperties().getProperty(name);
+
+  if (!value) throw new Error("Set the script property " + name + " first.");
+
+  return value;
+}
+
+function redirectUri() {
+  return "https://script.google.com/macros/d/" + ScriptApp.getScriptId() + "/usercallback";
 }
 
 function token(fields) {
