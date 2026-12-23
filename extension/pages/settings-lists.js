@@ -1,0 +1,54 @@
+import { createColourMenu } from "../ui/colour-menu.js";
+import { switchControl } from "../ui/controls.js";
+import { element } from "../ui/dom.js";
+import { settingRow } from "./setting-row.js";
+
+let openList = "";
+
+function connectionRow({ isConnected, sync }, actions) {
+  const read = sync.readAt ? `Last read ${new Date(sync.readAt).toLocaleString()}` : "Not read yet";
+  const button = (text, type, kind) => element("button", {
+    type: "button", class: kind, "data-focus": type, text, onclick: () => actions.run(type),
+  });
+
+  return settingRow("Google Tasks", isConnected ? sync.error || read : "Not connected", element("span", { class: "buttons" },
+    isConnected && button("Read again", "refreshAll", "tonal"),
+    button(isConnected ? "Connect again" : "Connect Google Tasks", "connect", isConnected ? "text" : "tonal")));
+}
+
+function listRow(list, settings, actions) {
+  const { colour, shown } = settings.lists[list.id] ?? { shown: true };
+  const menu = createColourMenu({ id: `swatch-${list.id}`, value: colour, onPick: (next) => actions.changeList(list.id, { colour: next }) });
+  const dot = element("button", {
+    type: "button",
+    class: "dot",
+    "data-focus": `colour-${list.id}`,
+    "aria-label": `Colour of ${list.title}`,
+    "aria-expanded": String(openList === list.id),
+    onclick: () => {
+      openList = openList === list.id ? "" : list.id;
+      menu.hidden = openList !== list.id;
+      dot.setAttribute("aria-expanded", String(!menu.hidden));
+    },
+  });
+
+  dot.style.background = colour ?? "";
+  menu.hidden = openList !== list.id;
+
+  return element("tr", {},
+    element("td", {}, dot, menu),
+    element("td", { text: list.title }),
+    element("td", {}, switchControl({
+      id: `show-${list.id}`, label: `Show ${list.title}`, isOn: shown, onChange: (next) => actions.changeList(list.id, { shown: next }),
+    })));
+}
+
+export function listsSection(overview, actions) {
+  const { lists, settings } = overview;
+  const head = element("tr", {}, ...["Colour", "List", "Show"].map((text) => element("th", { scope: "col", text })));
+
+  return [
+    connectionRow(overview, actions),
+    lists.length > 0 && element("table", {}, head, ...lists.map((list) => listRow(list, settings, actions))),
+  ];
+}

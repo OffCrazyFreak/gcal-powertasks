@@ -1,0 +1,107 @@
+import { viewedDay } from "../shared/calendar-format.js";
+import { buildCss } from "../shared/chip-css.js";
+import { dayKey } from "../shared/dates.js";
+import { diagnosticsText } from "../shared/diagnostics.js";
+import { ask } from "../shared/messages.js";
+import { indexTasks, resolveChips, taskForChip } from "../shared/task-index.js";
+import { warningFor } from "../shared/warning.js";
+import { createDetailsPopup } from "./details-popup.js";
+import { readChips } from "./page-chips.js";
+import { surfaceColour } from "./page-look.js";
+import { addPageStyles, createStyle } from "./page-styles.js";
+import { createUnknownChips } from "./unknown-chips.js";
+import { createWarningWatch } from "./warning-watch.js";
+
+const REFRESH_EVERY = 5 * 60 * 1000;
+
+const colours = createStyle("powertasks-colours");
+const unknown = createUnknownChips({ onSettled: () => render(true) });
+const warnings = createWarningWatch({ readDiagnostics: () => status().diagnostics });
+let data = null;
+let byForm = new Map();
+let byId = new Map();
+let page = { chips: [], matched: new Map(), lost: [], fromTitles: 0, view: null, isSchedule: false };
+let drawn = "";
+
+const refresh = () => ask("refresh").catch(() => {});
+
+const updatePopup = createDetailsPopup({
+  onPick: (taskId, colour) => ask("setTaskColour", { taskId, colour }).catch(() => {}),
+  onClose: refresh,
+});
+
+function render(isForced = false) {
+  if (!data) return;
+
+  const chips = readChips();
+  const { pathname } = location;
+  const signature = [pathname, dayKey(new Date()), ...chips.map(({ key }) => key)].join(" ");
+
+  updatePopup({ settings: data.settings, findTask: (key, id) => byId.get(id ?? unknown.byTitle.get(key)) ?? taskForChip(key, byForm) });
+  if (!isForced && signature === drawn) return;
+  drawn = signature;
+
+  const { matched, unmatched, fromTitles } = resolveChips(chips, { byForm, byId, byTitle: unknown.byTitle });
+  const today = dayKey(new Date());
+  const view = viewedDay(pathname, today);
+  const isSchedule = pathname.includes("/agenda");
+  const css = buildCss({ matched, settings: data.settings, today, surface: surfaceColour(), isSchedule });
+  const lost = unknown.lostAmong(unmatched);
+
+  if (colours.textContent !== css) colours.textContent = css;
+  page = { chips, matched, lost, fromTitles, view, isSchedule };
+  if (data.isRead) unknown.add(unmatched);
+  warnings.update(warningFor({ ...data, lost: lost.length, chipCount: chips.length, view, today }));
+}
+
+function status() {
+  return {
+    coloured: data?.settings.enabled ? page.matched.size : 0,
+    warning: warnings.current,
+    diagnostics: diagnosticsText({
+      ...page,
+      matched: page.matched.size,
+      version: chrome.runtime.getManifest().version,
+      browser: navigator.userAgent,
+      language: document.documentElement.lang,
+      tasks: data?.tasks.length ?? 0,
+      warning: warnings.current,
+    }),
+  };
+}
+
+function use(next) {
+  data = next;
+  byForm = indexTasks(next.tasks);
+  byId = new Map(next.tasks.map((task) => [task.id, task]));
+  render(true);
+}
+
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (sender.id !== chrome.runtime.id) return;
+  if (message.type === "pageData") use(message.data);
+  if (message.type === "readStatus") reply(status());
+});
+
+async function start() {
+  addPageStyles();
+  use(await ask("readPageData"));
+
+  new MutationObserver(() => render()).observe(document.documentElement, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ["data-eventid"],
+  });
+  render(true);
+  refresh();
+  setInterval(() => document.visibilityState === "visible" && refresh(), REFRESH_EVERY);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+
+    render(true);
+    refresh();
+  });
+}
+
+start();

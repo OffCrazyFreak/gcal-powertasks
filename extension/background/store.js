@@ -1,0 +1,70 @@
+import { idForms } from "../shared/calendar-format.js";
+import { addNewLists, applyPatch, normaliseSettings } from "../shared/settings.js";
+
+let lastWrite = Promise.resolve();
+
+// Two quick changes would otherwise read the same old settings and lose one of them.
+function changeSettings(change) {
+  const write = lastWrite.then(async () => {
+    const settings = change(await readSettings());
+
+    await chrome.storage.local.set({ settings });
+  });
+
+  lastWrite = write.catch(() => {});
+
+  return write;
+}
+
+export async function readSettings() {
+  const { settings } = await chrome.storage.local.get("settings");
+
+  return normaliseSettings(settings);
+}
+
+export function updateSettings(patch) {
+  return changeSettings((settings) => applyPatch(settings, patch));
+}
+
+export function replaceSettings(next, lists) {
+  return changeSettings(() => addNewLists(next, lists));
+}
+
+export function rememberLists(lists) {
+  return changeSettings((settings) => addNewLists(settings, lists));
+}
+
+export async function readCache() {
+  const { lists = [], tasks = {}, sync = {} } = await chrome.storage.local.get(["lists", "tasks", "sync"]);
+
+  return { lists, tasks, sync };
+}
+
+export async function readPageData() {
+  const [{ tasks, sync }, settings] = await Promise.all([readCache(), readSettings()]);
+
+  return {
+    settings,
+    isRead: Boolean(sync.fullAt),
+    // Titles stay out of the page: matching by title happens in the background.
+    tasks: Object.entries(tasks).map(([id, { list, due, deadline, done, webId }]) => ({
+      id, list, due, deadline, done, forms: idForms(id, webId),
+    })),
+  };
+}
+
+export async function readOverview() {
+  const [{ lists, tasks, sync }, settings, { refreshToken }] = await Promise.all([
+    readCache(),
+    readSettings(),
+    chrome.storage.local.get("refreshToken"),
+  ]);
+  const open = Object.values(tasks).filter((task) => !task.done);
+
+  return {
+    settings,
+    sync,
+    isConnected: Boolean(refreshToken),
+    lists: lists.map(({ id, title }) => ({ id, title, open: open.filter(({ list }) => list === id).length })),
+  };
+}

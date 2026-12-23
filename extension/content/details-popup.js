@@ -1,0 +1,87 @@
+import { CHIP_KEY_ATTRIBUTE, DETAILS_MARK, parseChipKey } from "../shared/calendar-format.js";
+import { colourFor } from "../shared/settings.js";
+import { createColourMenu } from "../ui/colour-menu.js";
+import { element } from "../ui/dom.js";
+
+const ROW = "powertasks-row";
+const CLICK_AGE = 5000;
+
+function buildRow(task, colour, onPick) {
+  const dot = element("i");
+  const menu = createColourMenu({ id: "details", value: colour, resetLabel: "Use the list colour", onPick: (next) => onPick(task.id, next) });
+  const toggle = element("button", {
+    type: "button",
+    "aria-expanded": "false",
+    onclick: () => {
+      menu.hidden = !menu.hidden;
+      toggle.setAttribute("aria-expanded", String(!menu.hidden));
+    },
+  }, dot, element("span", { text: "Task colour" }));
+
+  dot.style.background = colour ?? "";
+  menu.hidden = true;
+
+  return element("div", { class: ROW, "data-task": `${task.id} ${colour}` }, toggle, menu);
+}
+
+export function createDetailsPopup({ onPick, onClose }) {
+  let clicked = null;
+  let openCount = 0;
+
+  function noteClick(event) {
+    const target = event.target.closest?.(`[${CHIP_KEY_ATTRIBUTE}]`);
+
+    if (target?.closest("[data-eventchip]")) {
+      const key = target.getAttribute(CHIP_KEY_ATTRIBUTE);
+
+      clicked = { key, at: Date.now() };
+      // Calendar reuses the popup, so the last task must not stick to the next one.
+      for (const dialog of document.querySelectorAll(`[${DETAILS_MARK}]`)) dialog.removeAttribute(DETAILS_MARK);
+    } else if (!event.target.closest?.('[role="dialog"]')) {
+      // Some other dialog, such as "Create", must not inherit the last task.
+      clicked = null;
+    }
+  }
+
+  function keyFor(dialog) {
+    const own = [...dialog.querySelectorAll(`[${CHIP_KEY_ATTRIBUTE}]`)]
+      .map((node) => node.getAttribute(CHIP_KEY_ATTRIBUTE))
+      .find(parseChipKey);
+
+    return own ?? (clicked && Date.now() - clicked.at < CLICK_AGE ? clicked.key : null);
+  }
+
+  document.addEventListener("click", noteClick, true);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") noteClick(event);
+  }, true);
+
+  return function update({ settings, findTask }) {
+    // A dialog that lists chips is "+N more", not the details of one task.
+    const dialogs = [...document.querySelectorAll('[role="dialog"]')].filter((dialog) => !dialog.querySelector("[data-eventchip]"));
+    let count = 0;
+
+    for (const dialog of dialogs) {
+      const key = keyFor(dialog);
+      const task = findTask(key) ?? findTask(null, dialog.getAttribute(DETAILS_MARK));
+      const row = dialog.querySelector(`.${ROW}`);
+
+      if (!task || !settings.enabled || !settings.singleTaskColours) {
+        row?.remove();
+        continue;
+      }
+
+      const colour = colourFor(task, settings);
+
+      count += 1;
+      dialog.setAttribute(DETAILS_MARK, task.id);
+      if (row?.dataset.task === `${task.id} ${colour}`) continue;
+
+      row?.remove();
+      dialog.append(buildRow(task, colour, onPick));
+    }
+
+    if (count < openCount) onClose();
+    openCount = count;
+  };
+}

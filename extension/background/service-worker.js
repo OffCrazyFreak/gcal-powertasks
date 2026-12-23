@@ -1,31 +1,81 @@
-import { connect, getAccessToken } from "./auth.js";
-import { listAll } from "./tasks-api.js";
+import { isColour } from "../shared/colours.js";
+import { importSettings } from "../shared/settings-file.js";
+import { connect } from "./auth.js";
+import { sendPageData, showWarningBadge } from "./calendar-tabs.js";
+import { readCache, readOverview, readPageData, readSettings, replaceSettings, updateSettings } from "./store.js";
+import { syncTasks } from "./sync.js";
+import { matchByTitle } from "./title-match.js";
 
 // The refresh token must never be readable from a page script.
 chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
 
-async function summary() {
-  const token = await getAccessToken();
-  const lists = await listAll("/users/@me/lists", token);
-
-  return Promise.all(
-    lists.map(async (list) => {
-      const open = await listAll(`/lists/${list.id}/tasks`, token, { showCompleted: "false" });
-
-      return { title: list.title, open: open.length };
-    }),
-  );
+async function connectGoogle() {
+  await connect();
+  await syncTasks({ isFull: true });
 }
 
-const handlers = { connect: () => connect().then(summary), summary };
+async function matchChips({ chips, language }) {
+  const { tasks } = await readCache();
+
+  return matchByTitle(chips, tasks, language);
+}
+
+async function setTaskColour({ taskId, colour }) {
+  if (colour !== null && !isColour(colour)) throw new Error("That is not a colour.");
+
+  await updateSettings({ taskColours: { [taskId]: colour } });
+}
+
+const calendarHandlers = {
+  readPageData,
+  refresh: () => syncTasks(),
+  matchChips,
+  setTaskColour,
+  reportWarning: ({ hasWarning }, sender) => showWarningBadge(sender.tab.id, hasWarning),
+};
+
+const pageHandlers = {
+  readOverview,
+  connect: connectGoogle,
+  refreshAll: () => syncTasks({ isFull: true }),
+  updateSettings: ({ patch }) => updateSettings(patch),
+  importSettings: async ({ text }) => {
+    const { lists } = await readCache();
+
+    await replaceSettings(importSettings(text), lists);
+  },
+};
+
+function handlerFor(type, sender) {
+  if (sender.id !== chrome.runtime.id) return undefined;
+
+  const isOwnPage = sender.url?.startsWith(chrome.runtime.getURL(""));
+  const handlers = isOwnPage ? pageHandlers : calendarHandlers;
+
+  return Object.hasOwn(handlers, type) ? handlers[type] : undefined;
+}
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (sender.id !== chrome.runtime.id || !handlers[message.type]) return false;
+  const handler = handlerFor(message.type, sender);
 
-  handlers[message.type]().then(
-    (lists) => reply({ lists }),
+  if (!handler) return false;
+
+  Promise.resolve(handler(message, sender)).then(
+    (data) => reply({ data }),
     (error) => reply({ error: error.message }),
   );
 
   return true;
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && (changes.settings || changes.tasks)) sendPageData();
+});
+
+chrome.commands.onCommand.addListener(async (command) => {
+  if (command !== "toggle-colours") return;
+
+  const { enabled } = await readSettings();
+
+  await updateSettings({ enabled: !enabled });
 });

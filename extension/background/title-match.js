@@ -1,0 +1,51 @@
+const DATE_FORMATS = [
+  { dateStyle: "full" },
+  { dateStyle: "long" },
+  { dateStyle: "medium" },
+  { day: "numeric", month: "long" },
+  { day: "numeric", month: "short" },
+];
+
+function clean(text) {
+  return text.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+// "January 1" must not match inside "January 12", nor "Buy" inside "Buyer".
+function hasWhole(text, part) {
+  const start = text.indexOf(part);
+  const isWordAt = (index) => /[\p{L}\p{N}]/u.test(text[index] ?? "");
+
+  if (!part || start < 0) return false;
+  if (!isWordAt(start - 1) && !isWordAt(start + part.length)) return true;
+
+  return hasWhole(text.slice(start + 1), part);
+}
+
+function saysDay(text, day, formats) {
+  const date = new Date(`${day}T00:00:00Z`);
+  const year = day.slice(0, 4);
+  const otherYear = text.match(/\b(19|20)\d\d\b/g)?.every((found) => found !== year);
+
+  return !otherYear && formats.some((format) => hasWhole(text, clean(format.format(date))));
+}
+
+function formatsFor(language) {
+  const locale = Intl.DateTimeFormat.supportedLocalesOf(language || "en").at(0) ?? "en";
+
+  // Calendar in plain "en" may still write the day first.
+  const locales = locale.startsWith("en") ? [locale, "en-GB"] : [locale];
+
+  return locales.flatMap((name) => DATE_FORMATS.map((options) => new Intl.DateTimeFormat(name, { ...options, timeZone: "UTC" })));
+}
+
+export function matchByTitle(chips, tasks, language) {
+  const formats = formatsFor(language);
+  const candidates = Object.entries(tasks).filter(([, task]) => task.title && task.due);
+
+  return Object.fromEntries(chips.flatMap(({ key, text }) => {
+    const label = clean(text);
+    const found = candidates.filter(([, { title, due }]) => hasWhole(label, clean(title)) && saysDay(label, due, formats));
+
+    return found.length === 1 ? [[key, found[0][0]]] : [];
+  }));
+}
