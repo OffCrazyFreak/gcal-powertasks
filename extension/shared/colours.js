@@ -1,4 +1,4 @@
-// Google Calendar's own event colours, in the order its colour menu shows them.
+// Google Calendar's own event colours, in the order its colour menu shows them, then a set of brighter chart colours.
 export const PALETTE = [
   ["Radicchio", "#ad1457"], ["Cherry blossom", "#d81b60"], ["Flamingo", "#e67c73"], ["Tomato", "#d50000"],
   ["Tangerine", "#f4511e"], ["Pumpkin", "#ef6c00"], ["Mango", "#f09300"], ["Banana", "#f6bf26"],
@@ -6,6 +6,9 @@ export const PALETTE = [
   ["Sage", "#33b679"], ["Eucalyptus", "#009688"], ["Peacock", "#039be5"], ["Cobalt", "#4285f4"],
   ["Lavender", "#7986cb"], ["Blueberry", "#3f51b5"], ["Wisteria", "#b39ddb"], ["Amethyst", "#9e69af"],
   ["Grape", "#8e24aa"], ["Cocoa", "#795548"], ["Graphite", "#616161"], ["Birch", "#a79b8e"],
+  ["Forest", "#1c7831"], ["Lime", "#2dce09"], ["Mint", "#2dd4a7"], ["Azure", "#3b82f6"], ["Sky", "#60a5fa"],
+  ["Violet", "#8b5cf6"], ["Plum", "#665191"], ["Magenta", "#e338cd"], ["Rose", "#d45087"], ["Coral", "#f95d6a"],
+  ["Vermilion", "#f54900"], ["Apricot", "#ff7c43"], ["Amber", "#ffa600"],
 ].map(([name, colour]) => ({ name, colour }));
 
 export const LIGHT_TEXT = "#ffffff";
