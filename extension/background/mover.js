@@ -4,8 +4,9 @@ import { readSettings, updateSettings } from "./store.js";
 import { syncTasks } from "./sync.js";
 import { callTool } from "./tool-api.js";
 
-// Several refusals in a row mean Google or the connection is down, not one odd task.
+// This many refusals and no success means Google or the connection is down, not one odd task.
 const GIVE_UP_AFTER = 3;
+const TRIES_A_DAY = 3;
 
 let queue = Promise.resolve();
 
@@ -48,49 +49,66 @@ async function record(batch, task) {
 }
 
 // A refused change leaves the task where it was, so it is taken off the list again.
-async function forgetIfUnmoved(batch, task) {
+// An answer can also be lost after the change, and then the task as it is now is returned.
+async function movedDespite(batch, task, error) {
   const current = await readTask(task.id).catch(() => null);
 
-  if (!current || current.scheduledDate === batch.today) return;
-  batch.moves = batch.moves.filter(({ id }) => id !== task.id);
-  await chrome.storage.local.set({ lastMove: batch.moves.length ? batch : null });
+  if (current?.scheduledDate === batch.today) return current;
+  if (current) {
+    batch.moves = batch.moves.filter(({ id }) => id !== task.id);
+    await chrome.storage.local.set({ lastMove: batch.moves.length ? batch : null });
+  }
+  throw error;
 }
 
-async function moveOne(batch, task) {
-  await record(batch, task);
-
-  const changed = await setDay(task.id, batch.today).catch(async (error) => {
-    await forgetIfUnmoved(batch, task);
-    throw error;
-  });
-
+// Moving must not carry on unattended once a time has been lost.
+async function checkTime(task, changed) {
   if (!task.time || changed.scheduledTime === task.time) return;
-  // Moving must not carry on unattended once a time has been lost.
+
   await updateSettings({ autoMove: false });
   const lost = new Error(`Google changed the time of "${task.title}" (it was ${task.time.slice(0, 5)}), so daily moving is now off.`);
 
   throw Object.assign(lost, { isLostTime: true });
 }
 
+async function moveOne(batch, task) {
+  await record(batch, task);
+
+  try {
+    await checkTime(task, await setDay(task.id, batch.today));
+  } catch (error) {
+    if (error.isLostTime) throw error;
+    await checkTime(task, await movedDespite(batch, task, error));
+  }
+}
+
 async function moveEach(batch, tasks) {
   const failed = [];
-  let inARow = 0;
+  let moved = 0;
 
   for (const task of tasks) {
     try {
       await moveOne(batch, task);
-      inARow = 0;
+      moved += 1;
     } catch (error) {
-      if (error.isLostTime || ++inARow === GIVE_UP_AFTER) throw error;
+      if (error.isLostTime) throw error;
       failed.push(`${task.title}: ${error.message}`);
+      if (!moved && failed.length === GIVE_UP_AFTER) break;
     }
   }
   if (!failed.length) return;
 
   const partial = new Error(`These tasks did not move. ${failed.join("; ")}`);
 
-  // With some tasks moved, the day counts as done rather than being retried every half hour.
-  throw Object.assign(partial, { isPartial: failed.length < tasks.length });
+  throw Object.assign(partial, { isPartial: moved > 0 });
+}
+
+// A task Google keeps refusing must not be retried every half hour all day.
+async function countPartialRun(today) {
+  const { partialRuns } = await chrome.storage.local.get("partialRuns");
+  const count = partialRuns?.day === today ? partialRuns.count + 1 : 1;
+
+  await chrome.storage.local.set({ partialRuns: { day: today, count }, ...(count === TRIES_A_DAY && { autoDay: today }) });
 }
 
 async function move() {
@@ -159,7 +177,7 @@ export const moveIfDue = () => inTurn(async () => {
 
   if (!autoMove || !refreshToken || autoDay === today) return;
   await move().catch(async (error) => {
-    if (error.isPartial) await chrome.storage.local.set({ autoDay: today });
+    if (error.isPartial) await countPartialRun(today);
     throw error;
   });
   await chrome.storage.local.set({ autoDay: today });

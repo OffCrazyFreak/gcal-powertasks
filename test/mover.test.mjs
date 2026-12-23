@@ -11,6 +11,7 @@ let store;
 let tasks;
 let isTimeLost;
 let failing;
+let isAnswerLost;
 
 function area(data) {
   return {
@@ -30,6 +31,7 @@ function answer(name, args) {
   if (name === "update_task") {
     task.scheduledDate = args.scheduledDate;
     if (isTimeLost) delete task.scheduledTime;
+    if (isAnswerLost) return null;
   }
 
   return { ...task };
@@ -48,6 +50,7 @@ globalThis.fetch = async (url, options) => {
 beforeEach(() => {
   isTimeLost = false;
   failing = "";
+  isAnswerLost = false;
   tasks = ["a", "b"].map((id) => ({ id, taskListId: "abc", title: id, scheduledDate: yesterday, link: `https://x/task/${id}` }));
   store = { lists: [{ id: listId, title: "Work" }], refreshToken: "r", settings: { autoMove: true } };
   globalThis.chrome = {
@@ -85,6 +88,12 @@ test("one refused task does not hold back the others", async () => {
   await assert.rejects(moveIfDue(), /did not move. a: gone/);
 
   assert.equal(tasks[1].scheduledDate, today);
+  assert.equal(store.autoDay, undefined);
+
+  tasks.push({ ...tasks[1], id: "c", scheduledDate: yesterday });
+  await assert.rejects(moveIfDue(), /gone/);
+  tasks.push({ ...tasks[1], id: "d", scheduledDate: yesterday });
+  await assert.rejects(moveIfDue(), /gone/);
   assert.equal(store.autoDay, today);
 });
 
@@ -95,6 +104,15 @@ test("a lost time stops the run and switches daily moving off", async () => {
   await assert.rejects(moveIfDue(), /06:00/);
   assert.equal(store.settings.autoMove, false);
   assert.equal(tasks[1].scheduledDate, yesterday);
+});
+
+test("a lost time is noticed even when the answer to the move is lost", async () => {
+  tasks[0].scheduledTime = "06:00:00";
+  isTimeLost = true;
+  isAnswerLost = true;
+
+  await assert.rejects(moveIfDue(), /06:00/);
+  assert.equal(store.settings.autoMove, false);
 });
 
 test("a daily run queued behind Undo moves nothing back", async () => {

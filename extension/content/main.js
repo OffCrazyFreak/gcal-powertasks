@@ -55,6 +55,8 @@ function render(isForced = false) {
   const found = chips.filter(({ key }) => matched.has(key));
   const isUnpainted = found.length > 0 && !found.some(isPaintable);
 
+  // Calendar may still be drawing, so an unpainted page is looked at again on its next change.
+  if (isUnpainted) drawn = "";
   warnings.update(warningFor({ ...data, lost: lost.length, isUnpainted, chipCount: chips.length, view, today }));
 }
 
