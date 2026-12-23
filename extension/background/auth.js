@@ -1,0 +1,58 @@
+import { buildAuthUrl, challengeFor, randomToken, readAuthCode } from "./oauth-request.js";
+
+const TOKEN_URL = "https://oauth2.googleapis.com/token";
+
+async function loadClient() {
+  const response = await fetch(chrome.runtime.getURL("config.local.json"));
+
+  return response.json();
+}
+
+async function requestToken(fields) {
+  const { clientId, clientSecret } = await loadClient();
+  const body = new URLSearchParams({ client_id: clientId, client_secret: clientSecret, ...fields });
+  const response = await fetch(TOKEN_URL, { method: "POST", body });
+  const data = await response.json();
+
+  if (data.error === "invalid_grant") await chrome.storage.local.remove("refreshToken");
+  if (!response.ok) throw new Error(`Google sign-in failed: ${data.error_description ?? data.error}`);
+
+  await chrome.storage.session.set({
+    accessToken: data.access_token,
+    expiresAt: Date.now() + (data.expires_in - 60) * 1000,
+  });
+
+  return data;
+}
+
+export async function connect() {
+  const { clientId } = await loadClient();
+  const redirectUri = chrome.identity.getRedirectURL();
+  const verifier = randomToken();
+  const state = randomToken();
+  const url = buildAuthUrl({ clientId, redirectUri, challenge: await challengeFor(verifier), state });
+  const answer = await chrome.identity.launchWebAuthFlow({ url, interactive: true });
+
+  const data = await requestToken({
+    grant_type: "authorization_code",
+    code: readAuthCode(answer, state),
+    code_verifier: verifier,
+    redirect_uri: redirectUri,
+  });
+
+  await chrome.storage.local.set({ refreshToken: data.refresh_token });
+}
+
+export async function getAccessToken() {
+  const cached = await chrome.storage.session.get(["accessToken", "expiresAt"]);
+
+  if (cached.expiresAt > Date.now()) return cached.accessToken;
+
+  const { refreshToken } = await chrome.storage.local.get("refreshToken");
+
+  if (!refreshToken) throw new Error("Not connected to Google Tasks.");
+
+  const data = await requestToken({ grant_type: "refresh_token", refresh_token: refreshToken });
+
+  return data.access_token;
+}
