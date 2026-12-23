@@ -1,4 +1,5 @@
 import { dayKey } from "../shared/dates.js";
+import { forgetIfRevoked } from "./auth.js";
 import { readMoves } from "./move-read.js";
 import { readSettings, updateSettings } from "./store.js";
 import { syncTasks } from "./sync.js";
@@ -91,7 +92,7 @@ async function moveEach(batch, tasks) {
       await moveOne(batch, task);
       moved += 1;
     } catch (error) {
-      if (error.isLostTime) throw error;
+      if (error.isLostTime || error.isSignedOut) throw error;
       failed.push(`${task.title}: ${error.message}`);
       if (!moved && failed.length === GIVE_UP_AFTER) break;
     }
@@ -127,6 +128,7 @@ async function move() {
     throw error;
   } finally {
     if (hasMoved) await syncTasks().catch(() => {});
+    await forgetIfRevoked();
   }
 }
 
@@ -161,6 +163,7 @@ async function undo() {
     moveError: failure,
   });
   await syncTasks().catch(() => {});
+  await forgetIfRevoked();
 }
 
 export const moveNow = () => inTurn(move);

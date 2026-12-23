@@ -1,11 +1,10 @@
-// Google Calendar's own event colours, in the order its colour menu shows them.
+// Calendar's own event colours and a set of brighter ones, in rainbow order, with browns and greys last.
 export const PALETTE = [
-  ["Radicchio", "#ad1457"], ["Cherry blossom", "#d81b60"], ["Flamingo", "#e67c73"], ["Tomato", "#d50000"],
-  ["Tangerine", "#f4511e"], ["Pumpkin", "#ef6c00"], ["Mango", "#f09300"], ["Banana", "#f6bf26"],
-  ["Citron", "#e4c441"], ["Avocado", "#c0ca33"], ["Pistachio", "#7cb342"], ["Basil", "#0b8043"],
-  ["Sage", "#33b679"], ["Eucalyptus", "#009688"], ["Peacock", "#039be5"], ["Cobalt", "#4285f4"],
-  ["Lavender", "#7986cb"], ["Blueberry", "#3f51b5"], ["Wisteria", "#b39ddb"], ["Amethyst", "#9e69af"],
-  ["Grape", "#8e24aa"], ["Cocoa", "#795548"], ["Graphite", "#616161"], ["Birch", "#a79b8e"],
+  ["Coral", "#f95d6a"], ["Tomato", "#d50000"], ["Flamingo", "#e67c73"], ["Tangerine", "#f4511e"], ["Vermilion", "#f54900"], ["Apricot", "#ff7c43"], ["Pumpkin", "#ef6c00"], ["Mango", "#f09300"],
+  ["Amber", "#ffa600"], ["Banana", "#f6bf26"], ["Citron", "#e4c441"], ["Avocado", "#c0ca33"], ["Pistachio", "#7cb342"], ["Lime", "#2dce09"], ["Forest", "#1c7831"], ["Basil", "#0b8043"],
+  ["Sage", "#33b679"], ["Mint", "#2dd4a7"], ["Eucalyptus", "#009688"], ["Peacock", "#039be5"], ["Sky", "#60a5fa"], ["Azure", "#3b82f6"], ["Cobalt", "#4285f4"], ["Lavender", "#7986cb"],
+  ["Blueberry", "#3f51b5"], ["Violet", "#8b5cf6"], ["Plum", "#665191"], ["Wisteria", "#b39ddb"], ["Amethyst", "#9e69af"], ["Grape", "#8e24aa"], ["Magenta", "#e338cd"], ["Radicchio", "#ad1457"],
+  ["Rose", "#d45087"], ["Cherry blossom", "#d81b60"], ["Cocoa", "#795548"], ["Birch", "#a79b8e"], ["Graphite", "#616161"],
 ].map(([name, colour]) => ({ name, colour }));
 
 export const LIGHT_TEXT = "#ffffff";

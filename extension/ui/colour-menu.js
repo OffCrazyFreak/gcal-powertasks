@@ -2,7 +2,7 @@ import { PALETTE } from "../shared/colours.js";
 import { element } from "./dom.js";
 
 export const COLOUR_MENU_CSS = `
-.powertasks-menu{display:grid;grid-template-columns:repeat(6,24px);gap:6px;padding:8px 0;width:max-content}
+.powertasks-menu{display:grid;grid-template-columns:repeat(8,24px);gap:6px;padding:8px 0;width:max-content}
 .powertasks-menu[hidden]{display:none}
 .powertasks-menu .swatch{width:24px;height:24px;border:0;border-radius:50%;padding:0;cursor:pointer}
 .powertasks-menu .swatch[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}

@@ -12,12 +12,14 @@ let tasks;
 let isTimeLost;
 let failing;
 let isAnswerLost;
+let isRevokedMidRun;
+let session;
 
 function area(data) {
   return {
     get: async (keys) => Object.fromEntries([keys].flat().filter((key) => key in data).map((key) => [key, structuredClone(data[key])])),
     set: async (values) => Object.assign(data, structuredClone(values)),
-    remove: async () => {},
+    remove: async (keys) => [keys].flat().forEach((key) => delete data[key]),
   };
 }
 
@@ -32,12 +34,14 @@ function answer(name, args) {
     task.scheduledDate = args.scheduledDate;
     if (isTimeLost) delete task.scheduledTime;
     if (isAnswerLost) return null;
+    if (isRevokedMidRun) session.expiresAt = 0;
   }
 
   return { ...task };
 }
 
 globalThis.fetch = async (url, options) => {
+  if (String(url).includes("/token")) return Response.json({ error: "invalid_grant" }, { status: 400 });
   if (!String(url).includes("mcp")) throw new Error("offline");
 
   const { name, arguments: args } = JSON.parse(options.body).params;
@@ -51,10 +55,12 @@ beforeEach(() => {
   isTimeLost = false;
   failing = "";
   isAnswerLost = false;
+  isRevokedMidRun = false;
+  session = { accessToken: "t", expiresAt: Date.now() + 100000 };
   tasks = ["a", "b"].map((id) => ({ id, taskListId: "abc", title: id, scheduledDate: yesterday, link: `https://x/task/${id}` }));
   store = { lists: [{ id: listId, title: "Work" }], refreshToken: "r", settings: { autoMove: true } };
   globalThis.chrome = {
-    storage: { local: area(store), session: area({ accessToken: "t", expiresAt: Date.now() + 100000 }) },
+    storage: { local: area(store), session: area(session) },
   };
 });
 
@@ -113,6 +119,14 @@ test("a lost time is noticed even when the answer to the move is lost", async ()
 
   await assert.rejects(moveIfDue(), /06:00/);
   assert.equal(store.settings.autoMove, false);
+});
+
+test("access taken back during a move leaves no task titles behind", async () => {
+  isRevokedMidRun = true;
+  store.client = { clientId: "c", clientSecret: "s" };
+
+  await assert.rejects(moveNow());
+  assert.deepEqual(Object.keys(store).filter((key) => ["tasks", "lists", "lastMove", "firstDays", "moveError"].includes(key)), []);
 });
 
 test("a daily run queued behind Undo moves nothing back", async () => {

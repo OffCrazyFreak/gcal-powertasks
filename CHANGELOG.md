@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2
+
+- New lists get Google Calendar's colours.
+- 13 more colours to choose from.
+- Saved tasks are deleted once you remove PowerTasks' access to your Google account.
+
 ## 0.4.1
 
 - One task Google refuses no longer stops the others from moving, and a lost task time is always noticed.
