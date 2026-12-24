@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The optional nightly script uses Google's address for unattended scripts, sends your time zone, stays within the write limit, and its setup is shorter.
+- Long names of events and birthdays scroll and fade like task names.
 - A redesigned settings page: wider, one part at a time, with live examples, options that open under their switch and gentle animation. "Show everything" moved to the toolbar menu.
 - Fixed: crossing out finished names now works without fading them.
 - Fixed: long names did not scroll or show their tooltip in month view.

@@ -106,6 +106,9 @@ export function viewedDay(pathname, today) {
 // Everything with a chip that is not a task: events, birthdays and the like.
 export const isEventKey = (key) => Boolean(key) && !key.startsWith(TASK_PREFIX) && !key.startsWith(BLOCK_PREFIX);
 
+// The chips of events and birthdays, told apart from tasks by their id. Timed blocks, which have a
+// height, are left out: their titles wrap and must not be held to one line.
+export const EVENT_ONLY = `${EVENT_CHIP}[${CHIP_KEY_ATTRIBUTE}]:not([${CHIP_KEY_ATTRIBUTE}^="tasks_"],[${CHIP_KEY_ATTRIBUTE}^="ttb_"],[style*="height"])`;
 export const isBirthdayKey = (key) => key.startsWith("bday");
 // The box around a task's name, inside the chip's button. Icons are spans too, but hold no span.
 // Month view puts the tick in this box as well, so the name is always its last child.
