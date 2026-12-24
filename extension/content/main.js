@@ -21,7 +21,10 @@ const REFRESH_EVERY = 5 * 60 * 1000;
 
 const colours = createStyle("powertasks-colours");
 const unknown = createUnknownChips({ onSettled: () => render(true) });
-const names = createNameScroll({ readMode: () => data?.settings.scrollNames ?? "off" });
+// Nothing slides while colours are off or the system asks for less motion.
+const names = createNameScroll({
+  readMode: () => (data?.settings.enabled && !matchMedia("(prefers-reduced-motion: reduce)").matches ? data.settings.scrollNames : "off"),
+});
 const warnings = createWarningWatch({ readDiagnostics: () => status().diagnostics });
 let data = null;
 let byForm = new Map();
@@ -48,6 +51,8 @@ function render(isForced = false) {
   const signature = [pathname, dayKey(new Date()), surface, ...chips.map(({ key }) => key)].join(" ");
 
   updatePopup({ settings: data.settings, findTask: (key, id) => (id ? byId.get(id) : taskForChip(key, byForm) ?? byId.get(unknown.byTitle.get(key)?.id)) });
+  // Calendar can redraw a task without changing what is on the page.
+  names.update(chips.filter(({ key }) => page.matched.has(key)));
   if (!isForced && signature === drawn) return;
   drawn = signature;
 
