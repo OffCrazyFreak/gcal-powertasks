@@ -62,16 +62,18 @@ export const HOME_PAGE = shell("PowerTasks: colour Google Tasks in Google Calend
 <h2>Also</h2>
 <ul>
 <li>List colours, and a colour of its own for any single task.</li>
+<li>Four priority levels, shown on tasks in Calendar.</li>
+<li>A today view and search in the toolbar menu or side panel, changes to several tasks at once, and adding a task by right-click.</li>
 <li>Flags on tasks past their deadline.</li>
 <li>Solid, faded or outlined tasks, and hiding of finished tasks and past events.</li>
 <li>Progress counts, and settings you can sync or export.</li>
 </ul>
 <h2>Your data</h2>
-<p>PowerTasks asks for access to your Google Tasks to show each task in its list's colour and to move unfinished tasks to today. If you switch settings sync on, it also asks to keep one settings file in a hidden folder of your Google Drive. Your task data goes only between your browser and Google. No ads and no analytics. See the <a href="/privacy">privacy policy</a>.</p>
+<p>PowerTasks asks for access to your Google Tasks to show each task in its list's colour, to move unfinished tasks to today, and to add, change or delete tasks when you ask. If you switch settings sync on, it also asks to keep one settings file in a hidden folder of your Google Drive. Your task data goes only between your browser and Google. No ads and no analytics. See the <a href="/privacy">privacy policy</a>.</p>
 <p>PowerTasks is an independent hobby project. It is not made, endorsed or supported by Google. Google Calendar, Google Tasks and Google Drive are trademarks of Google LLC.</p>`, SITE_NAME);
 
 export const TERMS_PAGE = page("Terms of use", "/terms", `
-<p><strong>In short.</strong> PowerTasks is free and offered as it is. It can change the day of your tasks. Check your tasks yourself and do not rely on it for anything where a mistake would cost you.</p>
+<p><strong>In short.</strong> PowerTasks is free and offered as it is. It can add, change, move and delete your tasks. Check your tasks yourself and do not rely on it for anything where a mistake would cost you.</p>
 <h2>Accepting these terms</h2>
 <p>These terms apply to the extension, the sign-in server, the optional Google script and these pages. By continuing to sign in, or by using PowerTasks, you accept them; you can view, save and print them first. If you do not agree, do not use it, and uninstall the extension.</p>
 <h2>The service</h2>
@@ -102,14 +104,14 @@ export const PRIVACY_PAGE = page("Privacy policy", "/privacy", `
 <h2>Who is responsible</h2>
 <p>The controller is the person named under Contact below.</p>
 <h2>What the extension uses</h2>
-<p>Your Google Tasks lists and tasks (titles, dates, times, deadlines, whether they are done), the task chips on the Google Calendar page, your PowerTasks settings and your Google sign-in tokens. Your tasks stay in your browser, and so do your settings unless you switch sync on (below). Sign-in codes and tokens pass through our server as described below; we do not store them.</p>
-<p>The extension talks to Google's services, to read your tasks and, when you ask or switch on daily moving, to change the day of unfinished ones, and, unless you use your own Google client, to our sign-in server.</p>
+<p>Your Google Tasks lists and tasks (titles, dates, times, deadlines, whether they are done), the priorities you set in PowerTasks, what you select or link to when you add a task by right-click, the task chips on the Google Calendar page, your PowerTasks settings and your Google sign-in tokens. Your tasks stay in your browser, and so do your settings unless you switch sync on (below). Sign-in codes and tokens pass through our server as described below; we do not store them.</p>
+<p>The extension talks to Google's services, to read your tasks, to add, complete, move or delete tasks and set deadlines when you ask, to change the day of unfinished ones when you ask or switch on daily moving, and, unless you use your own Google client, to our sign-in server.</p>
 <h2>The sign-in server</h2>
 <p>If you sign in without your own Google client, Google's one-time code or renewal token passes through our server, which hands the sign-in answer back to the extension, adds the app's secret, forwards the request to Google and returns the answer. The server code stores and logs none of it. Cloudflare, which hosts the server and these pages, processes your IP address and request details to deliver and protect them, under its own <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.</p>
 <p>You do not have to give us any data, but without the sign-in data the server cannot sign you in.</p>
 <p>The legal basis is providing the service you ask for (Article 6(1)(b) GDPR), and for security and abuse protection our legitimate interest (Article 6(1)(f) GDPR).</p>
 <h2>Settings sync, if you switch it on</h2>
-<p>PowerTasks then asks for one more permission and keeps one file in a hidden app folder in your own Google Drive: your settings, list colours and the colours of single tasks, with the ids of those lists and tasks. It holds no task titles. It cannot see anything else in your Drive, and we receive none of it. The legal basis is providing the service you ask for (Article 6(1)(b) GDPR). To delete the file, open <a href="https://drive.google.com/drive/settings">Drive's settings</a>, Manage apps, and delete PowerTasks' hidden data.</p>
+<p>PowerTasks then asks for one more permission and keeps one file in a hidden app folder in your own Google Drive: your settings, list colours, and the colours and priorities of single tasks, with the ids of those lists and tasks. It holds no task titles. It cannot see anything else in your Drive, and we receive none of it. The legal basis is providing the service you ask for (Article 6(1)(b) GDPR). To delete the file, open <a href="https://drive.google.com/drive/settings">Drive's settings</a>, Manage apps, and delete PowerTasks' hidden data.</p>
 <h2>The optional Google script</h2>
 <p>If you set up the nightly script, it runs in your own Google account. It keeps your client details, renewal token there, plus the title and time of a task whose move is not yet checked, and its logs can show task titles. We receive none of it.</p>
 <h2>If you write to us</h2>

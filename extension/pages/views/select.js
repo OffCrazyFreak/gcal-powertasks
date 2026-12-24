@@ -1,3 +1,4 @@
+import { isTypedOut } from "../../shared/dates.js";
 import { searchTasks } from "../../shared/task-groups.js";
 import { ask } from "../../shared/messages.js";
 import { element } from "../../ui/dom.js";
@@ -55,7 +56,7 @@ export function createSelectView({ draw }) {
   }
 
   function bar(lists) {
-    const day = element("input", { type: "date", "aria-label": "Change date", "data-focus": "new-day", onchange: (event) => event.target.value && change("date", event.target.value) });
+    const day = element("input", { type: "date", "aria-label": "Change date", "data-focus": "new-day", onchange: ({ target }) => target.value && isTypedOut(target.value) && change("date", target.value) });
     const list = element("select", { "aria-label": "Move to list", "data-focus": "new-list", onchange: (event) => event.target.value && change("list", event.target.value) },
       element("option", { value: "", text: "Move to list" }), ...lists.map(({ id, title }) => element("option", { value: id, text: title })));
     const remove = element("button", {

@@ -9,6 +9,12 @@ PowerTasks colours your tasks in Google Calendar by the list they are in, so wor
 LIST COLOURS
 Each Google Tasks list gets its own colour. Hide a list, or give a single task a colour of its own.
 
+PRIORITIES AND DEADLINES
+Give a task one of four priorities, shown as bars in Calendar, or set its deadline. Priorities are PowerTasks' own and do not show in Google's apps.
+
+TODAY, SEARCH AND BULK CHANGES
+The toolbar menu or side panel lists late and due tasks, searches all lists, and completes, reschedules, moves or deletes several at once. Right-click selected text or a link to add it as a task.
+
 MOVE TO TODAY
 Move unfinished tasks to today with a preview and Undo, with a keyboard shortcut, or once a day. Tasks keep their times.
 

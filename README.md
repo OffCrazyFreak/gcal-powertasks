@@ -36,6 +36,16 @@ A task past its deadline is flagged, by default with how many days late it is, a
 
 <img src="docs/screenshots/3-deadlines.png" alt="A task flagged one day late beside a Due entry in its list colour" width="100%">
 
+### Today, search and several at once
+
+The toolbar menu opens on **Today**: late and due tasks from every list, search, and a button to add one. **Select** marks several tasks done, gives them another day or list, or deletes them, with Undo for all but deleting. **Side panel** keeps the same view beside any website.
+
+Right-click a page, a link or selected text and choose **Add to Google Tasks**.
+
+### Priorities and deadlines
+
+Open a task in Calendar to give it a priority (Low, Medium, High, Urgent, shown as bars) or a deadline. Google Tasks has no priorities, so they are kept by PowerTasks and do not show in Google's own apps. A repeating task cannot have a deadline.
+
 ### Long names
 
 A name that does not fit scrolls under the pointer (or always, or never), and a label shows it in full.
@@ -51,6 +61,7 @@ A name that does not fit scrolls under the pointer (or always, or never), and a 
 - **Hiding**: hide finished tasks or past events.
 - **Progress**: finished tasks counted over 12 weeks, with an optional daily goal.
 - **Sync and backup**: settings synced through a hidden folder in your Google Drive if you switch it on, or exported to a file.
+- **Move button**: when something is late, Calendar's top bar offers "Move to today".
 - **Shortcuts**: Alt+Shift+C turns the colours off and on.
 - If switched on, a moved task's deadline shifts by the same days, and an event keeps its end when you change its start.
 

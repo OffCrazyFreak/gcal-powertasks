@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { isTypedOut } from "../extension/shared/dates.js";
 import { normaliseSettings } from "../extension/shared/settings.js";
 import { countMovable, searchTasks, todayGroups } from "../extension/shared/task-groups.js";
 
@@ -26,4 +27,8 @@ test("search matches every word, open tasks first", () => {
 
 test("the Calendar button counts only what the mover would take", () => {
   assert.equal(countMovable(tasks, settings, "2026-12-24"), 1);
+});
+
+test("a half typed year is not taken as a date", () => {
+  assert.deepEqual(["0002-12-24", "0202-12-24", "2026-12-24", ""].map(isTypedOut), [false, false, true, true]);
 });

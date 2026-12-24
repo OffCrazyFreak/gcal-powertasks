@@ -1,3 +1,4 @@
+import { isTypedOut } from "../shared/dates.js";
 import { PRIORITIES, priorityMark } from "../shared/priority.js";
 import { element } from "../ui/dom.js";
 
@@ -15,7 +16,8 @@ export function taskFields(task, priority, { onPriority, onDeadline }) {
   const problem = element("p", { role: "alert" });
   const input = element("input", {
     type: "date", "aria-label": "Deadline", value: task.deadline,
-    onchange: (event) => onDeadline(task.id, event.target.value).catch((error) => { problem.textContent = error.message; }),
+    onchange: ({ target }) => isTypedOut(target.value)
+      && onDeadline(task.id, target.value).catch((error) => { problem.textContent = error.message; }),
   });
 
   return element("div", { class: "powertasks-fields" },
