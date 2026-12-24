@@ -3,7 +3,7 @@
   "name": "PowerTasks",
   "version": "0.5.0",
   "minimum_chrome_version": "140",
-  "description": "Colours Google Calendar tasks by their Google Tasks list.",
+  "description": "Colours Google Calendar tasks by list and moves unfinished ones to today.",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",

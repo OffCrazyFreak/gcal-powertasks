@@ -4,6 +4,10 @@ import { HOME_PAGE, PRIVACY_PAGE, TERMS_PAGE, UNINSTALLED_PAGE } from "./legal.j
 
 const PAGES = { "/": HOME_PAGE, "/privacy": PRIVACY_PAGE, "/terms": TERMS_PAGE, "/uninstalled": UNINSTALLED_PAGE };
 
+// Filled in by bundle.py with the icon and screenshot, as the server is one file.
+const ASSETS = {};
+const HOME = "powertasks.app";
+
 const GOOGLE = "https://oauth2.googleapis.com/token";
 const FIELDS = {
   authorization_code: ["code", "code_verifier", "redirect_uri"],
@@ -70,7 +74,16 @@ export default {
     if (pathname === "/oauth/callback") return handOn(url, allowedRedirects(env));
     if (pathname === "/token") return request.method === "POST" ? exchange(request, env) : refuse(405, "Use POST.");
     if (Object.hasOwn(PAGES, pathname)) {
+      // Only the pages move: older extensions still sign in through the pages.dev address.
+      if (url.hostname === "powertasks.pages.dev") return Response.redirect(`https://${HOME}${pathname}${url.search}`, 301);
+
       return new Response(PAGES[pathname], { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    }
+
+    if (Object.hasOwn(ASSETS, pathname)) {
+      const bytes = Uint8Array.from(atob(ASSETS[pathname]), (character) => character.charCodeAt(0));
+
+      return new Response(bytes, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } });
     }
 
     return new Response("Not found", { status: 404 });

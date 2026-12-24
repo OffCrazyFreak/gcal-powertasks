@@ -3,19 +3,37 @@ const UPDATED = "2026-12-24";
 const WHO = "CONTROLLER-NAME-TO-BE-SET, Croatia";
 const CONTACT = "CONTACT-ADDRESS-TO-BE-SET";
 
-function page(title, body) {
+const SITE = "https://powertasks.app";
+const SUMMARY = "PowerTasks colours Google Tasks in Google Calendar by task list and moves unfinished tasks to today. A free browser extension.";
+
+const STYLE = ":root{color-scheme:light dark}body{font:16px/1.6 system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem}"
+  + "img{max-width:100%;height:auto;border-radius:12px}";
+
+// `path` is the page's own address, so search engines keep one copy of each.
+function head(title, path) {
+  return `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${SUMMARY}">
+<link rel="canonical" href="${SITE}${path}">
+<link rel="icon" type="image/png" href="/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${SUMMARY}">
+<meta property="og:url" content="${SITE}${path}">
+<meta property="og:image" content="${SITE}/shot.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>${STYLE}</style>`;
+}
+
+function shell(title, path, body, extra = "") {
   return `<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PowerTasks: ${title}</title>
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem}</style>
+${head(title, path)}${extra}
 </head>
 <body>
 <p><a href="/">PowerTasks</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy policy</a></p>
-<h1>${title}</h1>
-<p>Last updated ${UPDATED}.</p>
 ${body}
 <h2>Contact</h2>
 <p>${WHO}. ${CONTACT}</p>
@@ -23,12 +41,30 @@ ${body}
 </html>`;
 }
 
-export const HOME_PAGE = page("PowerTasks", `
-<p>A free browser extension that colours your tasks in Google Calendar by task list and moves unfinished ones to today.</p>
-<p>PowerTasks asks for access to your Google Tasks to show each task in its list's colour and to move unfinished tasks to today.</p>
-<p>PowerTasks is an independent hobby project. It is not made, endorsed or supported by Google.</p>`);
+function page(title, path, body) {
+  return shell(`PowerTasks: ${title}`, path, `<h1>${title}</h1>\n<p>Last updated ${UPDATED}.</p>\n${body}`);
+}
 
-export const TERMS_PAGE = page("Terms of use", `
+const SITE_NAME = `\n<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"PowerTasks","url":"${SITE}/"}</script>`;
+
+export const HOME_PAGE = shell("PowerTasks: colour Google Tasks in Google Calendar", "/", `
+<h1>PowerTasks</h1>
+<p>A free browser extension that colours your tasks in Google Calendar by task list and moves unfinished ones to today.</p>
+<p><img src="/shot.png" width="1280" height="800" alt="A week in a calendar with tasks coloured by their list"></p>
+<h2>What it does</h2>
+<ul>
+<li>Gives each Google Tasks list its own colour, and lets you colour a single task.</li>
+<li>Moves unfinished tasks to today, with a preview and Undo, keeping their times.</li>
+<li>Marks tasks past their deadline, and can hide finished tasks and past events.</li>
+<li>Counts what you finish, and can sync your settings between browsers.</li>
+</ul>
+<h2>Get it</h2>
+<p>For Chrome, Edge, Opera and Firefox. The Chrome, Edge and Firefox store listings are in review; until then, get it from <a href="https://github.com/OffCrazyFreak/gcal-powertasks">GitHub</a>, where the source code is.</p>
+<h2>Your data</h2>
+<p>PowerTasks asks for access to your Google Tasks to show each task in its list's colour and to move unfinished tasks to today. If you switch settings sync on, it also asks to keep one settings file in a hidden folder of your Google Drive. Your task data goes only between your browser and Google. No ads and no analytics. See the <a href="/privacy">privacy policy</a>.</p>
+<p>PowerTasks is an independent hobby project. It is not made, endorsed or supported by Google. Google Calendar, Google Tasks and Google Drive are trademarks of Google LLC.</p>`, SITE_NAME);
+
+export const TERMS_PAGE = page("Terms of use", "/terms", `
 <p><strong>In short.</strong> PowerTasks is free and offered as it is. It can change the day of your tasks. Check your tasks yourself and do not rely on it for anything where a mistake would cost you.</p>
 <h2>Accepting these terms</h2>
 <p>These terms apply to the extension, the sign-in server, the optional Google script and these pages. By continuing to sign in, or by using PowerTasks, you accept them; you can view, save and print them first. If you do not agree, do not use it, and uninstall the extension.</p>
@@ -55,7 +91,7 @@ export const TERMS_PAGE = page("Terms of use", `
 <h2>Law and disputes</h2>
 <p>Croatian law applies, without taking away any protection that mandatory law gives you. Which court decides follows the law on jurisdiction. If part of these terms is invalid, the rest still applies.</p>`);
 
-export const PRIVACY_PAGE = page("Privacy policy", `
+export const PRIVACY_PAGE = page("Privacy policy", "/privacy", `
 <p><strong>In short.</strong> Your tasks stay in your browser and at Google. We keep no copy and no database of users. If you switch settings sync on, your settings (no task titles) are also kept in your own Google Drive.</p>
 <h2>Who is responsible</h2>
 <p>The controller is the person named under Contact below.</p>
@@ -81,7 +117,7 @@ export const PRIVACY_PAGE = page("Privacy policy", `
 <h2>Your rights</h2>
 <p>Under the GDPR you may ask for access, correction, deletion, restriction or a copy of personal data we hold about you, and object to processing based on legitimate interest. Write to the contact below. You may also complain to the Croatian data protection agency (<a href="https://azop.hr">AZOP</a>) or to the authority where you live.</p>`);
 
-export const UNINSTALLED_PAGE = page("Removed from your browser", `
+export const UNINSTALLED_PAGE = page("Removed from your browser", "/uninstalled", `
 <p>PowerTasks and everything it saved in this browser are gone. Your tasks stay in Google Tasks as they are now. If an open Calendar tab still looks coloured, reload it.</p>
 <p>These live outside your browser, so removing the extension cannot reach them:</p>
 <ul>
