@@ -12,7 +12,7 @@ function taskList(tasks) {
 }
 
 function note(text, buttons, list, kind = "") {
-  return element("div", { class: `note ${list ? "open" : ""} ${kind}`, role: "status" }, element("p", { text }),
+  return element("div", { class: `note ${kind}`, role: "status" }, element("p", { text }),
     ...buttons.map(([label, onclick]) => element("button", { type: "button", class: label === "Move to today" ? "tonal" : "text", text: label, "data-focus": label, onclick })),
     list);
 }

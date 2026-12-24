@@ -7,13 +7,15 @@ import { settingRow } from "./setting-row.js";
 
 let openList = "";
 
-// Says whether there was one to close.
+// Hides the menu without redrawing, which would undo what the same click just changed. Returns its list.
 export function closeListMenu() {
-  const wasOpen = openList !== "";
+  const closed = openList;
 
   openList = "";
+  for (const menu of document.querySelectorAll("table .powertasks-menu")) menu.hidden = true;
+  for (const dot of document.querySelectorAll("table .dot")) dot.setAttribute("aria-expanded", "false");
 
-  return wasOpen;
+  return closed;
 }
 
 const LEAVING = "Disconnect Google Tasks? Saved tasks are deleted from this browser, and your other browsers are signed out too.";
@@ -70,7 +72,7 @@ export function listsSection(overview, actions) {
 
   return [
     connectionRow(overview, actions),
-    !overview.isConnected && termsLine(),
+    termsLine(overview.isConnected),
     lists.length > 0 && element("table", {}, head, ...lists.map((list) => listRow(list, settings, actions))),
   ];
 }

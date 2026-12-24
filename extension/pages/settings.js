@@ -57,8 +57,18 @@ const redrawLatest = latestOnly(read, show);
 
 document.head.append(element("style", { text: COLOUR_MENU_CSS }));
 window.addEventListener("hashchange", markCurrent);
-document.addEventListener("keydown", (event) => event.key === "Escape" && closeListMenu() && draw());
-document.addEventListener("click", (event) => !event.target.closest(".powertasks-menu, .dot") && closeListMenu() && draw());
+document.addEventListener("keydown", (event) => {
+  const closed = event.key === "Escape" && closeListMenu();
+
+  if (!closed) return;
+  document.querySelector(`[data-focus="colour-${CSS.escape(closed)}"]`)?.focus();
+  draw();
+});
+// A click on another control redraws by itself where it needs to.
+document.addEventListener("click", (event) => {
+  if (event.target.closest(".powertasks-menu, .dot")) return;
+  if (closeListMenu() && !event.target.closest("button, input, summary, a")) draw();
+});
 // The style preview reads the theme's colours when drawn.
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
 markCurrent();

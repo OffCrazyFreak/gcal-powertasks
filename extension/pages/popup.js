@@ -73,7 +73,7 @@ function show([{ settings, lists, sync, isConnected, isAccessRemoved, progress }
     element("header", {}, element("h1", { text: "PowerTasks" }),
       switchControl({ id: "enabled", label: "Task colours", isOn: settings.enabled, onChange: (enabled) => actions.change({ enabled }) })),
     element("ul", {}, ...lists.map((list) => listRow(list, settings))),
-    isConnected && !lists.length && element("p", { class: "empty dim", text: "No task lists yet" }),
+    isConnected && !lists.length && !problem && element("p", { class: "empty dim", text: "No task lists yet" }),
     isConnected && settings.showProgress && progressLine(progress, settings),
     !isAllowed && note("Allow PowerTasks to work on Google Calendar.", "Allow", async () => {
       await chrome.permissions.request(CALENDAR);
