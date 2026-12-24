@@ -1,5 +1,6 @@
 import { idForms } from "../shared/calendar-format.js";
-import { firstDayOf } from "../shared/dates.js";
+import { dayKey, firstDayOf } from "../shared/dates.js";
+import { summarise } from "../shared/progress.js";
 import { addNewLists, applyPatch, normaliseSettings } from "../shared/settings.js";
 
 let lastWrite = Promise.resolve();
@@ -79,5 +80,6 @@ export async function readOverview() {
     isConnected: Boolean(refreshToken),
     isAccessRemoved: Boolean(isAccessRemoved),
     lists: lists.map(({ id, title }) => ({ id, title, open: open.filter(({ list }) => list === id).length })),
+    progress: summarise(Object.values(tasks), dayKey(new Date())),
   };
 }

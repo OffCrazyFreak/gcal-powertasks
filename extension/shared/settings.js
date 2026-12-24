@@ -2,7 +2,7 @@ import { isColour, PALETTE } from "./colours.js";
 
 export const STYLES = ["solid", "faded", "outline"];
 export const CHOICES = { style: STYLES, lateStyle: ["tag", "text", "outline"], scrollNames: ["off", "hover", "always"] };
-export const NUMBERS = { maxAge: [1, 365], moveHour: [0, 23] };
+export const NUMBERS = { maxAge: [1, 365], moveHour: [0, 23], dailyGoal: [0, 50] };
 
 // Calendar's own event colours, ordered so neighbouring lists stand apart; later lists take the rest of the palette.
 const FIRST_COLOURS = ["#4285f4", "#0b8043", "#f4511e", "#8e24aa", "#f6bf26", "#039be5", "#e67c73", "#616161"];
@@ -25,6 +25,8 @@ export const DEFAULTS = {
   showWarnings: true,
   skipWeekends: false,
   moveHour: 0,
+  showProgress: true,
+  dailyGoal: 0,
   singleTaskColours: true,
   showFirstDay: true,
   autoMove: false,

@@ -1,4 +1,5 @@
 import { webIdFrom } from "../shared/calendar-format.js";
+import { dayKey } from "../shared/dates.js";
 
 function pad(value) {
   return String(value).padStart(2, "0");
@@ -13,6 +14,8 @@ export function toRecord(task, list) {
     due: task.due?.slice(0, 10) ?? "",
     deadline: year && month && day ? `${year}-${pad(month)}-${pad(day)}` : "",
     done: task.status === "completed",
+    // The day it was ticked off, where this computer is.
+    ...(task.completed && { completed: dayKey(new Date(task.completed)) }),
     webId: webIdFrom(task.webViewLink),
   };
 }

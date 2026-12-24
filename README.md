@@ -23,6 +23,7 @@ It is a browser extension with no dependencies and no build step, plus a small s
 - Moves unfinished tasks to today, from the toolbar menu (with a preview and Undo), with Alt+Shift+M, or once a day while the browser is running. Lists can opt out, old tasks (30 days by default) and repeating tasks stay, and moved tasks say since which day.
 - Hides finished tasks or past events, if switched on.
 - If switched on, shifts a moved task's deadline by the same days, and keeps an event's end when you change its start.
+- Counts finished tasks, with a 12-week chart and an optional daily goal.
 - Exports and imports settings as a file.
 - Disconnect in the settings takes back its Google access and deletes the saved tasks.
 

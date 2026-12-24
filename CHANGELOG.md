@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finished tasks are counted: today and this week in the toolbar menu, 12 weeks and lists in Settings, with an optional daily goal.
 - Moved tasks say "↩ Tue", long names fade out and can scroll (on hover, always or never).
 - New switches and choices: late mark style, colour on due entries, strike-through, warnings, keeping today's events and birthdays, showing everything hidden (Alt+Shift+H), skipping weekends and a start hour for moving.
 

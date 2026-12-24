@@ -58,13 +58,21 @@ function footer(page) {
 // Firefox lets people take a site permission away, and nothing works without this one.
 const CALENDAR = { origins: ["https://calendar.google.com/*"] };
 
-function show([{ settings, lists, sync, isConnected, isAccessRemoved }, page, isAllowed]) {
+function progressLine({ today, week }, { dailyGoal }) {
+  const goal = dailyGoal ? `${today} of ${dailyGoal} today` : `${today} done today`;
+  const text = `${goal}, ${week} this week${dailyGoal && today >= dailyGoal ? " · goal reached" : ""}`;
+
+  return element("p", { class: "progress dim", text });
+}
+
+function show([{ settings, lists, sync, isConnected, isAccessRemoved, progress }, page, isAllowed]) {
   const problem = error || sync.error;
 
   redraw(root,
     element("header", {}, element("h1", { text: "PowerTasks" }),
       switchControl({ id: "enabled", label: "Task colours", isOn: settings.enabled, onChange: (enabled) => actions.change({ enabled }) })),
     element("ul", {}, ...lists.map((list) => listRow(list, settings))),
+    isConnected && settings.showProgress && progressLine(progress, settings),
     !isAllowed && note("Allow PowerTasks to work on Google Calendar.", "Allow", async () => {
       await chrome.permissions.request(CALENDAR);
       draw();

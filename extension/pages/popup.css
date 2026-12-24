@@ -16,3 +16,4 @@ footer u.idle{background:var(--dim)}
 .note ol span{color:var(--dim)}
 .note.open{flex-wrap:wrap}
 .terms{padding-inline:16px}
+.progress{padding:4px 16px}
