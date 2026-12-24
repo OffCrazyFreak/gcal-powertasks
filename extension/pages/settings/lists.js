@@ -1,8 +1,8 @@
-import { stampLabel } from "../shared/dates.js";
-import { createColourMenu } from "../ui/colour-menu.js";
-import { switchControl } from "../ui/controls.js";
-import { element } from "../ui/dom.js";
-import { termsLine } from "../ui/terms-line.js";
+import { stampLabel } from "../../shared/dates.js";
+import { createColourMenu } from "../../ui/colour-menu.js";
+import { switchControl } from "../../ui/controls.js";
+import { element } from "../../ui/dom.js";
+import { termsLine } from "../../ui/terms-line.js";
 import { settingRow } from "./setting-row.js";
 
 let openList = "";
@@ -55,7 +55,7 @@ function listRow(list, settings, actions) {
   dot.style.background = colour ?? "";
   menu.hidden = openList !== list.id;
 
-  return element("tr", {},
+  return element("tr", { class: shown ? "" : "off" },
     element("td", {}, dot, menu),
     element("td", { text: list.title }),
     element("td", {}, switchControl({
@@ -68,11 +68,12 @@ function listRow(list, settings, actions) {
 
 export function listsSection(overview, actions) {
   const { lists, settings } = overview;
-  const head = element("tr", {}, ...["Colour", "List", "Show", "Move unfinished"].map((text) => element("th", { scope: "col", text })));
+  const head = element("tr", {}, ...["Colour", "List", "Show in Calendar", "Move when unfinished"].map((text) => element("th", { scope: "col", text })));
 
   return [
     connectionRow(overview, actions),
     termsLine(overview.isConnected),
+    overview.isConnected && !lists.length && element("p", { class: "lead", text: "No task lists yet." }),
     lists.length > 0 && element("table", {}, head, ...lists.map((list) => listRow(list, settings, actions))),
   ];
 }

@@ -1,4 +1,4 @@
-import { element } from "../ui/dom.js";
+import { element } from "../../ui/dom.js";
 import { settingRow } from "./setting-row.js";
 
 // Kept here, because a background change redraws the page while someone is typing.

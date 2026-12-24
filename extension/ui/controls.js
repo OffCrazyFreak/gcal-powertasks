@@ -1,4 +1,5 @@
 import { element } from "./dom.js";
+import { morph } from "./morph.js";
 
 export function switchControl({ id, label, isOn, onChange }) {
   return element("button", {
@@ -12,28 +13,27 @@ export function switchControl({ id, label, isOn, onChange }) {
   });
 }
 
-export function segmented({ id, label, options, value, onChange }) {
+export function segmented({ id, label, options, value, onChange, labels = {} }) {
   const buttons = options.map((option) => element("button", {
     type: "button",
     "data-focus": `${id}-${option}`,
     "aria-pressed": String(option === value),
-    text: option[0].toUpperCase() + option.slice(1),
+    text: labels[option] ?? option[0].toUpperCase() + option.slice(1),
     onclick: () => onChange(option),
   }));
 
   return element("div", { class: "segmented", role: "group", "aria-label": label }, ...buttons);
 }
 
-// Redrawing replaces the controls, so keyboard focus is put back on the same one.
+// Nodes are kept where they can be, so focus stays and changes can animate.
 export function redraw(container, ...children) {
-  const { dataset, selectionStart, selectionEnd } = document.activeElement ?? {};
+  const { dataset } = document.activeElement ?? {};
+  const built = container.cloneNode(false);
 
-  container.replaceChildren(...children.filter(Boolean));
-  if (!dataset?.focus) return;
+  built.append(...children.filter(Boolean));
+  morph(container, built);
+  // A row added above can still replace the focused control, so it is found again.
+  const lost = dataset?.focus && document.activeElement?.dataset.focus !== dataset.focus;
 
-  const next = container.querySelector(`[data-focus="${CSS.escape(dataset.focus)}"]`);
-
-  next?.focus();
-  // A rebuilt text field puts the cursor at the start, so typing would go in front.
-  if (next && selectionStart != null) next.setSelectionRange(selectionStart, selectionEnd);
+  if (lost) container.querySelector(`[data-focus="${CSS.escape(dataset.focus)}"]`)?.focus();
 }

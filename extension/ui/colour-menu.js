@@ -27,7 +27,7 @@ export function createColourMenu({ id, value, resetLabel, onPick }) {
 
     return swatch;
   });
-  const custom = element("input", { type: "color", value: value ?? "#4285f4", onchange: () => onPick(custom.value) });
+  const custom = element("input", { type: "color", value: value ?? "#4285f4", onchange: (event) => onPick(event.target.value) });
   const reset = resetLabel && element("button", { type: "button", class: "reset", text: resetLabel, onclick: () => onPick(null) });
 
   return element("div", { class: "powertasks-menu" }, ...swatches, element("label", {}, custom, "Your own colour"), reset);

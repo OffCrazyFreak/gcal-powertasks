@@ -29,7 +29,7 @@ test("master switch off gives no rules", () => {
 
 test("a finished task looks different, unless fading is off", () => {
   assert.ok(css({ done: true }).includes("line-through"));
-  assert.ok(!css({ done: true }, { fadeFinished: false }).includes("line-through"));
+  assert.ok(!css({ done: true }, { fadeFinished: false, strikeFinished: false }).includes("line-through"));
   assert.ok(css({ done: true }, {}, { isSchedule: true }).includes("opacity"));
 });
 
@@ -84,5 +84,13 @@ test("late marks, due edges, strike-through and reveal follow their settings", (
 
 test("a late task is marked on its schedule dot, and a faded name is dimmed only once", () => {
   assert.ok(css({ deadline: "2026-05-09" }, {}, { isSchedule: true }).includes('[style*="border-color"]{outline:2px solid'));
-  assert.ok(css({ done: true }).includes("span{opacity:1!important}"));
+  assert.ok(css({ done: true }).includes("opacity:1!important}"));
+});
+
+test("finished names are crossed out or not, whether or not they are faded", () => {
+  const done = { done: true };
+
+  assert.ok(css(done, { fadeFinished: false, strikeFinished: true }).includes("text-decoration:line-through!important"));
+  assert.ok(css(done, { fadeFinished: false, strikeFinished: false }).includes("text-decoration:none!important"));
+  assert.ok(!css({}, { fadeFinished: false }).includes("text-decoration"));
 });

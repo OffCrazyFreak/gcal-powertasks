@@ -10,23 +10,77 @@
 <body>
   <nav>
     <strong>PowerTasks</strong>
-    <a href="#lists">Lists</a>
-    <a href="#look">Look</a>
-    <a href="#hiding">Hiding</a>
-    <a href="#moving">Moving</a>
-    <a href="#progress">Progress</a>
-    <a href="#shortcuts">Shortcuts</a>
-    <a href="#backup">Backup</a>
+    <a href="#lists"><span>Lists</span><small></small></a>
+    <a href="#look"><span>Task look</span><small></small></a>
+    <a href="#deadlines"><span>Deadlines</span><small></small></a>
+    <a href="#hiding"><span>Hiding</span><small></small></a>
+    <a href="#moving"><span>Moving</span><small></small></a>
+    <a href="#progress"><span>Progress</span><small></small></a>
+    <a href="#sync"><span>Sync and backup</span><small></small></a>
+    <a href="#more"><span>More</span><small></small></a>
   </nav>
   <main>
     <p id="message" class="note warning" role="alert" hidden></p>
-    <section id="lists"><h2>Lists</h2><div></div></section>
-    <section id="look"><h2>Look</h2><div></div></section>
-    <section id="hiding"><h2>Hiding</h2><div></div></section>
-    <section id="moving"><h2>Moving</h2><div></div></section>
-    <section id="progress"><h2>Progress</h2><div></div></section>
-    <section id="shortcuts"><h2>Shortcuts</h2><div></div></section>
-    <section id="backup"><h2>Backup</h2><div></div></section>
+    <section id="lists" hidden>
+      <h2>Lists</h2>
+      <p class="lead">Which task lists show, their colours and which ones move.</p>
+      <div class="one">
+        <div class="options"></div>
+      </div>
+    </section>
+    <section id="look" hidden>
+      <h2>Task look</h2>
+      <p class="lead">How tasks are drawn in Calendar.</p>
+      <div class="cols">
+        <div class="options"></div>
+        <aside><div class="demo"></div><small class="dim">Example</small></aside>
+      </div>
+    </section>
+    <section id="deadlines" hidden>
+      <h2>Deadlines</h2>
+      <p class="lead">What happens once a deadline has passed.</p>
+      <div class="cols">
+        <div class="options"></div>
+        <aside><div class="demo"></div><small class="dim">Example</small></aside>
+      </div>
+    </section>
+    <section id="hiding" hidden>
+      <h2>Hiding</h2>
+      <p class="lead">Clear what is done or over out of the way.</p>
+      <div class="cols">
+        <div class="options"></div>
+        <aside><div class="demo"></div><small class="dim">Example</small></aside>
+      </div>
+    </section>
+    <section id="moving" hidden>
+      <h2>Moving</h2>
+      <p class="lead">Bring unfinished tasks to today.</p>
+      <div class="cols">
+        <div class="options"></div>
+        <aside><div class="demo"></div><small class="dim">Example</small></aside>
+      </div>
+    </section>
+    <section id="progress" hidden>
+      <h2>Progress</h2>
+      <p class="lead">What you have finished.</p>
+      <div class="one">
+        <div class="options"></div>
+      </div>
+    </section>
+    <section id="sync" hidden>
+      <h2>Sync and backup</h2>
+      <p class="lead">Take your settings to another browser.</p>
+      <div class="one">
+        <div class="options"></div>
+      </div>
+    </section>
+    <section id="more" hidden>
+      <h2>More</h2>
+      <p class="lead">Events, shortcuts and help.</p>
+      <div class="one">
+        <div class="options"></div>
+      </div>
+    </section>
   </main>
   <script type="module" src="settings.js"></script>
 </body>

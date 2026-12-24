@@ -20,3 +20,7 @@ footer u.idle{background:var(--dim)}
 .note ol span{color:var(--dim)}
 .terms{padding-inline:16px}
 .progress{padding:4px 16px}
+.peek{padding:0 4px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.note{animation:popup-note .2s ease-out}
+@keyframes popup-note{from{opacity:0;transform:translateY(4px)}}

@@ -1,4 +1,4 @@
-import { element } from "../ui/dom.js";
+import { element } from "../../ui/dom.js";
 import { settingRow } from "./setting-row.js";
 
 function whereToChange(agent) {
