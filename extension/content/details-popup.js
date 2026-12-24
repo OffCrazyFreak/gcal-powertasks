@@ -6,6 +6,9 @@ import { element } from "../ui/dom.js";
 const ROW = "powertasks-row";
 const CLICK_AGE = 5000;
 
+// Delete boxes and the like offer choices; a task's own popup never does.
+const isQuestion = (dialog) => Boolean(dialog.querySelector('[role="radio"], input[type="radio"]'));
+
 function isVisible(node) {
   return node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden";
 }
@@ -92,7 +95,7 @@ export function createDetailsPopup({ onPick, onClose }) {
     let count = 0;
 
     for (const dialog of dialogs) {
-      if (!isVisible(dialog)) {
+      if (!isVisible(dialog) || isQuestion(dialog)) {
         forget(dialog);
         continue;
       }

@@ -22,6 +22,7 @@ export function lookSection({ settings, lists }, actions) {
     toggle("deadlineWarning", "Deadline warning", "Marks tasks whose deadline has passed"),
     choice("lateStyle", "Late mark", "How a task past its deadline is marked"),
     toggle("dueEdge", "Colour on due entries", "The list colour down the edge of Calendar’s “Due:” entry"),
+    toggle("nameTooltip", "Full name on hover", "A tooltip for a name that does not fit"),
     toggle("showFirstDay", "Show the first planned day", "Adds “↩ Tue” to moved tasks"),
     toggle("singleTaskColours", "Colour single tasks", "Pick a colour from a task’s details"),
     toggle("showWarnings", "Warnings in Calendar", "A message when tasks cannot be coloured"),

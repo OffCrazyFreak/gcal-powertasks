@@ -9,10 +9,12 @@ import { warningFor } from "../shared/warning.js";
 import { createDetailsPopup } from "./details-popup.js";
 import { keepEventEnd } from "./keep-end.js";
 import { createNameScroll } from "./name-scroll.js";
+import { createNameTooltip } from "./name-tooltip.js";
 import { isPaintable, isScheduleChip, readChips } from "./page-chips.js";
 import { surfaceColour } from "../ui/surface.js";
 import { addPageStyles, createStyle } from "./page-styles.js";
 import { markPastEvents } from "./past-events.js";
+import { reflow } from "./reflow.js";
 import { removeFromPage } from "./teardown.js";
 import { createUnknownChips } from "./unknown-chips.js";
 import { createWarningWatch } from "./warning-watch.js";
@@ -25,6 +27,7 @@ const unknown = createUnknownChips({ onSettled: () => render(true) });
 const names = createNameScroll({
   readMode: () => (data?.settings.enabled && !matchMedia("(prefers-reduced-motion: reduce)").matches ? data.settings.scrollNames : "off"),
 });
+const tooltips = createNameTooltip({ isWanted: () => Boolean(chrome.runtime?.id && data?.settings.nameTooltip) });
 const warnings = createWarningWatch({ readDiagnostics: () => status().diagnostics });
 let data = null;
 let byForm = new Map();
@@ -53,7 +56,7 @@ function render(isForced = false) {
   updatePopup({ settings: data.settings, findTask: (key, id) => (id ? byId.get(id) : taskForChip(key, byForm) ?? byId.get(unknown.byTitle.get(key)?.id)) });
   // Calendar can redraw a task without changing what is on the page.
   names.update(chips.filter(({ key }) => page.matched.has(key)));
-  if (!isForced && signature === drawn) return;
+  if (!isForced && signature === drawn) return reflow();
   drawn = signature;
 
   const resolved = resolveChips(chips, { byForm, byId, byTitle: unknown.byTitle });
@@ -67,6 +70,8 @@ function render(isForced = false) {
   const lost = isOtherAccount ? [] : unknown.lostAmong(unmatched);
 
   if (colours.textContent !== css) colours.textContent = css;
+  // After the styles, which decide what is hidden.
+  reflow();
   names.update(chips.filter(({ key }) => matched.has(key)));
   page = { chips, matched, lost, fromTitles, view, isSchedule };
   if (data.isRead) unknown.add(unmatched);
@@ -138,7 +143,11 @@ async function start() {
   refresh();
   const refreshing = setInterval(() => document.visibilityState === "visible" && refresh(), REFRESH_EVERY);
   // An event ends without the page changing.
-  const ticking = setInterval(() => data && markPastEvents(data.settings), 60 * 1000);
+  const ticking = setInterval(() => {
+    if (!data) return;
+    markPastEvents(data.settings);
+    reflow();
+  }, 60 * 1000);
   // Disabling, removing or updating the extension leaves this script running with nothing behind it.
   const watching = setInterval(() => {
     if (chrome.runtime?.id) return;
@@ -149,6 +158,7 @@ async function start() {
     observer.disconnect();
     warnings.stop();
     names.stop();
+    tooltips.stop();
     removeFromPage();
   }, 2000);
   document.addEventListener("visibilitychange", () => {

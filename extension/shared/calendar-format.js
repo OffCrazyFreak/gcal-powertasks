@@ -107,8 +107,10 @@ export function viewedDay(pathname, today) {
 export const isEventKey = (key) => Boolean(key) && !key.startsWith(TASK_PREFIX) && !key.startsWith(BLOCK_PREFIX);
 
 export const isBirthdayKey = (key) => key.startsWith("bday");
-// The box around a task's name, inside the chip's button.
-export const TITLE_BOX = '[role="button"] > span:first-of-type';
+// The box around a task's name, inside the chip's button. Icons are spans too, but hold no span.
+export const TITLE_BOX = '[role="button"] > span:has(> span)';
+// Anything Calendar stacks in an all-day or month row, "2 more" included.
+export const STACKED_ENTRY = "[data-stacked-layout-chip-container]";
 
 // Calendar numbers its day cells as (year - 1970) * 512 + month * 32 + day.
 export function dayFromKey(dateKey) {

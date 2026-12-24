@@ -65,7 +65,7 @@ test("finished tasks are hidden only when asked", () => {
 test("Calendar's own due entry gets the list colour on its edge", () => {
   const matched = new Map([["tasks_/dl_a", { ...task, deadline: "2026-05-09" }]]);
 
-  assert.ok(css({}, {}, { matched }).includes("inset 4px 0 0 #4285f4"));
+  assert.ok(css({}, {}, { matched }).includes("#4285f4 5px,transparent 5px"));
   assert.ok(!css({}, {}, { matched }).includes('content:"1d"'));
 });
 
