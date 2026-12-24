@@ -7,7 +7,7 @@ import { latestOnly } from "./latest.js";
 import { backupSection } from "./settings-backup.js";
 import { clientSection } from "./settings-client.js";
 import { listsSection } from "./settings-lists.js";
-import { lookSection } from "./settings-look.js";
+import { hidingSection, lookSection } from "./settings-look.js";
 import { movingSection } from "./settings-moving.js";
 import { shortcutsSection } from "./settings-shortcuts.js";
 
@@ -40,6 +40,7 @@ async function read() {
 function show([overview, shortcuts, client]) {
   fill("lists", [...listsSection(overview, actions), clientSection({ client }, actions)]);
   fill("look", lookSection(overview, actions));
+  fill("hiding", hidingSection(overview, actions));
   fill("moving", movingSection(overview, actions));
   fill("shortcuts", shortcuts);
   fill("backup", backupSection(overview, actions));

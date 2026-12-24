@@ -8,6 +8,7 @@ import { indexTasks, resolveChips, taskForChip } from "../shared/task-index.js";
 import { warningFor } from "../shared/warning.js";
 import { createDetailsPopup } from "./details-popup.js";
 import { keepEventEnd } from "./keep-end.js";
+import { createNameScroll } from "./name-scroll.js";
 import { isPaintable, isScheduleChip, readChips } from "./page-chips.js";
 import { surfaceColour } from "../ui/surface.js";
 import { addPageStyles, createStyle } from "./page-styles.js";
@@ -20,6 +21,10 @@ const REFRESH_EVERY = 5 * 60 * 1000;
 
 const colours = createStyle("powertasks-colours");
 const unknown = createUnknownChips({ onSettled: () => render(true) });
+// Nothing slides while colours are off or the system asks for less motion.
+const names = createNameScroll({
+  readMode: () => (data?.settings.enabled && !matchMedia("(prefers-reduced-motion: reduce)").matches ? data.settings.scrollNames : "off"),
+});
 const warnings = createWarningWatch({ readDiagnostics: () => status().diagnostics });
 let data = null;
 let byForm = new Map();
@@ -38,7 +43,7 @@ function render(isForced = false) {
   if (!data) return;
 
   // Events come and go without changing the tasks on the page, so this runs on every change.
-  markPastEvents(data.settings.hidePast);
+  markPastEvents(data.settings);
 
   const chips = readChips();
   const { pathname } = location;
@@ -46,6 +51,8 @@ function render(isForced = false) {
   const signature = [pathname, dayKey(new Date()), surface, ...chips.map(({ key }) => key)].join(" ");
 
   updatePopup({ settings: data.settings, findTask: (key, id) => (id ? byId.get(id) : taskForChip(key, byForm) ?? byId.get(unknown.byTitle.get(key)?.id)) });
+  // Calendar can redraw a task without changing what is on the page.
+  names.update(chips.filter(({ key }) => page.matched.has(key)));
   if (!isForced && signature === drawn) return;
   drawn = signature;
 
@@ -60,6 +67,7 @@ function render(isForced = false) {
   const lost = isOtherAccount ? [] : unknown.lostAmong(unmatched);
 
   if (colours.textContent !== css) colours.textContent = css;
+  names.update(chips.filter(({ key }) => matched.has(key)));
   page = { chips, matched, lost, fromTitles, view, isSchedule };
   if (data.isRead) unknown.add(unmatched);
   const found = chips.filter(({ key }) => matched.has(key));
@@ -67,7 +75,9 @@ function render(isForced = false) {
 
   // Calendar may still be drawing, so an unpainted page is looked at again on its next change.
   if (isUnpainted) drawn = "";
-  warnings.update(warningFor({ ...data, lost: lost.length, isUnpainted, chipCount: chips.length, view: document.querySelector(MONTH_VIEW) ? null : view, today }));
+  const warning = warningFor({ ...data, lost: lost.length, isUnpainted, chipCount: chips.length, view: document.querySelector(MONTH_VIEW) ? null : view, today });
+
+  warnings.update(data.settings.showWarnings ? warning : null);
 }
 
 function status() {
@@ -128,7 +138,7 @@ async function start() {
   refresh();
   const refreshing = setInterval(() => document.visibilityState === "visible" && refresh(), REFRESH_EVERY);
   // An event ends without the page changing.
-  const ticking = setInterval(() => data?.settings.hidePast && markPastEvents(true), 60 * 1000);
+  const ticking = setInterval(() => data && markPastEvents(data.settings), 60 * 1000);
   // Disabling, removing or updating the extension leaves this script running with nothing behind it.
   const watching = setInterval(() => {
     if (chrome.runtime?.id) return;
@@ -138,6 +148,7 @@ async function start() {
     clearInterval(ticking);
     observer.disconnect();
     warnings.stop();
+    names.stop();
     removeFromPage();
   }, 2000);
   document.addEventListener("visibilitychange", () => {

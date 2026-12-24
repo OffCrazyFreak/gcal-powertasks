@@ -18,5 +18,5 @@ export async function shortcutsSection() {
       element("span", { class: "field", text: shortcut || "Not set" }));
   };
 
-  return [row("toggle-colours", "Colours on or off"), row("move-now", "Move now")];
+  return [row("toggle-colours", "Colours on or off"), row("toggle-hidden", "Show or hide what is hidden"), row("move-now", "Move now")];
 }

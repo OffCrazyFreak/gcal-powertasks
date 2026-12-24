@@ -1,4 +1,4 @@
-import { chipSelector, FILL, LINE, parseChipKey } from "./calendar-format.js";
+import { chipSelector, FILL, LINE, parseChipKey, TITLE_BOX } from "./calendar-format.js";
 import { dimTextOn, mix, strongestTextOn, textOn } from "./colours.js";
 import { daysBetween, sinceLabel } from "./dates.js";
 import { colourFor } from "./settings.js";
@@ -7,11 +7,13 @@ import { colourFor } from "./settings.js";
 const LATE = { light: "#b3261e", dark: "#8c1d18" };
 const TARGET = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.6'%3E%3Ccircle cx='8' cy='8' r='6.6'/%3E%3Ccircle cx='8' cy='8' r='3.2'/%3E%3C/svg%3E\")";
 
-function chipLook({ colour, faded, style, surface }) {
+function chipLook({ colour, faded, struck, style, surface }) {
   if (faded) {
     const background = mix(colour, surface, 0.16);
 
-    return { background, text: dimTextOn(background), line: mix(colour, surface, 0.5), extra: "text-decoration:line-through!important;" };
+    const extra = `text-decoration:${struck ? "line-through" : "none"}!important;`;
+
+    return { background, text: dimTextOn(background), line: mix(colour, surface, 0.5), extra };
   }
   if (style === "solid") return { background: colour, text: textOn(colour), line: colour, extra: "" };
 
@@ -38,10 +40,13 @@ function scheduleRule(selector, { colour, faded, surface }) {
 const lateRed = (surface) => (strongestTextOn(surface) === "#ffffff" ? LATE.dark : LATE.light);
 
 // The task keeps its list colour; a red tag says how many days its deadline is past.
-function lateRule(selector, { days, surface, isSchedule }) {
+function lateRule(selector, { days, look, surface, isSchedule }) {
   const red = lateRed(surface);
 
   if (isSchedule) return `${selector}{&${FILL},& ${FILL}{outline:2px solid ${red}!important;outline-offset:2px}}`;
+  // Around the whole entry, never half inside it.
+  if (look === "outline") return `${selector}{outline:2px solid ${red}!important;border-radius:8px}`;
+  if (look === "text") return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${days}d late";margin-left:auto;flex:none;padding:0 6px;font-size:11px;white-space:nowrap}}`;
 
   return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${days}d";margin-left:auto;flex:none;height:14px;line-height:14px;`
     + `padding:0 5px 0 18px;border-radius:6px;font-size:11px;white-space:nowrap;opacity:1;color:#fff;background:${TARGET} 5px center/10px no-repeat ${red}}}`;
@@ -67,12 +72,15 @@ function groupKeys(matched, settings, today) {
   for (const [key, task] of matched) {
     const colour = colourFor(task, settings);
 
-    if (settings.lists[task.list]?.shown === false || (settings.hideDone && task.done)) {
+    const isHidden = settings.lists[task.list]?.shown === false || (settings.hideDone && task.done);
+
+    if (isHidden && !settings.reveal) {
       hidden.push(key);
       continue;
     }
-    if (colour && parseChipKey(key)?.kind === "deadline") due.set(colour, [...(due.get(colour) ?? []), key]);
-    else if (settings.deadlineWarning && !task.done && task.deadline && task.deadline < today) {
+    if (parseChipKey(key)?.kind === "deadline") {
+      if (colour && settings.dueEdge) due.set(colour, [...(due.get(colour) ?? []), key]);
+    } else if (settings.deadlineWarning && !task.done && task.deadline && task.deadline < today) {
       const days = daysBetween(task.deadline, today);
 
       late.set(days, [...(late.get(days) ?? []), key]);
@@ -90,19 +98,26 @@ function groupKeys(matched, settings, today) {
   return { hidden, late: [...late], due: [...due], moved: [...moved], coloured: [...coloured.values()] };
 }
 
+// A name that does not fit fades out, in a box that reaches to whatever follows it.
+function titleRule(selector) {
+  return `${selector}{& ${TITLE_BOX}{flex:1 1 0!important;min-width:0!important;container-type:inline-size;`
+    + `mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent);& > span{text-overflow:clip!important}}}`;
+}
+
 // `matched` maps the chip ids on the page to their tasks, so the rules stay small with thousands of tasks.
 export function buildCss({ matched, settings, today, surface, isSchedule = false }) {
   if (!settings.enabled) return "";
 
   const { hidden, late, due, moved, coloured } = groupKeys(matched, settings, today);
   const rules = coloured.map(({ colour, faded, keys }) => {
-    const options = { colour, faded, style: settings.style, surface };
+    const options = { colour, faded, struck: settings.strikeFinished, style: settings.style, surface };
 
     return isSchedule ? scheduleRule(chipSelector(keys), options) : chipRule(chipSelector(keys), chipLook(options));
   });
 
-  if (!isSchedule) rules.push(...moved.map(([day, keys]) => sinceRule(chipSelector(keys), sinceLabel(day, today))));
-  rules.push(...late.map(([days, keys]) => lateRule(chipSelector(keys), { days, surface, isSchedule })));
+  if (!isSchedule && matched.size) rules.push(titleRule(chipSelector([...matched.keys()])));
+  if (!isSchedule) rules.push(...moved.map(([day, keys]) => sinceRule(chipSelector(keys), sinceLabel(day, today, "↩"))));
+  rules.push(...late.map(([days, keys]) => lateRule(chipSelector(keys), { days, look: settings.lateStyle, surface, isSchedule })));
   if (!isSchedule) rules.push(...due.map(([colour, keys]) => dueRule(chipSelector(keys), colour)));
   if (hidden.length) rules.push(`${chipSelector(hidden)}{display:none!important}`);
 

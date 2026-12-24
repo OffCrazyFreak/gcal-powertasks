@@ -73,6 +73,12 @@
       },
       "description": "Turn task colours on or off"
     },
+    "toggle-hidden": {
+      "suggested_key": {
+        "default": "Alt+Shift+H"
+      },
+      "description": "Show or hide what is hidden"
+    },
     "move-now": {
       "suggested_key": {
         "default": "Alt+Shift+M"

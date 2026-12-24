@@ -35,3 +35,10 @@ test("tasks are never treated as events", () => {
   assert.ok(!isEventKey("tasks_abc"));
   assert.ok(!isEventKey(""));
 });
+
+test("today's ended events can be kept", () => {
+  const now = { today: "2026-12-24", minutes: 12 * 60 };
+
+  assert.ok(!isOver({ day: "2026-12-24", ends: 11 * 60 }, now, { keepTodayEvents: true }));
+  assert.ok(isOver({ day: "2026-12-23", ends: null }, now, { keepTodayEvents: true }));
+});

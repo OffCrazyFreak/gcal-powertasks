@@ -92,11 +92,13 @@ chrome.storage.onChanged.addListener((changes, area) => {
 chrome.commands.onCommand.addListener(async (command) => {
   // The mover keeps its error for the toolbar menu to show.
   if (command === "move-now") return void moveNow().catch(() => {});
-  if (command !== "toggle-colours") return;
+  const field = { "toggle-colours": "enabled", "toggle-hidden": "reveal" }[command];
 
-  const { enabled } = await readSettings();
+  if (!field) return;
 
-  await updateSettings({ enabled: !enabled });
+  const settings = await readSettings();
+
+  await updateSettings({ [field]: !settings[field] });
 });
 
 const DAILY = "daily-move";

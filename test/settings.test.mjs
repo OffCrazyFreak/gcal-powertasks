@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { exportSettings, importSettings } from "../extension/shared/settings-file.js";
-import { addNewLists, applyPatch, normaliseSettings } from "../extension/shared/settings.js";
+import { addNewLists, applyPatch, DEFAULTS, normaliseSettings } from "../extension/shared/settings.js";
 
 const settings = addNewLists(normaliseSettings(), [{ id: "1", title: "Work" }, { id: "2", title: "Other" }]);
 
@@ -26,7 +26,7 @@ test("settings saved by an earlier version still load unchanged", () => {
     style: "outline", maxAge: 14, lists: { a: { colour: "#4285f4", shown: true, move: false } }, taskColours: { t: "#d50000" },
   };
 
-  assert.deepEqual(normaliseSettings(saved), { ...saved, hideDone: false, hidePast: false, moveDeadline: false, keepEventEnd: false });
+  assert.deepEqual(normaliseSettings(saved), { ...DEFAULTS, ...saved });
 });
 
 test("a patch changes one list field and removes a task colour with null", () => {
