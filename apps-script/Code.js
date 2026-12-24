@@ -4,7 +4,9 @@ var MAX_AGE_DAYS = 30;
 var MOVE_DEADLINE = false; // true shifts a deadline by as many days as the task moved.
 var SKIP_LISTS = []; // List names that stay where they are, for example ["Hobbies"].
 
-var TOOL_SERVER = "https://tasksmcp.googleapis.com/mcp/v1";
+// Google's address for scripts that run with nobody there to confirm a change.
+var TOOL_SERVER = "https://tasksmcp.googleapis.com/mcp/v1self";
+var WRITE_GAP_MS = 2100; // Google allows 30 changes a minute.
 var SCOPE = "https://www.googleapis.com/auth/tasks";
 
 // Step 1: run this and open the address it logs.
@@ -60,8 +62,11 @@ function callTool(accessToken, name, args) {
     contentType: "application/json",
     headers: { Authorization: "Bearer " + accessToken, Accept: "application/json, text/event-stream" },
     payload: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: name, arguments: args } }),
+    muteHttpExceptions: true,
   });
   var text = answer.getContentText();
+
+  if (text.indexOf("{") < 0) throw new Error("Google Tasks answered " + answer.getResponseCode() + ".");
   var reply = JSON.parse(text.slice(text.indexOf("{")));
 
   if (reply.error || reply.result.isError) throw new Error(reply.error ? reply.error.message : reply.result.content[0].text);
@@ -162,7 +167,7 @@ function moveOne(accessToken, task) {
     writePending(readPending().concat({ id: task.id, title: task.title, scheduledTime: task.scheduledTime, at: Date.now() }));
   }
 
-  var change = { taskId: task.id, scheduledDate: day(0) };
+  var change = { taskId: task.id, scheduledDate: day(0), timeZone: Session.getScriptTimeZone() };
 
   if (MOVE_DEADLINE && task.deadlineDate && task.scheduledDate) change.deadlineDate = shifted(task.deadlineDate, task.scheduledDate, day(0));
 
@@ -195,6 +200,9 @@ function moveUnfinished() {
   tasks.forEach(function (task) {
     // Repeating tasks stay: moving one could shift its whole series.
     if (task.completed || task.recurrenceRule || skipped.indexOf(task.taskListId) >= 0) return;
+
+    // Also after a refused task, which counts towards the limit all the same.
+    if (moved + failures.length) Utilities.sleep(WRITE_GAP_MS);
 
     try {
       moveOne(accessToken, task);
