@@ -1,4 +1,4 @@
-import { EVENT_CHIP, nameIn } from "../shared/calendar-format.js";
+import { cutTextsIn, EVENT_CHIP } from "../shared/calendar-format.js";
 import { strongestTextOn } from "../shared/colours.js";
 import { element } from "../ui/dom.js";
 import { surfaceColour } from "../ui/surface.js";
@@ -25,12 +25,12 @@ export function createNameTooltip({ isWanted }) {
     chip = null;
   }
 
-  function show(name) {
+  function show(text) {
     if (!chip.isConnected || !isWanted()) return;
 
     const isDark = strongestTextOn(surfaceColour()) === "#ffffff";
 
-    tip = element("div", { class: `powertasks-tip ${isDark ? "light" : "dark"}`, role: "tooltip", text: name.textContent });
+    tip = element("div", { class: `powertasks-tip ${isDark ? "light" : "dark"}`, role: "tooltip", text });
     document.body.append(tip);
 
     const anchor = chip.getBoundingClientRect();
@@ -51,13 +51,11 @@ export function createNameTooltip({ isWanted }) {
     if (next === chip || event.buttons) return;
     hide();
 
-    const name = next && nameIn(next);
-    // A name that is mid-slide has a negative indent, which shortens its scroll width.
-    const isCut = name?.clientWidth > 0 && name.scrollWidth - parseFloat(getComputedStyle(name).textIndent) > name.clientWidth + 1;
+    const cut = next ? cutTextsIn(next) : [];
 
-    if (!isCut || !isWanted()) return;
+    if (!cut.length || !isWanted()) return;
     chip = next;
-    timer = setTimeout(show, DELAY, name);
+    timer = setTimeout(show, DELAY, cut.map((node) => node.textContent).join(" · "));
   }
 
   const options = { capture: true, signal: listeners.signal };

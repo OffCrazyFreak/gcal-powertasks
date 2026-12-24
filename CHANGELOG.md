@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Cut-off lines in week and day event blocks scroll and show a tooltip too.
+- Settings show what pointing at a long name does, and the long-name example scrolls again.
+
 ## 0.6.0
 
 - The optional nightly script uses Google's address for unattended scripts, sends your time zone, stays within the write limit, and its setup is shorter.

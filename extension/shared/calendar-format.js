@@ -6,6 +6,8 @@ export const DETAILS_MARK = "data-powertasks-details";
 // The start and end fields of the full event editor.
 export const EDITOR_FIELDS = { startDate: "#xStDaIn", startTime: "#xStTiIn", endDate: "#xEnDaIn", endTime: "#xEnTiIn" };
 export const PAST_MARK = "data-powertasks-past";
+// A text that is sliding.
+export const CUT_MARK = "data-powertasks-cut";
 // The shown view's key is in capitals, unlike the entries of the view menu.
 export const MONTH_VIEW = '[data-viewkey^="MONTH"]';
 // Schedule and search results list entries in rows grouped by date.
@@ -106,14 +108,27 @@ export function viewedDay(pathname, today) {
 // Everything with a chip that is not a task: events, birthdays and the like.
 export const isEventKey = (key) => Boolean(key) && !key.startsWith(TASK_PREFIX) && !key.startsWith(BLOCK_PREFIX);
 
-// The chips of events and birthdays, told apart from tasks by their id. Timed blocks, which have a
-// height, are left out: their titles wrap and must not be held to one line.
-export const EVENT_ONLY = `${EVENT_CHIP}[${CHIP_KEY_ATTRIBUTE}]:not([${CHIP_KEY_ATTRIBUTE}^="tasks_"],[${CHIP_KEY_ATTRIBUTE}^="ttb_"],[style*="height"])`;
+// The chips of events and birthdays, told apart from tasks by their id.
+export const EVERY_EVENT = `${EVENT_CHIP}[${CHIP_KEY_ATTRIBUTE}]:not([${CHIP_KEY_ATTRIBUTE}^="tasks_"],[${CHIP_KEY_ATTRIBUTE}^="ttb_"])`;
+// Timed blocks, which have a height, are left out: their titles wrap and must not be held to one line.
+export const EVENT_ONLY = `${EVERY_EVENT}:not([style*="height"])`;
 export const isBirthdayKey = (key) => key.startsWith("bday");
 // The box around a task's name, inside the chip's button. Icons are spans too, but hold no span.
 // Month view puts the tick in this box as well, so the name is always its last child.
 export const TITLE_BOX = '[role="button"] > span:has(> span)';
 export const nameIn = (chip) => chip.querySelector(TITLE_BOX)?.lastElementChild ?? null;
+// A sliding text has a negative indent, which shortens its scroll width, so that is added back.
+export const isCut = (node) => node.clientWidth > 0
+  && node.scrollWidth - (parseFloat(getComputedStyle(node).textIndent) || 0) > node.clientWidth + 1;
+// A timed block has no name box: its title, time and place are spans, and any of them can be cut.
+export function cutTextsIn(chip) {
+  const name = nameIn(chip);
+  // A wrapped line cannot slide as one, so only single lines of a block count.
+  const texts = name ? [name] : [...chip.querySelectorAll(':scope [aria-hidden="true"] span')]
+    .filter((span) => getComputedStyle(span).whiteSpace === "nowrap");
+
+  return texts.filter(isCut);
+}
 // Anything Calendar stacks in an all-day or month row, "2 more" included.
 export const STACKED_ENTRY = "[data-stacked-layout-chip-container]";
 // The column of one day in day and week views.

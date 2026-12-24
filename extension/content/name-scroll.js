@@ -1,4 +1,4 @@
-import { EVENT_CHIP, nameIn } from "../shared/calendar-format.js";
+import { CUT_MARK, cutTextsIn, EVENT_CHIP } from "../shared/calendar-format.js";
 
 const WAIT = 1100;
 const HOLD = 2000;
@@ -25,6 +25,9 @@ function scroll(name) {
     { duration, iterations: Infinity },
   );
 
+  // Marked, so that it gets the fade.
+  name.setAttribute(CUT_MARK, "");
+
   // Sliding changes the scroll width, so the text and the box are what tell a change.
   return { animation, width: name.clientWidth, text: name.textContent };
 }
@@ -37,6 +40,7 @@ export function createNameScroll({ readMode }) {
 
   function end(name) {
     running.get(name)?.animation.cancel();
+    name.removeAttribute(CUT_MARK);
     running.delete(name);
   }
 
@@ -61,11 +65,13 @@ export function createNameScroll({ readMode }) {
 
     if (!chips.has(chip) || chip.contains(event.relatedTarget)) return;
 
-    const name = nameIn(chip);
     const mode = readMode();
 
-    if (name && mode === "hover") isOver ? start(name) : end(name);
-    if (name && mode === "always") running.get(name)?.animation[isOver ? "pause" : "play"]();
+    // A text already sliding reads as cut too, so leaving the entry finds it again.
+    for (const name of cutTextsIn(chip)) {
+      if (mode === "hover") isOver ? start(name) : end(name);
+      if (mode === "always") running.get(name)?.animation[isOver ? "pause" : "play"]();
+    }
   }
 
   for (const [name, isOver] of [["pointerover", true], ["pointerout", false]]) {
@@ -82,11 +88,7 @@ export function createNameScroll({ readMode }) {
       for (const [name, scrolling] of running) if (isStale(name, scrolling)) end(name);
       if (mode !== "always") return;
 
-      for (const chip of chips) {
-        const name = nameIn(chip);
-
-        if (name) start(name);
-      }
+      for (const chip of chips) cutTextsIn(chip).forEach(start);
     },
     stop() {
       listeners.abort();

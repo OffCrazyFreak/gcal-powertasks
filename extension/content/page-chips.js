@@ -1,4 +1,4 @@
-import { canPaint, CHIP, CHIP_KEY_ATTRIBUTE, EVENT_CHIP, EVENT_ONLY, parseChipKey, SCHEDULE_ROW } from "../shared/calendar-format.js";
+import { canPaint, CHIP, CHIP_KEY_ATTRIBUTE, EVENT_CHIP, EVERY_EVENT, parseChipKey, SCHEDULE_ROW } from "../shared/calendar-format.js";
 
 export function readChips() {
   const chips = new Map();
@@ -19,7 +19,7 @@ const wholeChip = (element) => element.closest(EVENT_CHIP) ?? element;
 // Names that may scroll: the tasks that were recognised, and every event.
 export const namedChips = (chips, matched) => [
   ...chips.filter(({ key }) => matched.has(key)),
-  ...[...document.querySelectorAll(EVENT_ONLY)].map((element) => ({ element })),
+  ...[...document.querySelectorAll(EVERY_EVENT)].map((element) => ({ element })),
 ];
 
 export const isScheduleChip = ({ element }) => Boolean(element.closest(SCHEDULE_ROW));
