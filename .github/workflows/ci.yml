@@ -21,3 +21,9 @@ jobs:
           node-version: 22
       - run: npm test
       - run: npx --yes web-ext@10.10.0 lint --source-dir extension
+      # Tests run modules one by one, so a missing import can slip past them.
+      - name: Check for undefined names
+        run: >
+          npx --yes eslint@10.17.0 --no-config-lookup --rule 'no-undef: error'
+          --global window,document,chrome,location,navigator,fetch,URL,URLSearchParams,crypto,btoa,atob,setTimeout,clearTimeout,setInterval,clearInterval,console,Response,TextEncoder,TextDecoder,AbortController,MutationObserver,requestAnimationFrame,matchMedia,getComputedStyle,Event,KeyboardEvent,HTMLInputElement,Intl,confirm,structuredClone,Blob,CSS
+          extension server

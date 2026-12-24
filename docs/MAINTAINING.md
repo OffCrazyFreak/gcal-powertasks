@@ -4,7 +4,7 @@
 
 1. Raise `version` in `extension/manifest.json` and add the changes to `CHANGELOG.md`, in a pull request.
 2. After merging, tag that commit `v<version>` and push the tag. The release workflow tests, builds both zips and publishes a GitHub release.
-3. Upload `powertasks-<version>-chrome.zip` to the Chrome Web Store and to Edge's Partner Center, and `-firefox.zip` to Firefox Add-ons. Stores review each upload, which takes from hours to weeks.
+3. The same workflow then submits to each store whose keys are repository secrets, and skips the rest: `EDGE_CLIENT_ID` and `EDGE_API_KEY` (Partner Center, Publish API; the key expires, so renew it there), `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` (addons.mozilla.org, Developer Hub, API keys), `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET` and `CWS_REFRESH_TOKEN` (a Google OAuth client with the Chrome Web Store API, scope `chromewebstore`). A skipped store gets the zip by hand. Listing text and pictures are always edited in the stores' dashboards, and stores review each upload, which takes from hours to weeks.
 
 `python3 -I scripts/package.py` builds the same zips locally, from the last commit.
 

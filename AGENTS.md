@@ -6,6 +6,7 @@ PowerTasks is a browser extension (Chrome, Edge, Firefox) with no dependencies a
 
 - `npm test`
 - `npx web-ext lint --source-dir extension`
+- The undefined-name check in `.github/workflows/ci.yml`
 
 ## Rules
 
