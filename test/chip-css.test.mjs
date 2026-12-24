@@ -40,10 +40,13 @@ test("styles differ", () => {
 });
 
 test("a passed deadline is marked, a future or finished one is not", () => {
-  assert.ok(css({ deadline: "2026-05-09" }).includes("#d93025"));
-  assert.ok(!css({ deadline: "2026-05-10" }).includes("#d93025"));
-  assert.ok(!css({ deadline: "2026-05-09", done: true }).includes("#d93025"));
-  assert.ok(!css({ deadline: "2026-05-09" }, { deadlineWarning: false }).includes("#d93025"));
+  assert.ok(css({ deadline: "2026-05-09" }).includes("#b3261e"));
+  assert.ok(css({ deadline: "2026-05-09" }).includes("inset 4px 0 0 #4285f4"));
+  assert.ok(css({ deadline: "2026-05-09" }, {}, { surface: "#1e1f20" }).includes("#8c1d18"));
+  assert.ok(css({ deadline: "2026-05-09" }, {}, { isSchedule: true }).includes("outline:2px solid #b3261e"));
+  assert.ok(!css({ deadline: "2026-05-10" }).includes("#b3261e"));
+  assert.ok(!css({ deadline: "2026-05-09", done: true }).includes("#b3261e"));
+  assert.ok(!css({ deadline: "2026-05-09" }, { deadlineWarning: false }).includes("#b3261e"));
 });
 
 test("a hidden list is hidden and a single-task colour wins", () => {

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A task past its deadline looks like Calendar's "Due:" entry, with its list colour on the left edge, in Schedule view too.
+- Task style shows example tasks that change as you choose.
+- The Lists table uses the full width, the "Task colour" row lines up with Calendar's rows, and narrow windows no longer squeeze.
 - Disabling or removing PowerTasks cleans up open Calendar tabs, and hidden lists show again.
 - A Disconnect button, and a page after removal that says how to take back Google access.
 - A task Google refuses is no longer retried all day, Undo says when a time is lost, and a move cut off halfway is checked later.

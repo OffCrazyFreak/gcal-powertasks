@@ -8,7 +8,7 @@ import { indexTasks, resolveChips, taskForChip } from "../shared/task-index.js";
 import { warningFor } from "../shared/warning.js";
 import { createDetailsPopup } from "./details-popup.js";
 import { isPaintable, isScheduleChip, readChips } from "./page-chips.js";
-import { surfaceColour } from "./page-look.js";
+import { surfaceColour } from "../ui/surface.js";
 import { addPageStyles, createStyle } from "./page-styles.js";
 import { removeFromPage } from "./teardown.js";
 import { createUnknownChips } from "./unknown-chips.js";

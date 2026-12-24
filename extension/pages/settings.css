@@ -7,12 +7,14 @@ main{flex:1;min-width:0;padding:24px;border-left:1px solid var(--line)}
 section{scroll-margin-top:16px;margin-bottom:24px}
 h2{font-size:16px;font-weight:500;margin-bottom:8px}
 table{width:100%;border-collapse:collapse}
-th{text-align:left;font-weight:400;padding:4px 0}
-td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}
+th{text-align:left;font-weight:400;padding:4px 8px;white-space:nowrap}
+td{padding:8px;border-top:1px solid var(--line);vertical-align:middle}
 td:first-child{width:64px;position:relative}
+td:nth-child(2){width:100%}
+th:nth-child(n+3),td:nth-child(n+3){text-align:center}
 td .powertasks-menu{position:absolute;top:34px;left:0;z-index:1;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 12px #0004}
 main>.note{margin:0 0 16px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .row b{font-weight:400;display:block}
 .row small{display:block}
 .buttons{display:flex;gap:8px;flex:none}
@@ -25,3 +27,9 @@ input.field.wide{width:260px}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--dim)}
 .row small{overflow-wrap:anywhere}
+.preview{display:grid;gap:3px;max-width:280px;padding:0 0 12px}
+.preview.off{opacity:.45}
+.preview .sample{display:flex;align-items:center;gap:6px;height:18px;border-radius:8px;padding:0 6px;font-size:12px;line-height:16px;color:#fff;overflow:hidden;white-space:nowrap}
+.preview .sample>span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.preview .sample>button{display:flex;width:14px;height:14px;pointer-events:none}
+.preview .sample svg{width:14px;height:14px}

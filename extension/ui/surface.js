@@ -1,6 +1,6 @@
 import { toHex } from "../shared/colours.js";
 
-// The colour behind the calendar, which tells light and dark themes apart.
+// The colour behind the page, which tells light and dark themes apart.
 export function surfaceColour() {
   for (const element of [document.body, document.documentElement]) {
     if (!element) continue;
