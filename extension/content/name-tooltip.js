@@ -13,10 +13,16 @@ export function createNameTooltip({ isWanted }) {
   let tip = null;
   let timer = 0;
 
-  function hide() {
+  // The pointed entry is remembered, so a click does not bring the label straight back.
+  function dismiss() {
     clearTimeout(timer);
     tip?.remove();
-    tip = chip = null;
+    tip = null;
+  }
+
+  function hide() {
+    dismiss();
+    chip = null;
   }
 
   function show(box) {
@@ -42,11 +48,11 @@ export function createNameTooltip({ isWanted }) {
   function point(event) {
     const next = event.target.closest?.(EVENT_CHIP);
 
-    if (next === chip) return;
+    if (next === chip || event.buttons) return;
     hide();
 
     const box = next?.querySelector(TITLE_BOX);
-    const isCut = box && box.firstElementChild.scrollWidth > box.clientWidth + 1;
+    const isCut = box?.clientWidth > 0 && box.firstElementChild.scrollWidth > box.clientWidth + 1;
 
     if (!isCut || !isWanted()) return;
     chip = next;
@@ -56,7 +62,7 @@ export function createNameTooltip({ isWanted }) {
   const options = { capture: true, signal: listeners.signal };
 
   document.addEventListener("pointerover", point, options);
-  for (const name of ["pointerdown", "keydown", "wheel"]) document.addEventListener(name, hide, options);
+  for (const name of ["pointerdown", "keydown", "wheel"]) document.addEventListener(name, dismiss, options);
   document.documentElement.addEventListener("pointerleave", hide, { signal: listeners.signal });
 
   return {

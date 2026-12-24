@@ -14,7 +14,7 @@ import { isPaintable, isScheduleChip, readChips } from "./page-chips.js";
 import { surfaceColour } from "../ui/surface.js";
 import { addPageStyles, createStyle } from "./page-styles.js";
 import { markPastEvents } from "./past-events.js";
-import { reflow } from "./reflow.js";
+import { MOVED_MARK, reflow } from "./reflow.js";
 import { removeFromPage } from "./teardown.js";
 import { createUnknownChips } from "./unknown-chips.js";
 import { createWarningWatch } from "./warning-watch.js";
@@ -34,6 +34,10 @@ let byForm = new Map();
 let byId = new Map();
 let page = { chips: [], matched: new Map(), lost: [], fromTitles: 0, view: null, isSchedule: false };
 let drawn = "";
+let isPressed = false;
+
+// Nothing is rearranged under a drag.
+const rearrange = () => isPressed || reflow();
 
 const refresh = () => ask("refresh").catch(() => {});
 
@@ -56,7 +60,7 @@ function render(isForced = false) {
   updatePopup({ settings: data.settings, findTask: (key, id) => (id ? byId.get(id) : taskForChip(key, byForm) ?? byId.get(unknown.byTitle.get(key)?.id)) });
   // Calendar can redraw a task without changing what is on the page.
   names.update(chips.filter(({ key }) => page.matched.has(key)));
-  if (!isForced && signature === drawn) return reflow();
+  if (!isForced && signature === drawn) return rearrange();
   drawn = signature;
 
   const resolved = resolveChips(chips, { byForm, byId, byTitle: unknown.byTitle });
@@ -71,7 +75,7 @@ function render(isForced = false) {
 
   if (colours.textContent !== css) colours.textContent = css;
   // After the styles, which decide what is hidden.
-  reflow();
+  rearrange();
   names.update(chips.filter(({ key }) => matched.has(key)));
   page = { chips, matched, lost, fromTitles, view, isSchedule };
   if (data.isRead) unknown.add(unmatched);
@@ -139,6 +143,14 @@ async function start() {
     attributes: true,
     attributeFilter: ["data-eventid"],
   });
+  for (const [name, isDown] of [["pointerdown", true], ["pointerup", false], ["pointercancel", false], ["dragend", false]]) {
+    document.addEventListener(name, () => {
+      isPressed = isDown;
+      if (!isDown) rearrange();
+    }, true);
+  }
+  // A widened entry has more room for its name once it has finished moving.
+  document.addEventListener("transitionend", (event) => event.target.hasAttribute?.(MOVED_MARK) && render());
   render(true);
   refresh();
   const refreshing = setInterval(() => document.visibilityState === "visible" && refresh(), REFRESH_EVERY);
@@ -146,7 +158,7 @@ async function start() {
   const ticking = setInterval(() => {
     if (!data) return;
     markPastEvents(data.settings);
-    reflow();
+    rearrange();
   }, 60 * 1000);
   // Disabling, removing or updating the extension leaves this script running with nothing behind it.
   const watching = setInterval(() => {
