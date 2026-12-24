@@ -34,6 +34,7 @@ export function planMoves({ tasks, toolLists, lists, settings }) {
       title: task.title ?? "",
       from: task.scheduledDate,
       time: task.scheduledTime ?? "",
+      deadline: task.deadlineDate ?? "",
     }];
   });
 }

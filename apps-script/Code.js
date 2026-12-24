@@ -1,6 +1,7 @@
 // Moves unfinished tasks to today every night, with the computer off. Setup is in README.md beside this file.
 // It signs in with your own "AI-powered agent" Google client, because Apps Script's built-in one is refused.
 var MAX_AGE_DAYS = 30;
+var MOVE_DEADLINE = false; // true shifts a deadline by as many days as the task moved.
 var SKIP_LISTS = []; // List names that stay where they are, for example ["Hobbies"].
 
 var TOOL_SERVER = "https://tasksmcp.googleapis.com/mcp/v1";
@@ -74,6 +75,13 @@ function day(offset) {
   date.setDate(date.getDate() + offset);
 
   return Utilities.formatDate(date, Session.getScriptTimeZone(), "yyyy-MM-dd");
+}
+
+// The deadline, moved by the days between the old planned day and the new one.
+function shifted(deadline, from, to) {
+  var at = function (date) { return Date.parse(date + "T00:00:00Z"); };
+
+  return new Date(at(deadline) + at(to) - at(from)).toISOString().slice(0, 10);
 }
 
 function stopForLostTime(task) {
@@ -154,7 +162,11 @@ function moveOne(accessToken, task) {
     writePending(readPending().concat({ id: task.id, title: task.title, scheduledTime: task.scheduledTime, at: Date.now() }));
   }
 
-  var answer = callTool(accessToken, "update_task", { taskId: task.id, scheduledDate: day(0) });
+  var change = { taskId: task.id, scheduledDate: day(0) };
+
+  if (MOVE_DEADLINE && task.deadlineDate && task.scheduledDate) change.deadlineDate = shifted(task.deadlineDate, task.scheduledDate, day(0));
+
+  var answer = callTool(accessToken, "update_task", change);
 
   forgetPending(task.id);
   // Stop at the first lost time, rather than repeat it on every task.

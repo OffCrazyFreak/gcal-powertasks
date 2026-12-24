@@ -6,7 +6,7 @@ import { syncTasks } from "./sync.js";
 
 // Returns what to tell the user when the task went back but lost its time.
 async function undoOne(task, today, firstDays) {
-  const { scheduledDate, scheduledTime, completed, deleted } = await readTask(task.id);
+  const { scheduledDate, scheduledTime, deadlineDate, completed, deleted } = await readTask(task.id);
 
   // A task changed since the move stays as it is now.
   if (scheduledDate !== today || completed || deleted) return "";
@@ -15,7 +15,9 @@ async function undoOne(task, today, firstDays) {
 
   await expectTime(expected);
 
-  const changed = await setDay(task.id, task.from);
+  // A deadline changed by hand since the move stays.
+  const deadline = task.movedDeadline && deadlineDate === task.movedDeadline ? task.deadline : "";
+  const changed = await setDay(task.id, task.from, deadline);
   const noted = firstDays[task.webId];
 
   await forgetCheck(task.id);
