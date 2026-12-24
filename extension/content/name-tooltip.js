@@ -1,4 +1,4 @@
-import { EVENT_CHIP, TITLE_BOX } from "../shared/calendar-format.js";
+import { EVENT_CHIP, nameIn } from "../shared/calendar-format.js";
 import { strongestTextOn } from "../shared/colours.js";
 import { element } from "../ui/dom.js";
 import { surfaceColour } from "../ui/surface.js";
@@ -25,12 +25,12 @@ export function createNameTooltip({ isWanted }) {
     chip = null;
   }
 
-  function show(box) {
+  function show(name) {
     if (!chip.isConnected || !isWanted()) return;
 
     const isDark = strongestTextOn(surfaceColour()) === "#ffffff";
 
-    tip = element("div", { class: `powertasks-tip ${isDark ? "light" : "dark"}`, role: "tooltip", text: box.textContent });
+    tip = element("div", { class: `powertasks-tip ${isDark ? "light" : "dark"}`, role: "tooltip", text: name.textContent });
     document.body.append(tip);
 
     const anchor = chip.getBoundingClientRect();
@@ -51,12 +51,12 @@ export function createNameTooltip({ isWanted }) {
     if (next === chip || event.buttons) return;
     hide();
 
-    const box = next?.querySelector(TITLE_BOX);
-    const isCut = box?.clientWidth > 0 && box.firstElementChild.scrollWidth > box.clientWidth + 1;
+    const name = next && nameIn(next);
+    const isCut = name?.clientWidth > 0 && name.scrollWidth > name.clientWidth + 1;
 
     if (!isCut || !isWanted()) return;
     chip = next;
-    timer = setTimeout(show, DELAY, box);
+    timer = setTimeout(show, DELAY, name);
   }
 
   const options = { capture: true, signal: listeners.signal };
