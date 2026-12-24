@@ -1,4 +1,5 @@
 import { idForms } from "../shared/calendar-format.js";
+import { firstDayOf } from "../shared/dates.js";
 import { addNewLists, applyPatch, normaliseSettings } from "../shared/settings.js";
 
 let lastWrite = Promise.resolve();
