@@ -7,6 +7,7 @@ const code = readFileSync(new URL("../apps-script/Code.js", import.meta.url), "u
 
 function run(tasks, { isTimeLost = false, refused = "", skip = ["Hobbies"] } = {}) {
   const updated = [];
+  const sleeps = [];
   let triggers = 1;
   const answers = {
     list_task_lists: () => ({ taskLists: [{ id: "keep", title: "Hobbies" }] }),
@@ -22,21 +23,21 @@ function run(tasks, { isTimeLost = false, refused = "", skip = ["Hobbies"] } = {
     console: { log() {} },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (name) => (name === "PENDING" ? null : name), setProperty() {}, deleteProperty() {} }) },
     Session: { getScriptTimeZone: () => "Europe/Zagreb" },
-    Utilities: { formatDate: (date) => date.toISOString().slice(0, 10) },
+    Utilities: { formatDate: (date) => date.toISOString().slice(0, 10), sleep: (time) => sleeps.push(time) },
     ScriptApp: { getProjectTriggers: () => [{}], deleteTrigger: () => { triggers -= 1; } },
     UrlFetchApp: {
       fetch: (url, { payload }) => {
         const call = url.includes("oauth2") ? null : JSON.parse(payload).params;
         const data = call ? { result: { structuredContent: answers[call.name](call.arguments) } } : { access_token: "t" };
 
-        return { getContentText: () => JSON.stringify(data) };
+        return { getContentText: () => JSON.stringify(data), getResponseCode: () => 200 };
       },
     },
   });
 
   runInContext(`${code}\nSKIP_LISTS = ${JSON.stringify(skip)};`, context);
 
-  return { context, updated, triggers: () => triggers };
+  return { context, updated, sleeps, triggers: () => triggers };
 }
 
 test("only unfinished, single tasks from other lists move", () => {
@@ -71,4 +72,11 @@ test("a skipped list that no longer exists stops the run", () => {
 
   assert.throws(() => context.moveUnfinished(), /nothing was moved/);
   assert.deepEqual(updated, []);
+});
+
+test("changes are spaced out to stay within Google's limit", () => {
+  const { context, sleeps } = run([{ id: "a" }, { id: "b" }, { id: "c" }]);
+
+  context.moveUnfinished();
+  assert.deepEqual(sleeps, [2100, 2100]);
 });
