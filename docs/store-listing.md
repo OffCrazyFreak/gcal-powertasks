@@ -16,7 +16,7 @@ REPEATING TASKS
 The overdue copy moves and the repeat keeps its days. You can also restart a repeat from today (Google then deletes its earlier copies for good), or leave repeating tasks alone.
 
 DEADLINE FLAGS
-See how many days late a task is.
+Tasks past their deadline are flagged, with the days late.
 
 LONG NAMES
 Names that do not fit scroll under the pointer and show in full in a label.

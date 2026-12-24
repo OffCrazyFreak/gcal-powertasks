@@ -22,7 +22,7 @@ Each Google Tasks list gets its own colour, so work, studies and home are told a
 
 ### Move to today
 
-Unfinished tasks move to today from the toolbar menu, with a preview and Undo, or with Alt+Shift+M. Tasks keep their times, and each moved one says since which day.
+Unfinished tasks move to today from the toolbar menu, with a preview and Undo, or with Alt+Shift+M. Tasks keep their times, and a moved one can show the day it came from.
 
 <img src="docs/screenshots/2-move-to-today.png" alt="The toolbar menu listing four unfinished tasks with a Move to today button" width="100%">
 <img src="docs/screenshots/move-to-today.gif" alt="A week before and after unfinished tasks move to today" width="100%">
@@ -32,7 +32,7 @@ Unfinished tasks move to today from the toolbar menu, with a preview and Undo, o
 
 ### Deadline flags
 
-A task past its deadline shows how many days late it is, and Calendar's "Due:" entry takes the list colour.
+A task past its deadline is flagged, by default with how many days late it is, and Calendar's "Due:" entry takes the list colour.
 
 <img src="docs/screenshots/3-deadlines.png" alt="A task flagged one day late beside a Due entry in its list colour" width="100%">
 

@@ -81,7 +81,11 @@ export default {
     }
 
     if (Object.hasOwn(ASSETS, pathname)) {
-      const bytes = Uint8Array.from(atob(ASSETS[pathname]), (character) => character.charCodeAt(0));
+      const text = atob(ASSETS[pathname]);
+      const bytes = new Uint8Array(text.length);
+
+      // A plain loop, as the pictures are large for the time a free worker gets.
+      for (let index = 0; index < text.length; index += 1) bytes[index] = text.charCodeAt(index);
 
       return new Response(bytes, { headers: { "Content-Type": pathname.endsWith(".gif") ? "image/gif" : "image/png", "Cache-Control": "public, max-age=86400" } });
     }

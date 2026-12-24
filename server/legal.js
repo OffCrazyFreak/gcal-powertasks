@@ -62,7 +62,7 @@ export const HOME_PAGE = shell("PowerTasks: colour Google Tasks in Google Calend
 <h2>Also</h2>
 <ul>
 <li>List colours, and a colour of its own for any single task.</li>
-<li>Deadline flags that show how many days late a task is.</li>
+<li>Flags on tasks past their deadline.</li>
 <li>Solid, faded or outlined tasks, and hiding of finished tasks and past events.</li>
 <li>Progress counts, and settings you can sync or export.</li>
 </ul>
@@ -111,7 +111,7 @@ export const PRIVACY_PAGE = page("Privacy policy", "/privacy", `
 <h2>Settings sync, if you switch it on</h2>
 <p>PowerTasks then asks for one more permission and keeps one file in a hidden app folder in your own Google Drive: your settings, list colours and the colours of single tasks, with the ids of those lists and tasks. It holds no task titles. It cannot see anything else in your Drive, and we receive none of it. The legal basis is providing the service you ask for (Article 6(1)(b) GDPR). To delete the file, open <a href="https://drive.google.com/drive/settings">Drive's settings</a>, Manage apps, and delete PowerTasks' hidden data.</p>
 <h2>The optional Google script</h2>
-<p>If you set up the nightly script, it runs in your own Google account. It keeps your client details, renewal token and, briefly, one task's title and time there, and its logs can show task titles. We receive none of it.</p>
+<p>If you set up the nightly script, it runs in your own Google account. It keeps your client details, renewal token and, the title and time of a task whose move is not yet checked there, and its logs can show task titles. We receive none of it.</p>
 <h2>If you write to us</h2>
 <p>We use your address and message only to reply (legitimate interest, Article 6(1)(f) GDPR). Our email is provided by Google.</p>
 <h2>Who else is involved</h2>
