@@ -52,7 +52,8 @@ export function createNameTooltip({ isWanted }) {
     hide();
 
     const name = next && nameIn(next);
-    const isCut = name?.clientWidth > 0 && name.scrollWidth > name.clientWidth + 1;
+    // A name that is mid-slide has a negative indent, which shortens its scroll width.
+    const isCut = name?.clientWidth > 0 && name.scrollWidth - parseFloat(getComputedStyle(name).textIndent) > name.clientWidth + 1;
 
     if (!isCut || !isWanted()) return;
     chip = next;
