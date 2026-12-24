@@ -2,6 +2,16 @@ import { COLOUR_MENU_CSS } from "../ui/colour-menu.js";
 
 const PAGE_CSS = `
 [data-powertasks-past]{display:none!important}
+@property --powertasks-fade{syntax:"<length>";inherits:false;initial-value:0px}
+.powertasks-tip{position:fixed;z-index:10000;max-width:320px;padding:6px 12px;border-radius:6px;pointer-events:none;overflow-wrap:anywhere;
+  font:500 12px/16px "Google Sans",Roboto,system-ui,sans-serif;animation:powertasks-tip .15s ease-out}
+.powertasks-tip.light{background:#fafafa;color:#18181b;--tip:#fafafa}
+.powertasks-tip.dark{background:#18181b;color:#fafafa;--tip:#18181b}
+.powertasks-tip::after{content:"";position:absolute;left:var(--arrow);top:100%;width:8px;height:8px;background:var(--tip);transform:translate(-50%,-50%) rotate(45deg);border-radius:2px}
+.powertasks-tip.below::after{top:0}
+@keyframes powertasks-tip{from{opacity:0;transform:scale(.95)}}
+[data-powertasks-moved]{transition:top .2s ease,left .2s ease,width .2s ease}
+@media(prefers-reduced-motion:reduce){.powertasks-tip{animation:none}[data-powertasks-moved]{transition:none}}
 .powertasks-toast{position:fixed;left:16px;bottom:16px;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:8px;
   max-width:420px;padding:12px 16px;border-radius:12px;background:#303134;color:#e8eaed;box-shadow:0 4px 12px #0006;
   font:14px/20px "Google Sans",Roboto,system-ui,sans-serif}

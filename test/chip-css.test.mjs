@@ -65,7 +65,7 @@ test("finished tasks are hidden only when asked", () => {
 test("Calendar's own due entry gets the list colour on its edge", () => {
   const matched = new Map([["tasks_/dl_a", { ...task, deadline: "2026-05-09" }]]);
 
-  assert.ok(css({}, {}, { matched }).includes("inset 4px 0 0 #4285f4"));
+  assert.ok(css({}, {}, { matched }).includes("#4285f4 5px,transparent 5px"));
   assert.ok(!css({}, {}, { matched }).includes('content:"1d"'));
 });
 
@@ -79,5 +79,10 @@ test("late marks, due edges, strike-through and reveal follow their settings", (
 
   const matched = new Map([["tasks_/dl_a", { ...task, ...late }]]);
 
-  assert.ok(!css({}, { dueEdge: false }, { matched }).includes("inset 4px"));
+  assert.ok(!css({}, { dueEdge: false }, { matched }).includes("5px,transparent 5px"));
+});
+
+test("a late task is marked on its schedule dot, and a faded name is dimmed only once", () => {
+  assert.ok(css({ deadline: "2026-05-09" }, {}, { isSchedule: true }).includes('[style*="border-color"]{outline:2px solid'));
+  assert.ok(css({ done: true }).includes("span{opacity:1!important}"));
 });

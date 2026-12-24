@@ -21,6 +21,7 @@ export const DEFAULTS = {
   keepBirthdays: false,
   reveal: false,
   dueEdge: true,
+  nameTooltip: true,
   strikeFinished: true,
   showWarnings: true,
   skipWeekends: false,

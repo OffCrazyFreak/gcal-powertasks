@@ -1,10 +1,12 @@
-import { CHIP_KEY_ATTRIBUTE, DETAILS_MARK, parseChipKey, EVENT_CHIP } from "../shared/calendar-format.js";
+import { CHIP_KEY_ATTRIBUTE, DETAILS_MARK, parseChipKey, EVENT_CHIP, QUESTION_FIELD } from "../shared/calendar-format.js";
 import { colourFor } from "../shared/settings.js";
 import { createColourMenu } from "../ui/colour-menu.js";
 import { element } from "../ui/dom.js";
 
 const ROW = "powertasks-row";
 const CLICK_AGE = 5000;
+
+const isQuestion = (dialog) => Boolean(dialog.querySelector(QUESTION_FIELD));
 
 function isVisible(node) {
   return node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden";
@@ -92,7 +94,7 @@ export function createDetailsPopup({ onPick, onClose }) {
     let count = 0;
 
     for (const dialog of dialogs) {
-      if (!isVisible(dialog)) {
+      if (!isVisible(dialog) || isQuestion(dialog)) {
         forget(dialog);
         continue;
       }

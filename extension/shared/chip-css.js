@@ -13,7 +13,8 @@ function chipLook({ colour, faded, struck, style, surface }) {
 
     const extra = `text-decoration:${struck ? "line-through" : "none"}!important;`;
 
-    return { background, text: dimTextOn(background), line: mix(colour, surface, 0.5), extra };
+    // The text is dimmed here, so Calendar must not dim it a second time.
+    return { background, text: dimTextOn(background), line: mix(colour, surface, 0.5), extra: `${extra}& span{opacity:1!important}` };
   }
   if (style === "solid") return { background: colour, text: textOn(colour), line: colour, extra: "" };
 
@@ -43,7 +44,7 @@ const lateRed = (surface) => (strongestTextOn(surface) === "#ffffff" ? LATE.dark
 function lateRule(selector, { days, look, surface, isSchedule }) {
   const red = lateRed(surface);
 
-  if (isSchedule) return `${selector}{&${FILL},& ${FILL}{outline:2px solid ${red}!important;outline-offset:2px}}`;
+  if (isSchedule) return `${selector}{&${FILL},& ${FILL},&${LINE},& ${LINE}{outline:2px solid ${red}!important;outline-offset:2px}}`;
   // Around the whole entry, never half inside it.
   if (look === "outline") return `${selector}{outline:2px solid ${red}!important;border-radius:8px}`;
   if (look === "text") return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${days}d late";margin-left:auto;flex:none;padding:0 6px;font-size:11px;white-space:nowrap}}`;
@@ -54,7 +55,7 @@ function lateRule(selector, { days, look, surface, isSchedule }) {
 
 // Calendar's own "Due:" entry stays red, with the list colour down its left edge.
 function dueRule(selector, colour) {
-  return `${selector}{&[role="button"],& [role="button"]{box-shadow:inset 4px 0 0 ${colour}!important}}`;
+  return `${selector}{&[role="button"],& [role="button"]{background-image:linear-gradient(90deg,${colour} 5px,transparent 5px)!important;padding-left:10px!important}}`;
 }
 
 function sinceRule(selector, label) {
@@ -101,7 +102,7 @@ function groupKeys(matched, settings, today) {
 // A name that does not fit fades out, in a box that reaches to whatever follows it.
 function titleRule(selector) {
   return `${selector}{& ${TITLE_BOX}{flex:1 1 0!important;min-width:0!important;container-type:inline-size;`
-    + `mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent);& > span{text-overflow:clip!important}}}`;
+    + `mask-image:linear-gradient(90deg,transparent,#000 var(--powertasks-fade,0px),#000 calc(100% - 14px),transparent);& > span{text-overflow:clip!important}}}`;
 }
 
 // `matched` maps the chip ids on the page to their tasks, so the rules stay small with thousands of tasks.

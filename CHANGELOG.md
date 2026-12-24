@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Hidden tasks and events no longer leave gaps.
+- Names that do not fit show a tooltip, scroll more calmly and fade on both sides.
+- Fixed: text on finished and "Due:" entries was pushed to the right, and the colour row showed up in the delete box.
+- Fixed: late tasks had no mark in Schedule view, and finished names were too faint to read.
 - The "↩" label is easier to read, switches that are off are easier to see, and dates read 2026-12-24 14:05.
 - The toolbar menu fits its notes better and says when there are no lists or colours are off; settings errors stand out and the colour picker closes with Escape.
 - Firefox asks before settings sync sends anything, and sync stops if you take that permission back.
