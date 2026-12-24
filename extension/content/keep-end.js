@@ -1,16 +1,22 @@
 import { EDITOR_FIELDS } from "../shared/calendar-format.js";
-import { isAfter } from "../shared/event-times.js";
+import { judgeChange } from "../shared/event-times.js";
 
 const SETTLE = 500;
 
+const fieldOf = (name) => document.querySelector(EDITOR_FIELDS[name]);
+
 function read() {
-  const fields = Object.fromEntries(Object.entries(EDITOR_FIELDS).map(([name, selector]) => [name, document.querySelector(selector)]));
+  const [startDate, startTime, endDate, endTime] = ["startDate", "startTime", "endDate", "endTime"].map(fieldOf);
 
-  if (!fields.startDate || !fields.endDate) return null;
+  if (!startDate || !endDate) return null;
 
-  const values = Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, field?.value ?? ""]));
-
-  return { fields, values, days: { start: fields.startDate.dataset.date, end: fields.endDate.dataset.date } };
+  return {
+    // Which event is being edited, so one event's end is never written onto another.
+    page: location.pathname,
+    start: { day: startDate.dataset.date, time: startTime?.value ?? "" },
+    end: { day: endDate.dataset.date, time: endTime?.value ?? "" },
+    values: { endDate: endDate.value, endTime: endTime?.value ?? "" },
+  };
 }
 
 const pause = () => new Promise((resolve) => setTimeout(resolve, SETTLE));
@@ -26,42 +32,45 @@ async function type(field, value) {
   await pause();
 }
 
+async function restore(kept) {
+  const focused = document.activeElement;
+
+  for (const name of ["endDate", "endTime"]) {
+    const field = fieldOf(name);
+
+    // Saving or closing the editor midway removes the fields.
+    if (!field || read()?.page !== kept.page) return;
+    if (field.value !== kept.values[name]) await type(field, kept.values[name]);
+  }
+  focused?.focus?.();
+}
+
 // Calendar drags the end along when the start changes; this puts it back where it was.
 export function keepEventEnd({ isWanted }) {
   let before = null;
   let timer = 0;
   let isBusy = false;
 
-  async function restore(kept, now) {
-    const changed = ["endDate", "endTime"].filter((name) => now.fields[name] && kept.values[name] !== now.values[name]);
-    const end = { day: kept.days.end, time: kept.values.endTime };
-
-    // An end before the new start makes no sense, so Calendar's choice stays.
-    if (!changed.length || !isAfter(end, { day: now.days.start, time: now.values.startTime })) return;
-    for (const name of changed) await type(read().fields[name], kept.values[name]);
-  }
-
   async function check() {
     const now = read();
+    const verdict = before && now?.page === before.page ? judgeChange(before, now) : "take";
 
-    if (!now) before = null;
-    if (!now || isBusy) return;
-
-    const hasStartMoved = before && ["startDate", "startTime"].some((name) => before.values[name] !== now.values[name]);
-    // Someone editing the end means to change it.
-    const isAtEnd = [now.fields.endDate, now.fields.endTime].includes(document.activeElement);
-
-    if (hasStartMoved && !isAtEnd) {
+    // Half-typed starts have not moved the end yet, so the last settled times stay.
+    if (verdict === "wait") return;
+    if (verdict === "restore") {
       isBusy = true;
-      await restore(before, now);
-      isBusy = false;
+      try {
+        await restore(before);
+      } finally {
+        isBusy = false;
+      }
     }
     before = read();
   }
 
   function later() {
     if (!isWanted() || isBusy) return;
-    before ??= read();
+    if (before?.page !== location.pathname) before = read();
     clearTimeout(timer);
     timer = setTimeout(check, SETTLE);
   }

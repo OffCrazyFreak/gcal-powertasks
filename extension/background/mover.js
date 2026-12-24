@@ -23,7 +23,11 @@ async function startBatch(today, older) {
 
 // Saved before the change, because the worker can be stopped at any moment.
 async function record(batch, task) {
-  if (!batch.moves.some(({ id }) => id === task.id)) batch.moves.push(task);
+  const earlier = batch.moves.find(({ id }) => id === task.id);
+
+  // A second move keeps where the first began, and remembers what it set last.
+  if (earlier) earlier.movedDeadline = task.movedDeadline;
+  else batch.moves.push(task);
   await chrome.storage.local.set({ lastMove: batch });
 }
 
