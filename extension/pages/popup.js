@@ -46,6 +46,16 @@ function warningNote(page) {
   return note(page.warning.message, "Copy diagnostics", copy, "warning");
 }
 
+// A passing look at what the settings hide, the same as the keyboard shortcut.
+function peek({ hideDone, hidePast, reveal, lists }) {
+  if (!reveal && !hideDone && !hidePast && !Object.values(lists).some(({ shown }) => shown === false)) return null;
+
+  return element("p", { class: "peek" }, element("button", {
+    type: "button", class: "text", "data-focus": "reveal", text: reveal ? "Hide hidden items again" : "Show hidden items",
+    onclick: () => actions.change({ reveal: !reveal }),
+  }));
+}
+
 function footer(page, isOn) {
   const count = page?.coloured ?? 0;
   const coloured = `${count} ${count === 1 ? "task" : "tasks"} coloured on this page`;
@@ -75,6 +85,7 @@ function show([{ settings, lists, sync, isConnected, isAccessRemoved, progress }
     element("ul", {}, ...lists.map((list) => listRow(list, settings))),
     isConnected && !lists.length && !problem && element("p", { class: "empty dim", text: "No task lists yet" }),
     isConnected && settings.showProgress && progressLine(progress, settings),
+    peek(settings),
     !isAllowed && note("Allow PowerTasks to work on Google Calendar.", "Allow", async () => {
       await chrome.permissions.request(CALENDAR);
       draw();

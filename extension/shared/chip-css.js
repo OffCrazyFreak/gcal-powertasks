@@ -7,18 +7,19 @@ import { colourFor } from "./settings.js";
 const LATE = { light: "#b3261e", dark: "#8c1d18" };
 const TARGET = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.6'%3E%3Ccircle cx='8' cy='8' r='6.6'/%3E%3Ccircle cx='8' cy='8' r='3.2'/%3E%3C/svg%3E\")";
 
-function chipLook({ colour, faded, struck, style, surface }) {
+function chipLook({ colour, done, faded, struck, style, surface }) {
+  // Calendar crosses finished names out by itself, so both choices are stated.
+  const decoration = done ? `text-decoration:${struck ? "line-through" : "none"}!important;` : "";
+
   if (faded) {
     const background = mix(colour, surface, 0.16);
 
-    const extra = `text-decoration:${struck ? "line-through" : "none"}!important;`;
-
-    return { background, text: dimTextOn(background), line: mix(colour, surface, 0.5), extra };
+    return { background, text: dimTextOn(background), line: mix(colour, surface, 0.5), extra: decoration };
   }
-  if (style === "solid") return { background: colour, text: textOn(colour), line: colour, extra: "" };
+  if (style === "solid") return { background: colour, text: textOn(colour), line: colour, extra: decoration };
 
   const background = style === "faded" ? mix(colour, surface, 0.38) : surface;
-  const extra = style === "outline" ? `box-shadow:inset 0 0 0 2px ${colour}!important;` : "";
+  const extra = decoration + (style === "outline" ? `box-shadow:inset 0 0 0 2px ${colour}!important;` : "");
 
   return { background, text: strongestTextOn(background), line: colour, extra };
 }
@@ -88,10 +89,11 @@ function groupKeys(matched, settings, today) {
     if (task.since) moved.set(task.since, [...(moved.get(task.since) ?? []), key]);
     if (!colour) continue;
 
-    const faded = task.done && settings.fadeFinished;
-    const group = `${colour} ${faded}`;
+    const done = Boolean(task.done);
+    const faded = done && settings.fadeFinished;
+    const group = `${colour} ${done} ${faded}`;
 
-    if (!coloured.has(group)) coloured.set(group, { colour, faded, keys: [] });
+    if (!coloured.has(group)) coloured.set(group, { colour, done, faded, keys: [] });
     coloured.get(group).keys.push(key);
   }
 
@@ -109,8 +111,8 @@ export function buildCss({ matched, settings, today, surface, isSchedule = false
   if (!settings.enabled) return "";
 
   const { hidden, late, due, moved, coloured } = groupKeys(matched, settings, today);
-  const rules = coloured.map(({ colour, faded, keys }) => {
-    const options = { colour, faded, struck: settings.strikeFinished, style: settings.style, surface };
+  const rules = coloured.map(({ colour, done, faded, keys }) => {
+    const options = { colour, done, faded, struck: settings.strikeFinished, style: settings.style, surface };
 
     return isSchedule ? scheduleRule(chipSelector(keys), options) : chipRule(chipSelector(keys), chipLook(options));
   });

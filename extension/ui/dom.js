@@ -4,7 +4,8 @@ export function element(tag, props = {}, ...children) {
 
   for (const [name, value] of Object.entries(props)) {
     if (name === "text") node.textContent = value;
-    else if (name.startsWith("on")) node.addEventListener(name.slice(2), value);
+    // A property, so a redraw can hand the newest handler to a node it keeps.
+    else if (name.startsWith("on")) node[name] = value;
     else if (value !== false && value !== undefined) node.setAttribute(name, value === true ? "" : value);
   }
   node.append(...children.filter(Boolean));

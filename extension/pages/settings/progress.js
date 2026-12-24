@@ -1,7 +1,7 @@
 import { isNumberFor, NUMBERS } from "../../shared/settings.js";
 import { switchControl } from "../../ui/controls.js";
 import { element } from "../../ui/dom.js";
-import { settingRow } from "./setting-row.js";
+import { settingRow, subRows } from "./setting-row.js";
 
 const shortDay = (day) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
   .format(new Date(`${day}T00:00:00Z`));
@@ -39,6 +39,15 @@ function listSplit(lists, settings, byList) {
   return rows.length > 0 && element("ul", { class: "split", "aria-label": "Finished by list, last 12 weeks" }, ...rows);
 }
 
+function goalMeter(done, goal) {
+  const bar = element("i");
+
+  bar.style.width = `${Math.min(done / goal, 1) * 100}%`;
+
+  return element("div", { class: "goal" }, element("p", { text: done >= goal ? `${done} done today, goal reached` : `${done} of ${goal} today` }),
+    element("span", {}, bar));
+}
+
 export function progressSection({ settings, lists, progress }, actions) {
   const goal = element("input", {
     type: "number", class: "field", min: NUMBERS.dailyGoal[0], max: NUMBERS.dailyGoal[1], value: String(settings.dailyGoal),
@@ -56,10 +65,12 @@ export function progressSection({ settings, lists, progress }, actions) {
   });
 
   return [
-    settingRow("Count finished tasks", "Shows today’s and this week’s count in the toolbar menu and the charts here", toggle),
-    settings.showProgress && settingRow("Daily goal", "Tasks a day; 0 means none", goal),
-    settings.showProgress && weekChart(progress.weeks),
-    settings.showProgress && listSplit(lists, settings, progress.byList),
-    settings.showProgress && element("small", { text: "Last 12 weeks. A repeating task counts once, and deleted tasks drop out." }),
-  ].filter(Boolean);
+    settingRow("Count finished tasks", "Today’s and this week’s count in the toolbar menu, and the charts below", toggle),
+    subRows(settings.showProgress,
+      settingRow("Daily goal", settings.dailyGoal ? "Tasks a day; 0 turns the goal off" : "No goal set; type a number of tasks a day", goal),
+      settings.dailyGoal > 0 && goalMeter(progress.today, settings.dailyGoal),
+      weekChart(progress.weeks),
+      listSplit(lists, settings, progress.byList),
+      element("small", { class: "dim", text: "Last 12 weeks. A repeating task counts once, and deleted tasks drop out." })),
+  ];
 }

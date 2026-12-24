@@ -55,7 +55,7 @@ function listRow(list, settings, actions) {
   dot.style.background = colour ?? "";
   menu.hidden = openList !== list.id;
 
-  return element("tr", {},
+  return element("tr", { class: shown ? "" : "off" },
     element("td", {}, dot, menu),
     element("td", { text: list.title }),
     element("td", {}, switchControl({
@@ -68,7 +68,7 @@ function listRow(list, settings, actions) {
 
 export function listsSection(overview, actions) {
   const { lists, settings } = overview;
-  const head = element("tr", {}, ...["Colour", "List", "Show", "Move unfinished"].map((text) => element("th", { scope: "col", text })));
+  const head = element("tr", {}, ...["Colour", "List", "Show in Calendar", "Move when unfinished"].map((text) => element("th", { scope: "col", text })));
 
   return [
     connectionRow(overview, actions),

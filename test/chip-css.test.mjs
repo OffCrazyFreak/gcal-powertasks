@@ -29,7 +29,7 @@ test("master switch off gives no rules", () => {
 
 test("a finished task looks different, unless fading is off", () => {
   assert.ok(css({ done: true }).includes("line-through"));
-  assert.ok(!css({ done: true }, { fadeFinished: false }).includes("line-through"));
+  assert.ok(!css({ done: true }, { fadeFinished: false, strikeFinished: false }).includes("line-through"));
   assert.ok(css({ done: true }, {}, { isSchedule: true }).includes("opacity"));
 });
 
@@ -80,4 +80,12 @@ test("late marks, due edges, strike-through and reveal follow their settings", (
   const matched = new Map([["tasks_/dl_a", { ...task, ...late }]]);
 
   assert.ok(!css({}, { dueEdge: false }, { matched }).includes("inset 4px"));
+});
+
+test("finished names are crossed out or not, whether or not they are faded", () => {
+  const done = { done: true };
+
+  assert.ok(css(done, { fadeFinished: false, strikeFinished: true }).includes("text-decoration:line-through!important"));
+  assert.ok(css(done, { fadeFinished: false, strikeFinished: false }).includes("text-decoration:none!important"));
+  assert.ok(!css({}, { fadeFinished: false }).includes("text-decoration"));
 });

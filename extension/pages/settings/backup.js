@@ -45,12 +45,15 @@ export function backupSection({ settings, driveSync }, actions) {
     onchange: async () => actions.run("importSettings", { text: await file.files[0].text() }),
   });
   const button = (text, id, onclick) => element("button", { type: "button", class: "tonal", "data-focus": id, text, onclick });
-  const copy = button("Copy diagnostics", "diagnostics", () => copyDiagnostics(copy));
-
   return [
     settingRow("Sync through Google Drive", driveStatus(settings, driveSync), sync, settings.syncDrive && Boolean(driveSync.error)),
     settingRow("Your settings", "Colours and options, saved as a file", element("span", { class: "buttons" },
       button("Export", "export", () => download(settings)), button("Import", "import", () => file.click()), file)),
-    settingRow("Diagnostics", "Counts and ids for fixing problems, without task titles", copy),
   ];
+}
+
+export function diagnosticsRow() {
+  const copy = element("button", { type: "button", class: "tonal", "data-focus": "diagnostics", text: "Copy diagnostics", onclick: () => copyDiagnostics(copy) });
+
+  return settingRow("Diagnostics", "Counts and ids for fixing problems, without task titles", copy);
 }
