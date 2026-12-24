@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A fuller website with a screenshot, an icon and share previews; the old pages.dev pages forward to powertasks.app.
+
 - Optional settings sync through a hidden folder in your Google Drive, which also works in Opera.
 - Finished tasks are counted: today and this week in the toolbar menu, 12 weeks and lists in Settings, with an optional daily goal.
 - Moved tasks say "↩ Tue", long names fade out and can scroll (on hover, always or never).

@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 
 import worker from "../server/worker.js";
 
@@ -52,4 +57,26 @@ test("other addresses, grants and methods never reach Google", async () => {
     assert.equal(sent.length, 0);
   }
   assert.equal((await post({}, "GET")).status, 405);
+});
+
+test("the old address forwards its pages but still signs in", async () => {
+  const visit = (path, options) => worker.fetch(new Request(`https://powertasks.pages.dev${path}`, options), env);
+  const home = await visit("/privacy");
+
+  assert.equal(home.status, 301);
+  assert.equal(home.headers.get("Location"), "https://powertasks.app/privacy");
+  assert.equal((await visit("/token")).status, 405);
+});
+
+test("the bundled server serves its pages and pictures", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "bundle-"));
+  const output = join(folder, "worker.mjs");
+
+  execFileSync("python3", ["-I", "server/bundle.py", "A Name", "a@example.com", output]);
+  const { default: bundled } = await import(pathToFileURL(output));
+  const get = (path) => bundled.fetch(new Request(`https://powertasks.app${path}`), env);
+
+  assert.equal((await get("/shot.png")).headers.get("Content-Type"), "image/png");
+  assert.match(await (await get("/")).text(), /A Name/);
+  rmSync(folder, { recursive: true });
 });
