@@ -33,11 +33,11 @@ function fill(id, rows, demo) {
 }
 
 // The sidebar says how things stand without opening each part.
-function summaries({ settings: chosen, lists }) {
+function summaries({ settings: chosen, lists, isConnected }) {
   const hidden = [chosen.hideDone, chosen.hidePast].filter(Boolean).length;
 
   return {
-    lists: lists.length ? `${lists.length} lists` : "Not connected",
+    lists: isConnected ? `${lists.length} ${lists.length === 1 ? "list" : "lists"}` : "Not connected",
     look: chosen.enabled ? chosen.style[0].toUpperCase() + chosen.style.slice(1) : "Off",
     deadlines: chosen.deadlineWarning ? "Flagged" : "Off",
     hiding: hidden ? `${hidden} on` : "Off",
@@ -87,7 +87,11 @@ const redrawLatest = latestOnly(read, show);
 // The previews use the styles Calendar gets, tooltip and colour menu included.
 addPageStyles();
 createNameTooltip({ isWanted: () => Boolean(settings?.nameTooltip) });
-window.addEventListener("hashchange", showCurrent);
+window.addEventListener("hashchange", () => {
+  showCurrent();
+  // The part was hidden when the browser looked for it, so the top is set here.
+  scrollTo(0, 0);
+});
 document.addEventListener("keydown", (event) => {
   const closed = event.key === "Escape" && closeListMenu();
 

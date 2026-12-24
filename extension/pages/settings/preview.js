@@ -37,21 +37,22 @@ export function chip({ key, title, colour = "#039be5", isGone = false, note = ""
   return element("div", { class: isGone ? "slot gone" : "slot" }, element("div", { "data-eventchip": "", "data-eventid": key }, fill));
 }
 
-// `tasks` are [{ key, title, task }]; each is painted by the same rules as on Calendar.
-export function preview(overview, tasks, { dayLabel = "", extra = [] } = {}) {
+// `tasks` are [{ key, title, task, own }]; each is painted by the same rules as on Calendar.
+// `scope` keeps one example's rules off the others.
+export function preview(overview, tasks, { scope, dayLabel = "", extra = [] }) {
   const { settings } = overview;
   const colours = sampleColours(overview);
   const lists = Object.fromEntries(colours.map((colour, index) => [`sample-${index}`, { colour, shown: true }]));
   const matched = new Map(tasks.map(({ key, task }, index) => [key, { id: key, list: `sample-${index % colours.length}`, ...task }]));
   const css = buildCss({
     matched, today: "2026-06-10", surface: surfaceColour(),
-    settings: { ...settings, lists, taskColours: {}, reveal: true },
+    settings: { ...settings, lists, taskColours: Object.fromEntries(tasks.filter(({ own }) => own).map(({ key, own }) => [key, own])), reveal: true },
   });
 
   return element("div", { class: "day", "aria-hidden": "true" },
     dayLabel && element("p", { class: "dim", text: dayLabel }),
     ...tasks.map(({ key, title, colour, isGone }) => chip({ key, title, colour, isGone })),
-    ...extra, element("style", { text: css }));
+    ...extra, element("style", { text: `${scope}{${css}}` }));
 }
 
 let names;

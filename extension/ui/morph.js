@@ -6,11 +6,13 @@ function isSame(now, next) {
 }
 
 function sync(now, next) {
+  const isNewValue = now.getAttribute("value") !== next.getAttribute("value");
+
   for (const { name } of [...now.attributes]) if (!next.hasAttribute(name)) now.removeAttribute(name);
   for (const { name, value } of next.attributes) if (now.getAttribute(name) !== value) now.setAttribute(name, value);
   for (const name of HANDLERS) if (name in now) now[name] = next[name];
-  // What was typed or picked lives in the property, not the attribute.
-  if (now.nodeName === "INPUT" && now.type !== "file" && now !== document.activeElement) now.value = next.value;
+  // What was typed or picked lives in the property; a field being typed in is left alone.
+  if (now.nodeName === "INPUT" && now.type !== "file" && (isNewValue || now !== document.activeElement)) now.value = next.value;
 }
 
 export function morph(container, built) {

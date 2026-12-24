@@ -9,7 +9,7 @@ export function lookSection(overview, actions) {
   const { settings } = overview;
 
   return [
-    toggle("enabled", "Style tasks in Calendar", "Colours, marks and hidden lists. Off shows Calendar as it was."),
+    toggle("enabled", "Style tasks in Calendar", "Colours, marks and hidden lists. Off leaves Calendar’s own look."),
     subRows(settings.enabled,
       choiceRow(overview, actions, "style", "Task style", "How an open task is filled", CHOICES.style),
       toggle("fadeFinished", "Fade finished tasks", "Done tasks step back behind open ones"),
@@ -17,8 +17,8 @@ export function lookSection(overview, actions) {
       toggle("showFirstDay", "Show where a task started", "A moved task gets ↩ and the day, such as ↩ Tue"),
       choiceRow(overview, actions, "scrollNames", "Long names", "For names that do not fit", CHOICES.scrollNames,
         { off: "Cut off", hover: "Scroll on hover", always: "Always scroll" }),
-      toggle("nameTooltip", "Full name on hover", "A small label with the whole name"),
       toggle("singleTaskColours", "Own colour for a single task", "Pick it in the task’s details")),
+    toggle("nameTooltip", "Full name on hover", "A small label with the whole name of a cut-off task"),
   ];
 }
 
@@ -29,7 +29,7 @@ export function lookPreview(overview) {
     { key: "tasks_open", title: "Open task", task: {} },
     { key: "tasks_long", title: "Send the signed contract to the landlord before the weekend", task: {} },
     { key: "tasks_moved", title: "Moved task", task: { since: showFirstDay ? "2026-06-09" : "" } },
-    { key: "tasks_own", title: singleTaskColours ? "Task with its own colour" : "One more task", task: singleTaskColours ? { list: "own" } : {} },
+    { key: "tasks_own", title: singleTaskColours ? "Task with its own colour" : "One more task", task: {}, own: singleTaskColours ? "#8e24aa" : "" },
     { key: "tasks_done", title: "Finished task", task: { done: true, due: TODAY } },
-  ]);
+  ], { scope: "#look" });
 }

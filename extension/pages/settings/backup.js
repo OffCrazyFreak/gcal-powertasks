@@ -53,7 +53,7 @@ export function backupSection({ settings, driveSync }, actions) {
 }
 
 export function diagnosticsRow() {
-  const copy = element("button", { type: "button", class: "tonal", "data-focus": "diagnostics", text: "Copy diagnostics", onclick: () => copyDiagnostics(copy) });
+  const copy = element("button", { type: "button", class: "tonal", "data-focus": "diagnostics", text: "Copy diagnostics", onclick: (event) => copyDiagnostics(event.target) });
 
   return settingRow("Diagnostics", "Counts and ids for fixing problems, without task titles", copy);
 }

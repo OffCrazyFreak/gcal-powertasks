@@ -2,9 +2,6 @@ import { element } from "../../ui/dom.js";
 import { chip, preview } from "./preview.js";
 import { subRows, toggleRow } from "./setting-row.js";
 
-export const hidesSomething = ({ settings }) => settings.hideDone || settings.hidePast
-  || Object.values(settings.lists).some(({ shown }) => shown === false);
-
 export function hidingSection(overview, actions) {
   const toggle = (...row) => toggleRow(overview, actions, ...row);
   const { settings } = overview;
@@ -23,17 +20,19 @@ export function hidingSection(overview, actions) {
 }
 
 export function hidingPreview(overview) {
-  const { hideDone, hidePast, keepTodayEvents, keepBirthdays, reveal } = overview.settings;
+  const { enabled, hideDone, hidePast, keepTodayEvents, keepBirthdays, reveal } = overview.settings;
   const past = hidePast && !reveal;
   const event = (title, isGone, colour, note) => chip({ key: `sample_${title}`, title, colour, isGone, note });
   const yesterday = preview(overview, [], {
+    scope: "#hiding",
     dayLabel: "Yesterday",
     extra: [event("Dentist", past, "#8e6aa8", "10:00"), event("Ana’s birthday", past && !keepBirthdays, "#7d6fa0")],
   });
   const today = preview(overview, [
-    { key: "tasks_done", title: "Finished task", task: { done: true }, isGone: hideDone && !reveal },
+    { key: "tasks_done", title: "Finished task", task: { done: true }, isGone: enabled && hideDone && !reveal },
     { key: "tasks_open", title: "Open task", task: {} },
   ], {
+    scope: "#hiding",
     dayLabel: "Today",
     extra: [event("Morning call, over", past && !keepTodayEvents, "#8e6aa8", "09:00"), event("Dinner, later", false, "#8e6aa8", "20:00")],
   });

@@ -28,5 +28,5 @@ export function deadlinesPreview(overview) {
     { key: "tasks_late", title: "Three days past", task: { deadline: "2026-06-07" } },
     { key: "tasks_/dl_sample", title: "", task: { deadline: "2026-06-07" }, isGone: true },
     { key: "tasks_ontime", title: "Still in time", task: { deadline: "2026-06-20" } },
-  ], { extra: [dueEntry()] });
+  ], { scope: "#deadlines", extra: [dueEntry()] });
 }

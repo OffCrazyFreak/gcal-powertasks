@@ -8,19 +8,20 @@ const LATE = { light: "#b3261e", dark: "#8c1d18" };
 const TARGET = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.6'%3E%3Ccircle cx='8' cy='8' r='6.6'/%3E%3Ccircle cx='8' cy='8' r='3.2'/%3E%3C/svg%3E\")";
 
 function chipLook({ colour, done, faded, struck, style, surface }) {
-  // Calendar crosses finished names out by itself, so both choices are stated.
+  // Calendar crosses finished names out by itself, on an inner span, so both choices are stated on both.
   const decoration = done ? `text-decoration:${struck ? "line-through" : "none"}!important;` : "";
+  // A faded name is dimmed here, so Calendar must not dim it a second time.
+  const inner = done ? `& span{${decoration}${faded ? "opacity:1!important" : ""}}` : "";
 
   if (faded) {
     const background = mix(colour, surface, 0.16);
 
-    // The text is dimmed here, so Calendar must not dim it a second time.
-    return { background, text: dimTextOn(background), line: mix(colour, surface, 0.5), extra: `${decoration}& span{opacity:1!important}` };
+    return { background, text: dimTextOn(background), line: mix(colour, surface, 0.5), extra: decoration + inner };
   }
-  if (style === "solid") return { background: colour, text: textOn(colour), line: colour, extra: decoration };
+  if (style === "solid") return { background: colour, text: textOn(colour), line: colour, extra: decoration + inner };
 
   const background = style === "faded" ? mix(colour, surface, 0.38) : surface;
-  const extra = decoration + (style === "outline" ? `box-shadow:inset 0 0 0 2px ${colour}!important;` : "");
+  const extra = decoration + (style === "outline" ? `box-shadow:inset 0 0 0 2px ${colour}!important;` : "") + inner;
 
   return { background, text: strongestTextOn(background), line: colour, extra };
 }

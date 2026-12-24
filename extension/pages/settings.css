@@ -50,7 +50,7 @@ main>.note{margin:0 0 16px}
 .row small.error{width:fit-content;margin-top:4px;padding:4px 8px;border-radius:8px;background:var(--warn);color:var(--fg)}
 .sub{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .25s ease,opacity .2s ease}
 .sub.open{grid-template-rows:1fr;opacity:1}
-.sub>div{min-height:0;overflow:hidden;margin-left:4px;padding-left:16px;border-left:2px solid var(--line)}
+.sub>div{min-height:0;overflow:hidden;margin-left:4px;padding:0 6px 0 16px;border-left:2px solid var(--line)}
 .sub>div>:first-child{border-top:0}
 .buttons{display:flex;gap:8px;flex:none}
 .segmented{display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden;flex:none}

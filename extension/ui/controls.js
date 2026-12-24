@@ -27,8 +27,13 @@ export function segmented({ id, label, options, value, onChange, labels = {} }) 
 
 // Nodes are kept where they can be, so focus stays and changes can animate.
 export function redraw(container, ...children) {
+  const { dataset } = document.activeElement ?? {};
   const built = container.cloneNode(false);
 
   built.append(...children.filter(Boolean));
   morph(container, built);
+  // A row added above can still replace the focused control, so it is found again.
+  const lost = dataset?.focus && document.activeElement?.dataset.focus !== dataset.focus;
+
+  if (lost) container.querySelector(`[data-focus="${CSS.escape(dataset.focus)}"]`)?.focus();
 }
