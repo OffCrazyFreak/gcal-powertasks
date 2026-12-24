@@ -8,7 +8,7 @@ let lastWrite = Promise.resolve();
 // Two quick changes would otherwise read the same old settings and lose one of them.
 function changeSettings(change) {
   const write = lastWrite.then(async () => {
-    const settings = change(await readSettings());
+    const settings = await change(await readSettings());
 
     await chrome.storage.local.set({ settings });
   });
@@ -25,7 +25,14 @@ export async function readSettings() {
 }
 
 // Stamped only for a person's own changes, so a fresh install never overwrites the copy in Drive.
-const stamp = () => chrome.storage.local.set({ settingsSavedAt: Date.now() });
+export async function readStamp() {
+  const { settingsSavedAt = 0 } = await chrome.storage.local.get("settingsSavedAt");
+
+  return settingsSavedAt;
+}
+
+// Always later than the last one, so a computer whose clock is behind still wins with its newest change.
+const stamp = async () => chrome.storage.local.set({ settingsSavedAt: Math.max(Date.now(), (await readStamp()) + 1) });
 
 export async function updateSettings(patch) {
   await changeSettings((settings) => applyPatch(settings, patch));
@@ -37,14 +44,24 @@ export async function replaceSettings(next, lists) {
   await stamp();
 }
 
-// Takes settings saved elsewhere; lists that copy does not know keep their place here.
-export async function adoptSettings(remote, savedAt) {
-  await changeSettings((settings) => normaliseSettings({
-    ...remote,
-    ...Object.fromEntries(LOCAL_ONLY.map((field) => [field, settings[field]])),
-    lists: { ...settings.lists, ...remote.lists },
-  }));
-  await chrome.storage.local.set({ settingsSavedAt: savedAt });
+// Takes what another computer saved: only the fields its file holds, so an older version resets nothing.
+// Skipped when something was changed here while it was being fetched.
+export async function adoptSettings({ settings: remote, fields }, { savedAt, since, keepColours = false }) {
+  let isSkipped = false;
+
+  await changeSettings(async (settings) => {
+    isSkipped = (await readStamp()) !== since;
+    if (isSkipped) return settings;
+
+    const taken = fields.filter((field) => !LOCAL_ONLY.includes(field)).map((field) => [field, remote[field]]);
+    const next = { ...settings, ...Object.fromEntries(taken), lists: { ...settings.lists, ...remote.lists } };
+
+    // Turning sync on must not lose colours picked on this computer.
+    if (keepColours) next.taskColours = { ...settings.taskColours, ...remote.taskColours };
+
+    return normaliseSettings(next);
+  });
+  if (!isSkipped) await chrome.storage.local.set({ settingsSavedAt: savedAt });
 }
 
 export function rememberLists(lists) {

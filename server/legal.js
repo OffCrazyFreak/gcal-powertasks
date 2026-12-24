@@ -56,11 +56,11 @@ export const TERMS_PAGE = page("Terms of use", `
 <p>Croatian law applies, without taking away any protection that mandatory law gives you. Which court decides follows the law on jurisdiction. If part of these terms is invalid, the rest still applies.</p>`);
 
 export const PRIVACY_PAGE = page("Privacy policy", `
-<p><strong>In short.</strong> Your tasks stay in your browser and at Google. We keep no copy and no database of users.</p>
+<p><strong>In short.</strong> Your tasks stay in your browser and at Google. We keep no copy and no database of users. If you switch settings sync on, your settings (no task titles) are also kept in your own Google Drive.</p>
 <h2>Who is responsible</h2>
 <p>The controller is the person named under Contact below.</p>
 <h2>What the extension uses</h2>
-<p>Your Google Tasks lists and tasks (titles, dates, times, deadlines, whether they are done), the task chips on the Google Calendar page, your PowerTasks settings and your Google sign-in tokens. Your tasks and settings stay in your browser. Sign-in codes and tokens pass through our server as described below; we do not store them.</p>
+<p>Your Google Tasks lists and tasks (titles, dates, times, deadlines, whether they are done), the task chips on the Google Calendar page, your PowerTasks settings and your Google sign-in tokens. Your tasks stay in your browser, and so do your settings unless you switch sync on (below). Sign-in codes and tokens pass through our server as described below; we do not store them.</p>
 <p>The extension talks to Google's services, to read your tasks and, when you ask or switch on daily moving, to change the day of unfinished ones, and, unless you use your own Google client, to our sign-in server.</p>
 <h2>The sign-in server</h2>
 <p>If you sign in without your own Google client, Google's one-time code or renewal token passes through our server, which hands the sign-in answer back to the extension, adds the app's secret, forwards the request to Google and returns the answer. The server code stores and logs none of it. Cloudflare, which hosts the server and these pages, processes your IP address and request details to deliver and protect them, under its own <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.</p>

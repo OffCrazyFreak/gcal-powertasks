@@ -58,3 +58,13 @@ test("nothing is sent while sync is off, and a failure is kept to show", async (
   await syncSettings();
   assert.match(store.driveSync.error, /not a settings file/);
 });
+
+test("turning sync on keeps the saved copy and this computer's colours", async () => {
+  file = remote({ style: "faded", taskColours: { a: "#d50000" } }, 5);
+  store.settings = { syncDrive: true, style: "outline", taskColours: { b: "#4285f4" } };
+  store.settingsSavedAt = Date.now();
+  await syncSettings({ isFirst: true });
+
+  assert.equal(store.settings.style, "faded");
+  assert.deepEqual(Object.keys(JSON.parse(file).settings.taskColours).sort(), ["a", "b"]);
+});

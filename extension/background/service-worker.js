@@ -23,11 +23,15 @@ async function connectGoogle() {
 }
 
 async function enableDriveSync() {
+  // Google's screen lets the account be changed, so this counts as signing in again.
+  const { lists } = await readCache();
+
   if (!(await connect({ withDrive: true }))) throw new Error("Google Drive was not ticked on Google's screen, so sync stays off.");
 
   await updateSettings({ syncDrive: true });
   await syncTasks({ isFull: true });
-  await syncSettings();
+  await forgetMovesOfAnotherAccount(lists);
+  await syncSettings({ isFirst: true });
 }
 
 async function refresh() {
@@ -102,7 +106,7 @@ let syncTimer = 0;
 // Several quick changes go to Drive together.
 function syncSoon() {
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(syncSettings, 3000);
+  syncTimer = setTimeout(() => syncSettings(), 3000);
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {

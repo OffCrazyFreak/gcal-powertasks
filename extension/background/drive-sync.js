@@ -1,6 +1,6 @@
 import { exportSettings, importSettings } from "../shared/settings-file.js";
 import { getAccessToken } from "./auth.js";
-import { adoptSettings, readSettings } from "./store.js";
+import { adoptSettings, readSettings, readStamp } from "./store.js";
 
 const FILES = "https://www.googleapis.com/drive/v3/files";
 const UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
@@ -17,7 +17,7 @@ async function call(url, { headers, ...options } = {}) {
 
 // The app's own hidden folder: nothing else in the user's Drive can be seen.
 async function findFile() {
-  const query = new URLSearchParams({ spaces: "appDataFolder", q: `name='${NAME}'`, fields: "files(id)" });
+  const query = new URLSearchParams({ spaces: "appDataFolder", q: `name='${NAME}'`, fields: "files(id)", orderBy: "modifiedTime desc" });
   const { files } = await (await call(`${FILES}?${query}`)).json();
 
   return files[0]?.id;
@@ -25,8 +25,10 @@ async function findFile() {
 
 async function readRemote(id) {
   const text = await (await call(`${FILES}/${id}?alt=media`)).text();
+  const settings = importSettings(text);
+  const { settings: raw, savedAt = 0 } = JSON.parse(text);
 
-  return { settings: importSettings(text), savedAt: JSON.parse(text).savedAt ?? 0 };
+  return { settings, fields: Object.keys(raw), raw, savedAt };
 }
 
 async function writeRemote(id, content) {
@@ -44,29 +46,43 @@ async function writeRemote(id, content) {
   });
 }
 
+// Fields a newer version saved, which this one does not know, stay in the file.
+async function upload(id, remote, savedAt) {
+  const local = JSON.parse(exportSettings(await readSettings()));
+
+  await writeRemote(id, JSON.stringify({ ...local, settings: { ...remote?.raw, ...local.settings }, savedAt }));
+}
+
 // The newer side wins as a whole: settings are small and rarely changed in two places at once.
-async function sync() {
-  const settings = await readSettings();
+// The first time, the copy already in Drive wins, so turning sync on never wipes it.
+async function sync(isFirst) {
+  if (!(await readSettings()).syncDrive) return;
 
-  if (!settings.syncDrive) return;
-
-  const { settingsSavedAt = 0 } = await chrome.storage.local.get("settingsSavedAt");
+  // Read before the settings, so a change made meanwhile is never marked as sent.
+  const since = await readStamp();
   const id = await findFile();
   const remote = id ? await readRemote(id) : null;
 
-  if (remote && remote.savedAt > settingsSavedAt) return adoptSettings(remote.settings, remote.savedAt);
-  if (remote?.savedAt === settingsSavedAt) return;
+  if (remote && isFirst) {
+    const savedAt = Math.max(Date.now(), remote.savedAt + 1);
 
-  const savedAt = settingsSavedAt || Date.now();
+    await adoptSettings(remote, { savedAt, since, keepColours: true });
 
-  await writeRemote(id, JSON.stringify({ ...JSON.parse(exportSettings(settings)), savedAt }));
-  await chrome.storage.local.set({ settingsSavedAt: savedAt });
+    return upload(id, remote, savedAt);
+  }
+  if (remote && remote.savedAt > since) return adoptSettings(remote, { savedAt: remote.savedAt, since });
+  if (remote?.savedAt === since) return;
+
+  const savedAt = since || Date.now();
+
+  await upload(id, remote, savedAt);
+  if (!since && !(await readStamp())) await chrome.storage.local.set({ settingsSavedAt: savedAt });
 }
 
 let queue = Promise.resolve();
 
-export function syncSettings() {
-  const next = queue.then(sync).then(
+export function syncSettings({ isFirst = false } = {}) {
+  const next = queue.then(() => sync(isFirst)).then(
     () => chrome.storage.local.set({ driveSync: { at: Date.now(), error: "" } }),
     (error) => chrome.storage.local.set({ driveSync: { error: error.message } }),
   );
