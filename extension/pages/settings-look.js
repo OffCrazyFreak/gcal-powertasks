@@ -1,8 +1,9 @@
 import { STYLES } from "../shared/settings.js";
 import { segmented, switchControl } from "../ui/controls.js";
 import { settingRow } from "./setting-row.js";
+import { stylePreview } from "./style-preview.js";
 
-export function lookSection({ settings }, actions) {
+export function lookSection({ settings, lists }, actions) {
   const toggle = (field, title, hint) => settingRow(title, hint, switchControl({
     id: field, label: title, isOn: settings[field], onChange: (value) => actions.change({ [field]: value }),
   }));
@@ -12,6 +13,7 @@ export function lookSection({ settings }, actions) {
     settingRow("Task style", "How a coloured task is drawn", segmented({
       id: "style", label: "Task style", options: STYLES, value: settings.style, onChange: (style) => actions.change({ style }),
     })),
+    stylePreview({ settings, lists }),
     toggle("fadeFinished", "Fade finished tasks", "Keeps done and open tasks easy to tell apart"),
     toggle("deadlineWarning", "Deadline warning", "Marks tasks whose deadline has passed"),
     toggle("showFirstDay", "Show the first planned day", "Adds “since Tue” to moved tasks"),

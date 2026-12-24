@@ -17,7 +17,7 @@ It is a browser extension with no dependencies and no build step, plus a small s
 ## Features
 
 - Colours task chips by list. Each list has its own colour and can be hidden, and one switch (or Alt+Shift+C) turns all colouring off.
-- Draws tasks solid, faded or outlined, fades and strikes through finished ones, and puts a red ring around tasks whose deadline has passed.
+- Draws tasks solid, faded or outlined, fades and strikes through finished ones, and shows tasks past their deadline in dark red with a target, keeping the list colour on the edge.
 - Lets you give a single task its own colour from its details popup in Calendar.
 - Warns on the page, on the toolbar button and in the toolbar menu when task chips stay without a colour, or when tasks are planned for the viewed day but none are on the page. "Copy diagnostics" gives counts and ids, without task titles.
 - Moves unfinished tasks to today, from the toolbar menu (with a preview and Undo), with Alt+Shift+M, or once a day while the browser is running. Lists can opt out, old tasks (30 days by default) and repeating tasks stay, and moved tasks say since which day.

@@ -3,7 +3,9 @@ import { dimTextOn, mix, strongestTextOn, textOn } from "./colours.js";
 import { sinceLabel } from "./dates.js";
 import { colourFor } from "./settings.js";
 
-const WARNING = { light: "#d93025", dark: "#f28b82" };
+// The reds of Calendar's own "Due:" entry, with its target icon.
+const LATE = { light: "#b3261e", dark: "#8c1d18" };
+const TARGET = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.6'%3E%3Ccircle cx='8' cy='8' r='6.6'/%3E%3Ccircle cx='8' cy='8' r='3.2'/%3E%3C/svg%3E\")";
 
 function chipLook({ colour, faded, style, surface }) {
   if (faded) {
@@ -33,12 +35,18 @@ function scheduleRule(selector, { colour, faded, surface }) {
     + `&${FILL},& ${FILL}{background-color:${dot}!important}}`;
 }
 
-function warningRule(selector, surface) {
-  const isDark = strongestTextOn(surface) === "#ffffff";
-  const ring = isDark ? WARNING.dark : WARNING.light;
+// A passed deadline reads like Calendar's "Due:" entry, with the list colour down the left edge.
+function lateRule(selector, { colour, surface, isSchedule }) {
+  const red = strongestTextOn(surface) === "#ffffff" ? LATE.dark : LATE.light;
 
-  // The second ring keeps the warning visible on red and orange lists.
-  return `${selector}{&${FILL},& ${FILL}{box-shadow:inset 0 0 0 2px ${ring},inset 0 0 0 3px ${surface}!important}}`;
+  if (isSchedule) return `${selector}{&${FILL},& ${FILL}{outline:2px solid ${red}!important;outline-offset:2px}}`;
+
+  const edge = colour ? `box-shadow:inset 4px 0 0 ${colour}!important;` : "box-shadow:none!important;";
+
+  // The tick button shows the target until it is pointed at, so it still ticks the task off.
+  // A task drawn as a dot keeps its list colour, as there is no fill to carry an edge.
+  return `${selector}{&${FILL},& ${FILL}{background-color:${red}!important;color:#fff!important;${edge}& *{color:#fff!important}& svg{fill:#fff!important}`
+    + `& button:not(:hover):not(:focus-visible){background:${TARGET} center/14px no-repeat!important;& svg{visibility:hidden}}}}`;
 }
 
 function sinceRule(selector, label) {
@@ -48,7 +56,7 @@ function sinceRule(selector, label) {
 
 function groupKeys(matched, settings, today) {
   const hidden = [];
-  const late = [];
+  const late = new Map();
   const coloured = new Map();
   const moved = new Map();
 
@@ -59,7 +67,9 @@ function groupKeys(matched, settings, today) {
       hidden.push(key);
       continue;
     }
-    if (settings.deadlineWarning && !task.done && task.deadline && task.deadline < today) late.push(key);
+    if (settings.deadlineWarning && !task.done && task.deadline && task.deadline < today) {
+      late.set(colour, [...(late.get(colour) ?? []), key]);
+    }
     if (task.since) moved.set(task.since, [...(moved.get(task.since) ?? []), key]);
     if (!colour) continue;
 
@@ -70,7 +80,7 @@ function groupKeys(matched, settings, today) {
     coloured.get(group).keys.push(key);
   }
 
-  return { hidden, late, moved: [...moved], coloured: [...coloured.values()] };
+  return { hidden, late: [...late], moved: [...moved], coloured: [...coloured.values()] };
 }
 
 // `matched` maps the chip ids on the page to their tasks, so the rules stay small with thousands of tasks.
@@ -85,7 +95,7 @@ export function buildCss({ matched, settings, today, surface, isSchedule = false
   });
 
   if (!isSchedule) rules.push(...moved.map(([day, keys]) => sinceRule(chipSelector(keys), sinceLabel(day, today))));
-  if (late.length) rules.push(warningRule(chipSelector(late), surface));
+  rules.push(...late.map(([colour, keys]) => lateRule(chipSelector(keys), { colour, surface, isSchedule })));
   if (hidden.length) rules.push(`${chipSelector(hidden)}{display:none!important}`);
 
   return rules.join("\n");
