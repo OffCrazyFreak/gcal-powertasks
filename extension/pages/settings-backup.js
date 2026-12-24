@@ -1,3 +1,4 @@
+import { askToSendSettings } from "../shared/data-consent.js";
 import { dayKey } from "../shared/dates.js";
 import { exportSettings } from "../shared/settings-file.js";
 import { switchControl } from "../ui/controls.js";
@@ -31,7 +32,11 @@ function driveStatus({ syncDrive }, { at, error }) {
 export function backupSection({ settings, driveSync }, actions) {
   const sync = switchControl({
     id: "syncDrive", label: "Sync through Google Drive", isOn: settings.syncDrive,
-    onChange: (isOn) => (isOn ? actions.run("enableDriveSync") : actions.change({ syncDrive: false })),
+    onChange: async (isOn) => {
+      if (isOn && (await askToSendSettings())) return actions.run("enableDriveSync");
+
+      return actions.change({ syncDrive: false });
+    },
   });
   const file = element("input", {
     type: "file",

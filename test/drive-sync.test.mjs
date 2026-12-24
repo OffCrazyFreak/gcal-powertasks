@@ -24,7 +24,7 @@ globalThis.fetch = async (url, { method = "GET", body } = {}) => {
 beforeEach(() => {
   file = null;
   store = { settings: { syncDrive: true } };
-  globalThis.chrome = { storage: { local: area(store), session: area({ accessToken: "t", expiresAt: Date.now() + 100000 }) } };
+  globalThis.chrome = { permissions: { getAll: async () => ({}) }, storage: { local: area(store), session: area({ accessToken: "t", expiresAt: Date.now() + 100000 }) } };
 });
 
 const remote = (settings, savedAt) => JSON.stringify({ app: "gcal-powertasks", version: 1, settings: { ...DEFAULTS, ...settings }, savedAt });
@@ -67,4 +67,12 @@ test("turning sync on keeps the saved copy and this computer's colours", async (
 
   assert.equal(store.settings.style, "faded");
   assert.deepEqual(Object.keys(JSON.parse(file).settings.taskColours).sort(), ["a", "b"]);
+});
+
+test("nothing is sent when Firefox does not allow it", async () => {
+  chrome.permissions.getAll = async () => ({ data_collection: ["authenticationInfo"] });
+  await syncSettings();
+
+  assert.equal(file, null);
+  assert.match(store.driveSync.error, /does not allow/);
 });
