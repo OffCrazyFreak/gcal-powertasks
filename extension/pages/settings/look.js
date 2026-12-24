@@ -1,5 +1,6 @@
 import { CHOICES } from "../../shared/settings.js";
 import { choiceRow, subRows, toggleRow } from "./setting-row.js";
+import { nameDemo } from "./name-demo.js";
 import { preview } from "./preview.js";
 
 const TODAY = "2026-06-10";
@@ -15,10 +16,12 @@ export function lookSection(overview, actions) {
       toggle("fadeFinished", "Fade finished tasks", "Done tasks step back behind open ones"),
       toggle("strikeFinished", "Cross out finished names", "A line through the name of a done task"),
       toggle("showFirstDay", "Show where a task started", "A moved task gets ↩ and the day, such as ↩ Tue"),
-      choiceRow(overview, actions, "scrollNames", "Long names", "For names that do not fit", CHOICES.scrollNames,
-        { off: "Cut off", hover: "Scroll on hover", always: "Always scroll" }),
       toggle("singleTaskColours", "Own colour for a single task", "Pick it in the task’s details")),
+    subRows(settings.enabled,
+      choiceRow(overview, actions, "scrollNames", "Long names", "For names that do not fit", CHOICES.scrollNames,
+        { off: "Cut off", hover: "Scroll on hover", always: "Always scroll" })),
     toggle("nameTooltip", "Full name on hover", "A small label with the whole name of a cut-off task"),
+    nameDemo({ ...settings, scrollNames: settings.enabled ? settings.scrollNames : "off" }),
   ];
 }
 
