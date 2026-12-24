@@ -37,7 +37,8 @@ let drawn = "";
 let isPressed = false;
 
 // Nothing is rearranged under a drag.
-const rearrange = () => isPressed || reflow();
+// A removed extension has put Calendar's places back, and must not move them again.
+const rearrange = () => !chrome.runtime?.id || isPressed || reflow();
 
 const refresh = () => ask("refresh").catch(() => {});
 
@@ -109,6 +110,7 @@ function use(next) {
   data = next;
   byForm = indexTasks(next.tasks);
   byId = new Map(next.tasks.map((task) => [task.id, task]));
+  tooltips.update();
   render(true);
   unknown.rematch();
 }

@@ -14,7 +14,8 @@ function chipLook({ colour, done, faded, struck, style, surface }) {
   if (faded) {
     const background = mix(colour, surface, 0.16);
 
-    return { background, text: dimTextOn(background), line: mix(colour, surface, 0.5), extra: decoration };
+    // The text is dimmed here, so Calendar must not dim it a second time.
+    return { background, text: dimTextOn(background), line: mix(colour, surface, 0.5), extra: `${decoration}& span{opacity:1!important}` };
   }
   if (style === "solid") return { background: colour, text: textOn(colour), line: colour, extra: decoration };
 
@@ -44,7 +45,7 @@ const lateRed = (surface) => (strongestTextOn(surface) === "#ffffff" ? LATE.dark
 function lateRule(selector, { days, look, surface, isSchedule }) {
   const red = lateRed(surface);
 
-  if (isSchedule) return `${selector}{&${FILL},& ${FILL}{outline:2px solid ${red}!important;outline-offset:2px}}`;
+  if (isSchedule) return `${selector}{&${FILL},& ${FILL},&${LINE},& ${LINE}{outline:2px solid ${red}!important;outline-offset:2px}}`;
   // Around the whole entry, never half inside it.
   if (look === "outline") return `${selector}{outline:2px solid ${red}!important;border-radius:8px}`;
   if (look === "text") return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${days}d late";margin-left:auto;flex:none;padding:0 6px;font-size:11px;white-space:nowrap}}`;
