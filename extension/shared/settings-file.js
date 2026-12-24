@@ -1,4 +1,5 @@
 import { isColour } from "./colours.js";
+import { isPriority } from "./priority.js";
 import { CHOICES, DEFAULTS, isNumberFor, isRecord, normaliseSettings, NUMBERS } from "./settings.js";
 
 const APP = "gcal-powertasks";
@@ -22,6 +23,7 @@ function isValidField(field, value) {
   if (field in CHOICES) return CHOICES[field].includes(value);
   if (field in NUMBERS) return isNumberFor(field, value);
   if (field === "taskColours") return isRecord(value) && Object.values(value).every(isColour);
+  if (field === "priorities") return isRecord(value) && Object.values(value).every(isPriority);
   if (field !== "lists") return typeof value === "boolean";
 
   return isRecord(value) && Object.values(value).every((list) => isColour(list?.colour) && typeof list.shown === "boolean");

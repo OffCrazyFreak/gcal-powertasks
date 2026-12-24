@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>New task</title>
+  <link rel="stylesheet" href="../ui/theme.css">
+  <link rel="stylesheet" href="add.css">
+</head>
+<body>
+  <form id="add">
+    <h1>New task</h1>
+    <label>Title <input name="title" required maxlength="1024" autofocus></label>
+    <label>Notes <textarea name="notes" rows="4" maxlength="7000"></textarea></label>
+    <label class="check" hidden><input type="checkbox" name="link" checked> <span>Add the page link to the notes</span></label>
+    <div class="two">
+      <label>List <select name="list"></select></label>
+      <label>Date <input type="date" name="day"></label>
+    </div>
+    <label>Priority <select name="priority"><option value="">None</option></select></label>
+    <p role="alert" class="problem" hidden></p>
+    <button type="submit" class="tonal">Add task</button>
+  </form>
+  <script type="module" src="add.js"></script>
+</body>
+</html>

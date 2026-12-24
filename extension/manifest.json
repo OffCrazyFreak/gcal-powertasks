@@ -13,7 +13,9 @@
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqO0BipJilyHNtFGUJYr0iMG7hBBR4BY8DQpN80D91WdKw1UIRr52fuIqepLrbxzY3PjZ3X6ActtPYDCQgsXB9qhULrcpIN/higcjBBdVAOaL+orTiV45uhZ/rBkGFM6ExNFlI3x4bgaTWJpRlKZscg5azKlaNIMKgUKhNJ29kF2OZUqYSKb64aBvDalrW9JPGEloKwEgoX5mq6hOtdF/jhvBa3F+0HcBPVZNNBux89Kl9NFIKrGfexpneAxihoFJTEvEwEKkmXXwGNgFUxJQxiWrQYqvZrkwlVekuxFlzxDKLehTxejgTNyIpkEg2lsB0jBBrHop+QlFxaKao9p0CQIDAQAB",
   "permissions": [
     "alarms",
+    "contextMenus",
     "identity",
+    "sidePanel",
     "storage"
   ],
   "host_permissions": [
@@ -62,6 +64,14 @@
       "128": "icons/icon-128.png"
     }
   },
+  "side_panel": {
+    "default_path": "pages/popup.html?panel"
+  },
+  "sidebar_action": {
+    "default_title": "PowerTasks",
+    "default_panel": "pages/popup.html?panel",
+    "open_at_install": false
+  },
   "options_ui": {
     "page": "pages/settings.html",
     "open_in_tab": true
@@ -96,7 +106,8 @@
           "websiteContent"
         ],
         "optional": [
-          "technicalAndInteraction"
+          "technicalAndInteraction",
+          "browsingActivity"
         ]
       }
     }

@@ -24,6 +24,16 @@ const PAGE_CSS = `
 .powertasks-row>button{display:grid;grid-template-columns:20px auto;column-gap:20px;align-items:center;min-height:32px;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .powertasks-row>button i{width:16px;height:16px;border-radius:50%;justify-self:center}
 .powertasks-row .powertasks-menu{margin-left:40px}
+.powertasks-fields{margin:8px 0 4px 40px;display:grid;gap:6px}
+.powertasks-fields p{margin:0;font-weight:500}
+.powertasks-fields p[role="alert"]{font-weight:400;color:#d1242f}
+.powertasks-levels{display:flex;flex-wrap:wrap;gap:4px}
+.powertasks-levels button{display:flex;align-items:center;gap:4px;border:1px solid #8886;border-radius:16px;padding:2px 8px;background:none;color:inherit;font:12px/18px "Google Sans",Roboto,system-ui,sans-serif;cursor:pointer}
+.powertasks-levels button[aria-pressed="true"]{background:#c2e7ff;border-color:#c2e7ff;color:#001d35}
+.powertasks-levels img{width:16px;height:13px}
+.powertasks-fields label{display:flex;align-items:center;gap:8px}
+.powertasks-fields input{font:inherit;color:inherit;background:none;border:1px solid #8886;border-radius:8px;padding:2px 8px}
+#powertasks-move{margin:0 12px;border:0;border-radius:20px;padding:6px 14px;background:#fce8e6;color:#8c1d18;font:500 14px/20px "Google Sans",Roboto,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 `;
 
 export function createStyle(id, css = "") {

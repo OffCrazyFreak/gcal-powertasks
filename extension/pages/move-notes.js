@@ -48,7 +48,7 @@ export function createMoveNotes({ draw, actions }) {
     draw();
   };
 
-  function render() {
+  function render({ isListed = false } = {}) {
     if (isBusy) return [note("Working…", [])];
 
     const { lastMove, preview } = state ?? {};
@@ -60,7 +60,7 @@ export function createMoveNotes({ draw, actions }) {
 
       notes.push(note(`Moved ${count(lastMove.moves.length)} to today at ${time}`, [["Undo", () => run("undoMove")]]));
     }
-    if (preview?.moves.length) {
+    if (preview?.moves.length && !isListed) {
       const isOpen = opened === "moves";
 
       notes.push(note(`${count(preview.moves.length)} unfinished from earlier days`,

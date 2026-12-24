@@ -1,36 +1,27 @@
+import { dayKey } from "../shared/dates.js";
 import { ask } from "../shared/messages.js";
 import { redraw, switchControl } from "../ui/controls.js";
 import { termsLine } from "../ui/terms-line.js";
 import { element } from "../ui/dom.js";
 import { createActions } from "./actions.js";
 import { readCalendarStatus } from "./calendar-status.js";
-import { eyeIcon } from "./eye-icon.js";
 import { latestOnly } from "./latest.js";
 import { createMoveNotes } from "./move-notes.js";
+import { listsView } from "./views/lists.js";
+import { panelButton } from "./views/panel-button.js";
+import { createSelectView } from "./views/select.js";
+import { searchView, todayView } from "./views/today.js";
 
+const TABS = { today: "Today", lists: "Lists", select: "Select" };
+const isPanel = new URLSearchParams(location.search).has("panel");
 const root = document.getElementById("popup");
 let error = "";
+let tab = "today";
+let query = "";
 
 const actions = createActions({ draw, showError: (message) => { error = message; } });
 const moveNotes = createMoveNotes({ draw, actions });
-
-function listRow(list, settings) {
-  const { colour, shown } = settings.lists[list.id] ?? { shown: true };
-  const dot = element("i", { class: "dot" });
-  const eye = element("button", {
-    type: "button",
-    class: "eye",
-    "data-focus": `eye-${list.id}`,
-    "aria-label": `Show ${list.title}`,
-    "aria-pressed": String(shown),
-    onclick: () => actions.changeList(list.id, { shown: !shown }),
-  }, eyeIcon(shown));
-
-  dot.style.background = colour ?? "";
-
-  return element("li", { class: shown ? "" : "off" }, dot, element("b", { text: list.title }),
-    element("span", { class: "dim", text: `${list.open} open` }), eye);
-}
+const select = createSelectView({ draw });
 
 function note(text, label, onclick, kind = "") {
   return element("div", { class: `note ${kind}`, role: "status" }, element("p", { text }),
@@ -76,15 +67,55 @@ function progressLine({ today, week }, { dailyGoal }) {
   return element("p", { class: "progress dim", text });
 }
 
-function show([{ settings, lists, sync, isConnected, isAccessRemoved, progress }, page, isAllowed]) {
+function searchBox() {
+  return element("input", {
+    type: "search", class: "search", "data-focus": "search", placeholder: "Search all tasks", "aria-label": "Search all tasks",
+    value: query,
+    oninput: (event) => {
+      query = event.target.value;
+      draw();
+    },
+  });
+}
+
+function tabs() {
+  return element("nav", {}, ...Object.entries(TABS).map(([name, label]) => element("button", {
+    type: "button", "data-focus": `tab-${name}`, "aria-current": String(tab === name), text: label,
+    onclick: () => {
+      tab = name;
+      draw();
+    },
+  })));
+}
+
+async function addTask() {
+  await chrome.storage.session.remove("draft");
+  await chrome.windows.create({ url: chrome.runtime.getURL("pages/add.html"), type: "popup", width: 400, height: 600 });
+}
+
+function body(overview, views) {
+  const data = { ...views, lists: overview.lists, today: dayKey(new Date()) };
+
+  if (tab === "select") return [select.render(data, query)];
+  if (query.trim()) return [searchView(data, query)];
+  if (tab === "today") return [todayView(data, { onMoveAll: () => actions.run("moveNow").then(moveNotes.load), onAdd: addTask })];
+
+  return [listsView(overview.lists, overview.settings, actions),
+    !overview.lists.length && !overview.sync.error && element("p", { class: "empty dim", text: "No task lists yet" }),
+    overview.settings.showProgress && progressLine(overview.progress, overview.settings)];
+}
+
+function show([overview, views, page, isAllowed]) {
+  const { settings, sync, isConnected, isAccessRemoved } = overview;
   const problem = error || sync.error;
 
   redraw(root,
     element("header", {}, element("h1", { text: "PowerTasks" }),
-      switchControl({ id: "enabled", label: "Task colours", isOn: settings.enabled, onChange: (enabled) => actions.change({ enabled }) })),
-    element("ul", {}, ...lists.map((list) => listRow(list, settings))),
-    isConnected && !lists.length && !problem && element("p", { class: "empty dim", text: "No task lists yet" }),
-    isConnected && settings.showProgress && progressLine(progress, settings),
+      element("div", {}, !isPanel && panelButton(),
+        switchControl({ id: "enabled", label: "Task colours", isOn: settings.enabled, onChange: (enabled) => actions.change({ enabled }) }))),
+    isConnected && searchBox(),
+    isConnected && tabs(),
+    ...(isConnected ? body(overview, views) : []),
     peek(settings),
     !isAllowed && note("Allow PowerTasks to work on Google Calendar.", "Allow", async () => {
       await chrome.permissions.request(CALENDAR);
@@ -94,13 +125,14 @@ function show([{ settings, lists, sync, isConnected, isAccessRemoved, progress }
     !isConnected && termsLine(),
     isConnected && problem && note(problem, "Try again", () => actions.run("refreshAll"), "warning"),
     !isConnected && error && note(error, "", null, "warning"),
-    ...(isConnected ? moveNotes.render() : []),
+    // The Today tab lists late tasks itself, so only Undo and what stayed are added there.
+    ...(isConnected ? moveNotes.render({ isListed: tab === "today" }) : []),
     page?.warning && warningNote(page),
     footer(page, settings.enabled));
 }
 
 function read() {
-  return Promise.all([ask("readOverview"), readCalendarStatus({ active: true, currentWindow: true }),
+  return Promise.all([ask("readOverview"), ask("readTaskViews"), readCalendarStatus({ active: true, currentWindow: true }),
     chrome.permissions.contains(CALENDAR)]);
 }
 
@@ -111,6 +143,7 @@ function draw() {
 
 const redrawLatest = latestOnly(read, show);
 
+document.documentElement.classList.toggle("panel", isPanel);
 draw();
 moveNotes.load();
 // Tasks ticked off elsewhere since the last read should count too.

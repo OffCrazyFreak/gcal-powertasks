@@ -2,6 +2,7 @@ import { idForms } from "../shared/calendar-format.js";
 import { dayKey, firstDayOf } from "../shared/dates.js";
 import { summarise } from "../shared/progress.js";
 import { addNewLists, applyPatch, LOCAL_ONLY, normaliseSettings } from "../shared/settings.js";
+import { countMovable } from "../shared/task-groups.js";
 
 let lastWrite = Promise.resolve();
 
@@ -57,7 +58,10 @@ export async function adoptSettings({ settings: remote, fields }, { savedAt, sin
     const next = { ...settings, ...Object.fromEntries(taken), lists: { ...settings.lists, ...remote.lists } };
 
     // Turning sync on must not lose colours picked on this computer.
-    if (keepColours) next.taskColours = { ...settings.taskColours, ...remote.taskColours };
+    if (keepColours) {
+      next.taskColours = { ...settings.taskColours, ...remote.taskColours };
+      next.priorities = { ...settings.priorities, ...remote.priorities };
+    }
 
     return normaliseSettings(next);
   });
@@ -115,4 +119,19 @@ export async function readOverview() {
     lists: lists.map(({ id, title }) => ({ id, title, open: open.filter(({ list }) => list === id).length })),
     progress: summarise(Object.values(tasks), dayKey(new Date())),
   };
+}
+
+// Titles go only to the extension's own pages.
+export async function readTaskViews() {
+  const [{ tasks }, settings] = await Promise.all([readCache(), readSettings()]);
+
+  return { settings, tasks: Object.entries(tasks).map(([id, { list, title, due, deadline, done }]) => ({ id, list, title, due, deadline, done })) };
+}
+
+export async function readLate() {
+  const [{ tasks }, settings, { lastMove }] = await Promise.all([readCache(), readSettings(), chrome.storage.local.get("lastMove")]);
+  const today = dayKey(new Date());
+
+  // What a move left behind today, it left on purpose.
+  return lastMove?.today === today ? 0 : countMovable(Object.values(tasks), settings, today);
 }

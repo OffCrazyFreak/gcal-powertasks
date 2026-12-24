@@ -41,8 +41,12 @@ def main():
     chromium = {key: value for key, value in manifest.items() if key != "key"}
     # Edge's store refuses Firefox's "background.scripts".
     chromium["background"] = {key: value for key, value in manifest["background"].items() if key != "scripts"}
+    del chromium["sidebar_action"]
+    # Firefox has its sidebar instead of a side panel, and warns about the other's keys.
+    firefox = {key: value for key, value in manifest.items() if key != "side_panel"}
+    firefox["permissions"] = [name for name in manifest["permissions"] if name != "sidePanel"]
     build("chrome", chromium)
-    build("firefox", manifest)
+    build("firefox", firefox)
 
 
 main()

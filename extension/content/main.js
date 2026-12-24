@@ -7,6 +7,7 @@ import { retry } from "../shared/retry.js";
 import { indexTasks, resolveChips, taskForChip } from "../shared/task-index.js";
 import { warningFor } from "../shared/warning.js";
 import { createDetailsPopup } from "./details-popup.js";
+import { createMoveButton } from "./move-button.js";
 import { keepEventEnd } from "./keep-end.js";
 import { createNameScroll } from "./name-scroll.js";
 import { createNameTooltip } from "./name-tooltip.js";
@@ -44,7 +45,14 @@ const refresh = () => ask("refresh").catch(() => {});
 
 const updatePopup = createDetailsPopup({
   onPick: (taskId, colour) => ask("setTaskColour", { taskId, colour }).catch(() => {}),
+  onPriority: (id, priority) => ask("setPriority", { id, priority }).catch(() => {}),
+  onDeadline: (id, day) => ask("setDeadline", { id, day }),
   onClose: refresh,
+});
+
+const moveButton = createMoveButton({
+  countLate: () => (data?.settings.enabled ? ask("readLate") : Promise.resolve(0)),
+  move: () => ask("moveNow"),
 });
 
 function render(isForced = false) {
@@ -52,6 +60,7 @@ function render(isForced = false) {
 
   // Events come and go without changing the tasks on the page, so this runs on every change.
   markPastEvents(data.settings);
+  moveButton.draw();
 
   const chips = readChips();
   const { pathname } = location;
@@ -112,6 +121,7 @@ function use(next) {
   byId = new Map(next.tasks.map((task) => [task.id, task]));
   tooltips.update();
   render(true);
+  moveButton.update();
   unknown.rematch();
 }
 

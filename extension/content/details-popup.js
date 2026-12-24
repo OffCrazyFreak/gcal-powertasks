@@ -2,6 +2,7 @@ import { CHIP_KEY_ATTRIBUTE, DETAILS_MARK, parseChipKey, EVENT_CHIP, QUESTION_FI
 import { colourFor } from "../shared/settings.js";
 import { createColourMenu } from "../ui/colour-menu.js";
 import { element } from "../ui/dom.js";
+import { taskFields } from "./task-fields.js";
 
 const ROW = "powertasks-row";
 const CLICK_AGE = 5000;
@@ -38,7 +39,7 @@ function forgetAll() {
   document.querySelectorAll(`[${DETAILS_MARK}]`).forEach(forget);
 }
 
-function buildRow(task, colour, onPick) {
+function colourPicker(task, colour, onPick) {
   const dot = element("i");
   const menu = createColourMenu({ id: "details", value: colour, resetLabel: "Use the list colour", onPick: (next) => onPick(task.id, next) });
   const toggle = element("button", {
@@ -53,10 +54,22 @@ function buildRow(task, colour, onPick) {
   dot.style.background = colour ?? "";
   menu.hidden = true;
 
-  return element("div", { class: ROW, "data-task": `${task.id} ${colour}` }, toggle, menu);
+  return [toggle, menu];
 }
 
-export function createDetailsPopup({ onPick, onClose }) {
+function buildRow(task, settings, handlers, signature) {
+  const colour = colourFor(task, settings);
+  const row = element("div", { class: ROW, "data-task": signature },
+    taskFields(task, settings.priorities[task.id], handlers),
+    ...(settings.singleTaskColours ? colourPicker(task, colour, handlers.onPick) : []));
+
+  // Calendar's own shortcuts must not take what is typed here; Escape still closes the box.
+  row.onkeydown = (event) => event.key !== "Escape" && event.stopPropagation();
+
+  return row;
+}
+
+export function createDetailsPopup({ onPick, onPriority, onDeadline, onClose }) {
   let clicked = null;
   let openCount = 0;
 
@@ -103,19 +116,20 @@ export function createDetailsPopup({ onPick, onClose }) {
       const task = findTask(key) ?? findTask(null, dialog.getAttribute(DETAILS_MARK));
       const row = dialog.querySelector(`.${ROW}`);
 
-      if (!task || !settings.enabled || !settings.singleTaskColours) {
+      if (!task || !settings.enabled) {
         row?.remove();
         continue;
       }
 
-      const colour = colourFor(task, settings);
+      const colour = settings.singleTaskColours ? colourFor(task, settings) : "";
+      const signature = [task.id, colour, settings.priorities[task.id], task.deadline].join(" ");
 
       count += 1;
       dialog.setAttribute(DETAILS_MARK, task.id);
-      if (row?.dataset.task === `${task.id} ${colour}`) continue;
+      if (row?.dataset.task === signature) continue;
 
       const focused = row?.contains(document.activeElement);
-      const next = buildRow(task, colour, onPick);
+      const next = buildRow(task, settings, { onPick, onPriority, onDeadline }, signature);
 
       row?.remove();
       insertIntoCard(dialog, next);

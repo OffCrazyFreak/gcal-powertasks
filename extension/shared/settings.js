@@ -1,4 +1,5 @@
 import { isColour, PALETTE } from "./colours.js";
+import { isPriority } from "./priority.js";
 
 export const STYLES = ["solid", "faded", "outline"];
 export const CHOICES = { style: STYLES, lateStyle: ["tag", "text", "outline"], scrollNames: ["off", "hover", "always"], repeating: ["missed", "series", "off"] };
@@ -38,6 +39,7 @@ export const DEFAULTS = {
   maxAge: 30,
   lists: {},
   taskColours: {},
+  priorities: {},
 };
 
 // These describe this computer, so Drive never carries them to another.
@@ -79,6 +81,7 @@ export function normaliseSettings(raw) {
     // Lists move by default, so only an opt-out is kept.
     lists: pickValid(source.lists, isList, ({ colour, shown, move }) => ({ colour, shown, ...(move === false && { move }) })),
     taskColours: pickValid(source.taskColours, isColour, (colour) => colour),
+    priorities: pickValid(source.priorities, isPriority, (priority) => priority),
   };
 }
 
@@ -90,6 +93,7 @@ export function applyPatch(settings, patch) {
     ...patch,
     lists: { ...settings.lists, ...Object.fromEntries(lists) },
     taskColours: { ...settings.taskColours, ...patch.taskColours },
+    priorities: { ...settings.priorities, ...patch.priorities },
   });
 }
 
