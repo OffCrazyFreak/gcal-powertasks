@@ -4,7 +4,7 @@ import { DEFAULTS, isMaxAge, isRecord, normaliseSettings, STYLES } from "./setti
 const APP = "gcal-powertasks";
 const VERSION = 1;
 // Added after the first export format, so older files may leave them out.
-const LATER = ["showFirstDay", "autoMove", "maxAge"];
+const LATER = ["showFirstDay", "autoMove", "maxAge", "hideDone", "hidePast"];
 
 export function exportSettings(settings) {
   return JSON.stringify({ app: APP, version: VERSION, settings }, null, 2);

@@ -3,6 +3,7 @@ export const CHIP_KEY_ATTRIBUTE = "data-eventid";
 export const EVENT_CHIP = "[data-eventchip]";
 export const CHIP = `:is(${EVENT_CHIP}, ${EVENT_CHIP} [${CHIP_KEY_ATTRIBUTE}])`;
 export const DETAILS_MARK = "data-powertasks-details";
+export const PAST_MARK = "data-powertasks-past";
 // The shown view's key is in capitals, unlike the entries of the view menu.
 export const MONTH_VIEW = '[data-viewkey^="MONTH"]';
 // Schedule and search results list entries in rows grouped by date.
@@ -98,4 +99,48 @@ export function viewedDay(pathname, today) {
   const date = year ? [year, month.padStart(2, "0"), day.padStart(2, "0")].join("-") : today;
 
   return { view, date };
+}
+
+// Everything with a chip that is not a task: events, birthdays and the like.
+export const isEventKey = (key) => Boolean(key) && !key.startsWith(TASK_PREFIX) && !key.startsWith(BLOCK_PREFIX);
+
+// Calendar numbers its day cells as (year - 1970) * 512 + month * 32 + day.
+export function dayFromKey(dateKey) {
+  const key = Number(dateKey);
+  const parts = [1970 + Math.floor(key / 512), Math.floor((key % 512) / 32), key % 32];
+
+  return parts.map((part) => String(part).padStart(2, "0")).join("-");
+}
+
+const CLOCK = /(\d{1,2})(?::(\d{2}))?(?:\s?([ap])\.?m(?![a-z])\.?)?/.source;
+const TIME_RANGE = new RegExp(`${CLOCK}\\s*(?:–|-|to)\\s*${CLOCK}`, "i");
+
+function toMinutes(hour, minute = "0", half) {
+  const hours = half ? (Number(hour) % 12) + (half.toLowerCase() === "p" ? 12 : 0) : Number(hour);
+
+  return hours * 60 + Number(minute);
+}
+
+// The end of "16:00 to 18:00" or "4 – 5:30pm" in minutes, or nothing when a single time or none is given.
+export function endMinutes(text) {
+  const range = text.match(TIME_RANGE);
+
+  if (!range) return null;
+
+  const [, fromHour, fromMinute, fromHalf, hour, minute, half] = range;
+
+  // "Shifts 8-10" in a title is not a time.
+  if (!minute && !half) return null;
+
+  const ends = toMinutes(hour, minute, half);
+
+  // Past midnight, it ends tomorrow.
+  return ends < toMinutes(fromHour, fromMinute, fromHalf ?? half) ? ends + 24 * 60 : ends;
+}
+
+// An event of an earlier day is over; one of today only once its end time has passed.
+export function isOver({ day, ends }, { today, minutes }) {
+  if (day !== today) return day < today;
+
+  return ends !== null && ends <= minutes;
 }

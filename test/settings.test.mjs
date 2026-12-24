@@ -26,7 +26,7 @@ test("settings saved by an earlier version still load unchanged", () => {
     style: "outline", maxAge: 14, lists: { a: { colour: "#4285f4", shown: true, move: false } }, taskColours: { t: "#d50000" },
   };
 
-  assert.deepEqual(normaliseSettings(saved), saved);
+  assert.deepEqual(normaliseSettings(saved), { ...saved, hideDone: false, hidePast: false });
 });
 
 test("a patch changes one list field and removes a task colour with null", () => {

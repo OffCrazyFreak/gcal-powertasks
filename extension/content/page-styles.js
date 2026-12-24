@@ -1,6 +1,7 @@
 import { COLOUR_MENU_CSS } from "../ui/colour-menu.js";
 
 const PAGE_CSS = `
+[data-powertasks-past]{display:none!important}
 .powertasks-toast{position:fixed;left:16px;bottom:16px;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:8px;
   max-width:420px;padding:12px 16px;border-radius:12px;background:#303134;color:#e8eaed;box-shadow:0 4px 12px #0006;
   font:14px/20px "Google Sans",Roboto,system-ui,sans-serif}
