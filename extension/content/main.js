@@ -10,7 +10,7 @@ import { createDetailsPopup } from "./details-popup.js";
 import { keepEventEnd } from "./keep-end.js";
 import { createNameScroll } from "./name-scroll.js";
 import { createNameTooltip } from "./name-tooltip.js";
-import { isPaintable, isScheduleChip, readChips } from "./page-chips.js";
+import { isPaintable, isScheduleChip, namedChips, readChips } from "./page-chips.js";
 import { surfaceColour } from "../ui/surface.js";
 import { addPageStyles, createStyle } from "./page-styles.js";
 import { markPastEvents } from "./past-events.js";
@@ -60,7 +60,7 @@ function render(isForced = false) {
 
   updatePopup({ settings: data.settings, findTask: (key, id) => (id ? byId.get(id) : taskForChip(key, byForm) ?? byId.get(unknown.byTitle.get(key)?.id)) });
   // Calendar can redraw a task without changing what is on the page.
-  names.update(chips.filter(({ key }) => page.matched.has(key)));
+  names.update(namedChips(chips, page.matched));
   if (!isForced && signature === drawn) return rearrange();
   drawn = signature;
 
@@ -77,7 +77,7 @@ function render(isForced = false) {
   if (colours.textContent !== css) colours.textContent = css;
   // After the styles, which decide what is hidden.
   rearrange();
-  names.update(chips.filter(({ key }) => matched.has(key)));
+  names.update(namedChips(chips, matched));
   page = { chips, matched, lost, fromTitles, view, isSchedule };
   if (data.isRead) unknown.add(unmatched);
   const found = chips.filter(({ key }) => matched.has(key));
