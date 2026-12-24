@@ -2,7 +2,7 @@ import { isColour, PALETTE } from "./colours.js";
 
 export const STYLES = ["solid", "faded", "outline"];
 
-const FLAGS = ["enabled", "fadeFinished", "deadlineWarning", "singleTaskColours", "showFirstDay", "autoMove", "hideDone", "hidePast"];
+const FLAGS = ["enabled", "fadeFinished", "deadlineWarning", "singleTaskColours", "showFirstDay", "autoMove", "hideDone", "hidePast", "moveDeadline", "keepEventEnd"];
 // Calendar's own event colours, ordered so neighbouring lists stand apart; later lists take the rest of the palette.
 const FIRST_COLOURS = ["#4285f4", "#0b8043", "#f4511e", "#8e24aa", "#f6bf26", "#039be5", "#e67c73", "#616161"];
 const LIST_COLOURS = [...FIRST_COLOURS, ...PALETTE.map(({ colour }) => colour).filter((colour) => !FIRST_COLOURS.includes(colour))];
@@ -17,6 +17,8 @@ export const DEFAULTS = {
   singleTaskColours: true,
   showFirstDay: true,
   autoMove: false,
+  moveDeadline: false,
+  keepEventEnd: false,
   maxAge: 30,
   lists: {},
   taskColours: {},

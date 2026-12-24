@@ -7,6 +7,7 @@ import { retry } from "../shared/retry.js";
 import { indexTasks, resolveChips, taskForChip } from "../shared/task-index.js";
 import { warningFor } from "../shared/warning.js";
 import { createDetailsPopup } from "./details-popup.js";
+import { keepEventEnd } from "./keep-end.js";
 import { isPaintable, isScheduleChip, readChips } from "./page-chips.js";
 import { surfaceColour } from "../ui/surface.js";
 import { addPageStyles, createStyle } from "./page-styles.js";
@@ -101,6 +102,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
 
 async function start() {
   addPageStyles();
+  keepEventEnd({ isWanted: () => Boolean(chrome.runtime?.id && data?.settings.keepEventEnd) });
 
   const first = await retry(() => ask("readPageData"), { isAlive: () => Boolean(chrome.runtime?.id) });
 

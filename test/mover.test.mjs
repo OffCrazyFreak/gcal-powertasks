@@ -32,6 +32,7 @@ function answer(name, args) {
   if (failing === task.id || failing === "all") return null;
   if (name === "update_task") {
     task.scheduledDate = args.scheduledDate;
+    if (args.deadlineDate) task.deadlineDate = args.deadlineDate;
     if (isTimeLost) delete task.scheduledTime;
     if (isAnswerLost) return null;
     if (isRevokedMidRun) session.expiresAt = 0;
@@ -183,4 +184,19 @@ test("Undo stops at the first lost time and keeps the rest", async () => {
 
   assert.deepEqual(store.lastMove.moves.map(({ id }) => id), ["b"]);
   assert.equal(tasks[1].scheduledDate, today);
+});
+
+test("the deadline moves with its task only when asked, and Undo puts it back", async () => {
+  const deadline = shiftDay(today, 1);
+
+  tasks = [{ ...tasks[0], deadlineDate: deadline }];
+  await moveNow();
+  assert.equal(tasks[0].deadlineDate, deadline);
+  await undoMove();
+
+  store.settings.moveDeadline = true;
+  await moveNow();
+  assert.equal(tasks[0].deadlineDate, shiftDay(today, 2));
+  await undoMove();
+  assert.equal(tasks[0].deadlineDate, deadline);
 });

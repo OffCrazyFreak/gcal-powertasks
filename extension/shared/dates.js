@@ -12,6 +12,10 @@ export function shiftDay(day, by) {
   return date.toISOString().slice(0, 10);
 }
 
+export function daysBetween(from, to) {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / (24 * 60 * 60 * 1000));
+}
+
 // "since Tue" within a week, "since 3 Dec" further back.
 export function sinceLabel(day, today) {
   const format = day > shiftDay(today, -7) ? { weekday: "short" } : { day: "numeric", month: "short" };

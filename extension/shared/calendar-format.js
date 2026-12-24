@@ -3,6 +3,8 @@ export const CHIP_KEY_ATTRIBUTE = "data-eventid";
 export const EVENT_CHIP = "[data-eventchip]";
 export const CHIP = `:is(${EVENT_CHIP}, ${EVENT_CHIP} [${CHIP_KEY_ATTRIBUTE}])`;
 export const DETAILS_MARK = "data-powertasks-details";
+// The start and end fields of the full event editor.
+export const EDITOR_FIELDS = { startDate: "#xStDaIn", startTime: "#xStTiIn", endDate: "#xEnDaIn", endTime: "#xEnTiIn" };
 export const PAST_MARK = "data-powertasks-past";
 // The shown view's key is in capitals, unlike the entries of the view menu.
 export const MONTH_VIEW = '[data-viewkey^="MONTH"]';

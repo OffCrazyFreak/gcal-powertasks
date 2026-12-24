@@ -20,7 +20,7 @@ test("the window is the last days before today", () => {
 test("tasks move from both kinds of list id and keep their time", () => {
   const [work, other] = plan([{ ...task, scheduledTime: "06:00:00" }, { ...task, id: "u", taskListId: "~default" }]);
 
-  assert.deepEqual(work, { id: "t", webId: "web1", list: restId("abc"), title: "Call", from: "2026-01-01", time: "06:00:00" });
+  assert.deepEqual(work, { id: "t", webId: "web1", list: restId("abc"), title: "Call", from: "2026-01-01", time: "06:00:00", deadline: "" });
   assert.equal(other.list, restId("0:0"));
 });
 

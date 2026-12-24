@@ -1,4 +1,4 @@
-import { dayKey, firstDayOf } from "../shared/dates.js";
+import { dayKey, daysBetween, firstDayOf, shiftDay } from "../shared/dates.js";
 import { forgetIfRevoked } from "./auth.js";
 import { checkInterrupted, checkTime, expectTime, forgetCheck, readTask, setDay } from "./move-checks.js";
 import { readMoves } from "./move-read.js";
@@ -16,12 +16,18 @@ async function startBatch(today, older) {
   const { lastMove } = await chrome.storage.local.get("lastMove");
   const moves = lastMove?.today === today ? lastMove.moves : [];
 
-  return { at: Date.now(), today, moves: [...moves], older };
+  const { moveDeadline } = await readSettings();
+
+  return { at: Date.now(), today, moves: [...moves], older, moveDeadline };
 }
 
 // Saved before the change, because the worker can be stopped at any moment.
 async function record(batch, task) {
-  if (!batch.moves.some(({ id }) => id === task.id)) batch.moves.push(task);
+  const earlier = batch.moves.find(({ id }) => id === task.id);
+
+  // A second move keeps where the first began, and remembers what it set last.
+  if (earlier) earlier.movedDeadline = task.movedDeadline;
+  else batch.moves.push(task);
   await chrome.storage.local.set({ lastMove: batch });
 }
 
@@ -51,11 +57,20 @@ async function movedDespite(batch, task, error) {
   throw error;
 }
 
+// The deadline keeps its distance from the planned day.
+function shiftedDeadline({ today, moveDeadline }, { from, deadline }) {
+  return moveDeadline && deadline ? shiftDay(deadline, daysBetween(from, today)) : "";
+}
+
 async function moveOne(batch, task) {
+  const movedDeadline = shiftedDeadline(batch, task);
+
+  // Undo puts back only what the move changed.
+  task.movedDeadline = movedDeadline;
   await record(batch, task);
   await expectTime(task);
 
-  const changed = await setDay(task.id, batch.today).catch((error) => movedDespite(batch, task, error));
+  const changed = await setDay(task.id, batch.today, movedDeadline).catch((error) => movedDespite(batch, task, error));
 
   await forgetCheck(task.id);
   await checkTime(task, changed);

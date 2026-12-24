@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Switches to move a task's deadline along with it, and to keep an event's end when its start changes, both off at first.
 - Switches to hide finished tasks and past events, both off at first.
 - A task past its deadline looks like Calendar's "Due:" entry, with its list colour on the left edge, in Schedule view too.
 - Task style shows example tasks that change as you choose.
