@@ -24,6 +24,7 @@ It is a browser extension with no dependencies and no build step, plus a small s
 - Hides finished tasks or past events, if switched on.
 - If switched on, shifts a moved task's deadline by the same days, and keeps an event's end when you change its start.
 - Counts finished tasks, with a 12-week chart and an optional daily goal.
+- Syncs settings between browsers through a hidden folder in your Google Drive, if switched on.
 - Exports and imports settings as a file.
 - Disconnect in the settings takes back its Google access and deletes the saved tasks.
 

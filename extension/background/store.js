@@ -1,7 +1,7 @@
 import { idForms } from "../shared/calendar-format.js";
 import { dayKey, firstDayOf } from "../shared/dates.js";
 import { summarise } from "../shared/progress.js";
-import { addNewLists, applyPatch, normaliseSettings } from "../shared/settings.js";
+import { addNewLists, applyPatch, LOCAL_ONLY, normaliseSettings } from "../shared/settings.js";
 
 let lastWrite = Promise.resolve();
 
@@ -24,12 +24,27 @@ export async function readSettings() {
   return normaliseSettings(settings);
 }
 
-export function updateSettings(patch) {
-  return changeSettings((settings) => applyPatch(settings, patch));
+// Stamped only for a person's own changes, so a fresh install never overwrites the copy in Drive.
+const stamp = () => chrome.storage.local.set({ settingsSavedAt: Date.now() });
+
+export async function updateSettings(patch) {
+  await changeSettings((settings) => applyPatch(settings, patch));
+  if (Object.keys(patch).some((field) => !LOCAL_ONLY.includes(field))) await stamp();
 }
 
-export function replaceSettings(next, lists) {
-  return changeSettings(() => addNewLists(next, lists));
+export async function replaceSettings(next, lists) {
+  await changeSettings(() => addNewLists(next, lists));
+  await stamp();
+}
+
+// Takes settings saved elsewhere; lists that copy does not know keep their place here.
+export async function adoptSettings(remote, savedAt) {
+  await changeSettings((settings) => normaliseSettings({
+    ...remote,
+    ...Object.fromEntries(LOCAL_ONLY.map((field) => [field, settings[field]])),
+    lists: { ...settings.lists, ...remote.lists },
+  }));
+  await chrome.storage.local.set({ settingsSavedAt: savedAt });
 }
 
 export function rememberLists(lists) {
@@ -67,16 +82,17 @@ export async function readPageData() {
 }
 
 export async function readOverview() {
-  const [{ lists, tasks, sync }, settings, { refreshToken, isAccessRemoved }] = await Promise.all([
+  const [{ lists, tasks, sync }, settings, { refreshToken, isAccessRemoved, driveSync = {} }] = await Promise.all([
     readCache(),
     readSettings(),
-    chrome.storage.local.get(["refreshToken", "isAccessRemoved"]),
+    chrome.storage.local.get(["refreshToken", "isAccessRemoved", "driveSync"]),
   ]);
   const open = Object.values(tasks).filter((task) => !task.done);
 
   return {
     settings,
     sync,
+    driveSync,
     isConnected: Boolean(refreshToken),
     isAccessRemoved: Boolean(isAccessRemoved),
     lists: lists.map(({ id, title }) => ({ id, title, open: open.filter(({ list }) => list === id).length })),

@@ -1,5 +1,6 @@
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
-const SCOPE = "https://www.googleapis.com/auth/tasks";
+const TASKS_SCOPE = "https://www.googleapis.com/auth/tasks";
+export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
 
 export function base64Url(bytes) {
   return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
@@ -15,14 +16,15 @@ export async function challengeFor(verifier) {
   return base64Url(new Uint8Array(digest));
 }
 
-export function buildAuthUrl({ clientId, redirectUri, challenge, state }) {
+// Drive is only asked for by those who switch settings sync on.
+export function buildAuthUrl({ clientId, redirectUri, challenge, state, withDrive = false }) {
   const url = new URL(AUTH_URL);
 
   url.search = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: "code",
-    scope: SCOPE,
+    scope: withDrive ? `${TASKS_SCOPE} ${DRIVE_SCOPE}` : TASKS_SCOPE,
     access_type: "offline",
     prompt: "consent",
     code_challenge: challenge,

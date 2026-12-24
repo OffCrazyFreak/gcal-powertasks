@@ -66,6 +66,8 @@ export const PRIVACY_PAGE = page("Privacy policy", `
 <p>If you sign in without your own Google client, Google's one-time code or renewal token passes through our server, which hands the sign-in answer back to the extension, adds the app's secret, forwards the request to Google and returns the answer. The server code stores and logs none of it. Cloudflare, which hosts the server and these pages, processes your IP address and request details to deliver and protect them, under its own <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.</p>
 <p>You do not have to give us any data, but without the sign-in data the server cannot sign you in.</p>
 <p>The legal basis is providing the service you ask for (Article 6(1)(b) GDPR), and for security and abuse protection our legitimate interest (Article 6(1)(f) GDPR).</p>
+<h2>Settings sync, if you switch it on</h2>
+<p>PowerTasks then asks for one more permission and keeps one file in a hidden app folder in your own Google Drive: your settings, list colours and the colours of single tasks, with the ids of those lists and tasks. It holds no task titles. It cannot see anything else in your Drive, and we receive none of it. The legal basis is providing the service you ask for (Article 6(1)(b) GDPR). To delete the file, open <a href="https://drive.google.com/drive/settings">Drive's settings</a>, Manage apps, and delete PowerTasks' hidden data.</p>
 <h2>The optional Google script</h2>
 <p>If you set up the nightly script, it runs in your own Google account. It keeps your client details, renewal token and, briefly, one task's title and time there, and its logs can show task titles. We receive none of it.</p>
 <h2>If you write to us</h2>
@@ -75,14 +77,15 @@ export const PRIVACY_PAGE = page("Privacy policy", `
 <h2>What we never do</h2>
 <p>No ads, no analytics, no cookies, no selling or sharing of your data, and no person reads it. PowerTasks' use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. We do not use Google Workspace API data to develop, improve or train AI or machine learning models.</p>
 <h2>How long, and removing it</h2>
-<p>Data in your browser stays until you uninstall the extension or clear its data. If you remove its access, it deletes its saved copies of your tasks and lists when it next renews its sign-in, usually within an hour of use, and keeps your colours and settings. Remove PowerTasks' access under <a href="https://myaccount.google.com/permissions">your Google account's connections</a>. We keep nothing to delete, apart from any email you send us, which we keep only as long as needed to answer it.</p>
+<p>Data in your browser stays until you uninstall the extension or clear its data; the synced settings file in your Drive stays until you delete it. If you remove its access, it deletes its saved copies of your tasks and lists when it next renews its sign-in, usually within an hour of use, and keeps your colours and settings. Remove PowerTasks' access under <a href="https://myaccount.google.com/permissions">your Google account's connections</a>. We keep nothing to delete, apart from any email you send us, which we keep only as long as needed to answer it.</p>
 <h2>Your rights</h2>
 <p>Under the GDPR you may ask for access, correction, deletion, restriction or a copy of personal data we hold about you, and object to processing based on legitimate interest. Write to the contact below. You may also complain to the Croatian data protection agency (<a href="https://azop.hr">AZOP</a>) or to the authority where you live.</p>`);
 
 export const UNINSTALLED_PAGE = page("Removed from your browser", `
 <p>PowerTasks and everything it saved in this browser are gone. Your tasks stay in Google Tasks as they are now. If an open Calendar tab still looks coloured, reload it.</p>
-<p>Two things live outside your browser, so removing the extension cannot reach them:</p>
+<p>These live outside your browser, so removing the extension cannot reach them:</p>
 <ul>
+<li>The synced settings file, only if you switched sync on. In <a href="https://drive.google.com/drive/settings">Drive's settings</a>, under Manage apps, delete PowerTasks' hidden data.</li>
 <li>Your permission for PowerTasks to read and change Google Tasks. Remove it under <a href="https://myaccount.google.com/connections">your Google Account's connections</a>.</li>
 <li>The nightly Google script, only if you set it up yourself. Open <a href="https://script.google.com/home">Apps Script</a> and delete the project, or its trigger.</li>
 </ul>`);

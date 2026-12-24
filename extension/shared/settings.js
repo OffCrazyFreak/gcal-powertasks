@@ -26,6 +26,7 @@ export const DEFAULTS = {
   skipWeekends: false,
   moveHour: 0,
   showProgress: true,
+  syncDrive: false,
   dailyGoal: 0,
   singleTaskColours: true,
   showFirstDay: true,
@@ -36,6 +37,9 @@ export const DEFAULTS = {
   lists: {},
   taskColours: {},
 };
+
+// These describe this computer, so Drive never carries them to another.
+export const LOCAL_ONLY = ["autoMove", "reveal", "syncDrive"];
 
 export function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
