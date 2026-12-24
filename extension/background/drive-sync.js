@@ -58,7 +58,7 @@ async function upload(id, remote, savedAt) {
 // The first time, the copy already in Drive wins, so turning sync on never wipes it.
 async function sync(isFirst) {
   if (!(await readSettings()).syncDrive) return;
-  if (!(await maySendSettings())) throw new Error("Firefox does not allow sending your settings. Turn sync off and on again.");
+  if (!(await maySendSettings())) throw new Error("Firefox does not allow sending your settings. Allow it under PowerTasks' permissions in about:addons.");
 
   // Read before the settings, so a change made meanwhile is never marked as sent.
   const since = await readStamp();
