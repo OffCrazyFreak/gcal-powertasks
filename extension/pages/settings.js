@@ -54,5 +54,7 @@ const redrawLatest = latestOnly(read, show);
 
 document.head.append(element("style", { text: COLOUR_MENU_CSS }));
 window.addEventListener("hashchange", markCurrent);
+// The style preview reads the theme's colours when drawn.
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
 markCurrent();
 draw();

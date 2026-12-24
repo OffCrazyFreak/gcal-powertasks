@@ -44,9 +44,9 @@ function lateRule(selector, { colour, surface, isSchedule }) {
   const edge = colour ? `box-shadow:inset 4px 0 0 ${colour}!important;` : "box-shadow:none!important;";
 
   // The tick button shows the target until it is pointed at, so it still ticks the task off.
-  return `${selector}{&${LINE},& ${LINE}{border-color:${red}!important}`
-    + `&${FILL},& ${FILL}{background-color:${red}!important;color:#fff!important;${edge}& *{color:#fff!important}& svg{fill:#fff!important}}`
-    + `& button:not(:hover):not(:focus-visible){background:${TARGET} center/14px no-repeat!important;& svg{visibility:hidden}}}`;
+  // A task drawn as a dot keeps its list colour, as there is no fill to carry an edge.
+  return `${selector}{&${FILL},& ${FILL}{background-color:${red}!important;color:#fff!important;${edge}& *{color:#fff!important}& svg{fill:#fff!important}`
+    + `& button:not(:hover):not(:focus-visible){background:${TARGET} center/14px no-repeat!important;& svg{visibility:hidden}}}}`;
 }
 
 function sinceRule(selector, label) {
