@@ -1,6 +1,6 @@
 import { isColour } from "../shared/colours.js";
 import { importSettings } from "../shared/settings-file.js";
-import { connect, disconnect } from "./auth.js";
+import { connect, disconnect, forgetMovesOfAnotherAccount } from "./auth.js";
 import { describeClient, saveClient } from "./client.js";
 import { sendPageData, showMoveBadge, showWarningBadge } from "./calendar-tabs.js";
 import { readCache, readOverview, readPageData, readSettings, replaceSettings, updateSettings } from "./store.js";
@@ -14,8 +14,11 @@ import { moveIfDue, moveNow, undoMove } from "./mover.js";
 chrome.storage.local.setAccessLevel?.({ accessLevel: "TRUSTED_CONTEXTS" });
 
 async function connectGoogle() {
+  const { lists } = await readCache();
+
   await connect();
   await syncTasks({ isFull: true });
+  await forgetMovesOfAnotherAccount(lists);
 }
 
 async function matchChips({ chips, language }) {
@@ -111,3 +114,5 @@ chrome.runtime.setUninstallURL("https://powertasks.app/uninstalled");
 // A new version may keep more about each task than the old one stored.
 chrome.runtime.onInstalled.addListener(({ reason }) => reason === "update" && syncTasks({ isFull: true }).catch(() => {}));
 scheduleDailyMove();
+// A restarted browser has no badge, while the failed move is still unread.
+chrome.storage.local.get("moveError").then(({ moveError }) => moveError && showMoveBadge(true));

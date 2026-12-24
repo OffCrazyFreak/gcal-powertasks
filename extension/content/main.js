@@ -1,4 +1,4 @@
-import { isFurtherAccount, viewedDay } from "../shared/calendar-format.js";
+import { isFurtherAccount, MONTH_VIEW, viewedDay } from "../shared/calendar-format.js";
 import { buildCss } from "../shared/chip-css.js";
 import { dayKey } from "../shared/dates.js";
 import { diagnosticsText } from "../shared/diagnostics.js";
@@ -47,12 +47,12 @@ function render(isForced = false) {
   const resolved = resolveChips(chips, { byForm, byId, byTitle: unknown.byTitle });
   // Tasks of another account must not be coloured by a title they happen to share.
   const isOtherAccount = isFurtherAccount(pathname) && resolved.matched.size === resolved.fromTitles;
-  const { matched, unmatched, fromTitles } = isOtherAccount ? { matched: new Map(), unmatched: [], fromTitles: 0 } : resolved;
+  const { matched, unmatched, fromTitles } = isOtherAccount ? { ...resolved, matched: new Map(), fromTitles: 0 } : resolved;
   const today = dayKey(new Date());
   const view = viewedDay(pathname, today);
   const isSchedule = chips.some(isScheduleChip);
   const css = buildCss({ matched, settings: data.settings, today, surface, isSchedule });
-  const lost = unknown.lostAmong(unmatched);
+  const lost = isOtherAccount ? [] : unknown.lostAmong(unmatched);
 
   if (colours.textContent !== css) colours.textContent = css;
   page = { chips, matched, lost, fromTitles, view, isSchedule };
@@ -62,7 +62,7 @@ function render(isForced = false) {
 
   // Calendar may still be drawing, so an unpainted page is looked at again on its next change.
   if (isUnpainted) drawn = "";
-  warnings.update(warningFor({ ...data, lost: lost.length, isUnpainted, chipCount: chips.length, view, today }));
+  warnings.update(warningFor({ ...data, lost: lost.length, isUnpainted, chipCount: chips.length, view: document.querySelector(MONTH_VIEW) ? null : view, today }));
 }
 
 function status() {
@@ -128,6 +128,7 @@ async function start() {
     clearInterval(watching);
     clearInterval(refreshing);
     observer.disconnect();
+    warnings.stop();
     removeFromPage();
   }, 2000);
   document.addEventListener("visibilitychange", () => {

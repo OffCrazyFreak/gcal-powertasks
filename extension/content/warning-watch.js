@@ -20,6 +20,7 @@ export function createWarningWatch({ readDiagnostics }) {
     get current() {
       return shown;
     },
+    stop: () => clearTimeout(timer),
     update(warning) {
       if (warning?.message === pending?.message) return;
 

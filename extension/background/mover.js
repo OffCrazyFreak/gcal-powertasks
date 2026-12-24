@@ -29,7 +29,11 @@ async function record(batch, task) {
 async function noteFirstDay(batch, task) {
   const { firstDays = {} } = await chrome.storage.local.get("firstDays");
 
-  firstDays[task.webId] = { from: firstDayOf(firstDays[task.webId]) ?? task.from, to: batch.today };
+  const noted = firstDays[task.webId];
+  // A date changed by hand since the last move starts the count again.
+  const isSameRun = noted && (!noted.to || noted.to === task.from);
+
+  firstDays[task.webId] = { from: isSameRun ? firstDayOf(noted) : task.from, to: batch.today };
   await chrome.storage.local.set({ firstDays });
 }
 
@@ -51,21 +55,19 @@ async function moveOne(batch, task) {
   await record(batch, task);
   await expectTime(task);
 
-  try {
-    await checkTime(task, await setDay(task.id, batch.today));
-  } catch (error) {
-    if (error.isLostTime) {
-      await forgetCheck(task.id);
-      throw error;
-    }
-    await checkTime(task, await movedDespite(batch, task, error));
-  }
+  const changed = await setDay(task.id, batch.today).catch((error) => movedDespite(batch, task, error));
+
   await forgetCheck(task.id);
+  await checkTime(task, changed);
   await noteFirstDay(batch, task);
 }
 
+// Offline, over the limit or a server fault: worth another try later, however often.
+const isOutage = (error) => error instanceof TypeError || error.status === 429 || error.status >= 500;
+
 async function moveEach(batch, tasks) {
   const failed = [];
+  const errors = [];
   let moved = 0;
 
   for (const task of tasks) {
@@ -75,6 +77,7 @@ async function moveEach(batch, tasks) {
     } catch (error) {
       if (error.isLostTime || error.isSignedOut) throw error;
       failed.push(`${task.title}: ${error.message}`);
+      errors.push(error);
       if (!moved && failed.length === GIVE_UP_AFTER) break;
     }
   }
@@ -82,8 +85,8 @@ async function moveEach(batch, tasks) {
 
   const partial = new Error(`These tasks did not move. ${failed.join("; ")}`);
 
-  // Fewer refusals than that means odd tasks, so the run counts towards the daily cap.
-  throw Object.assign(partial, { isPartial: moved > 0 || failed.length < GIVE_UP_AFTER });
+  // A run with refusals counts towards the daily cap.
+  throw Object.assign(partial, { isPartial: moved > 0 || !errors.every(isOutage) });
 }
 
 // A task Google keeps refusing must not be retried every half hour all day.
@@ -91,7 +94,7 @@ async function countPartialRun(today) {
   const { partialRuns } = await chrome.storage.local.get("partialRuns");
   const count = partialRuns?.day === today ? partialRuns.count + 1 : 1;
 
-  await chrome.storage.local.set({ partialRuns: { day: today, count }, ...(count === TRIES_A_DAY && { autoDay: today }) });
+  await chrome.storage.local.set({ partialRuns: { day: today, count }, ...(count >= TRIES_A_DAY && { autoDay: today }) });
 }
 
 async function move() {

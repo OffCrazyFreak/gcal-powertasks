@@ -3,6 +3,8 @@ export const CHIP_KEY_ATTRIBUTE = "data-eventid";
 export const EVENT_CHIP = "[data-eventchip]";
 export const CHIP = `:is(${EVENT_CHIP}, ${EVENT_CHIP} [${CHIP_KEY_ATTRIBUTE}])`;
 export const DETAILS_MARK = "data-powertasks-details";
+// The shown view's key is in capitals, unlike the entries of the view menu.
+export const MONTH_VIEW = '[data-viewkey^="MONTH"]';
 // Schedule and search results list entries in rows grouped by date.
 export const SCHEDULE_ROW = '[role="rowgroup"][data-datekey]';
 // Another Google account opened beside the first has an address such as /u/1/.

@@ -77,8 +77,7 @@ export async function connect() {
     redirect_uri: redirect,
   });
 
-  // Another account may sign in, so nothing about the last one's moves carries over.
-  await chrome.storage.local.remove(["lastMove", "pendingChecks", "autoDay", "moveError"]);
+  await chrome.storage.local.remove("moveError");
   await chrome.storage.session.remove("preview");
   await chrome.storage.local.set({ refreshToken: data.refresh_token, isRevoked: false, isAccessRemoved: false });
 }
@@ -102,7 +101,8 @@ export async function disconnect() {
 
   if (!refreshToken) return;
   const revoked = await fetch(REVOKE_URL, { method: "POST", body: new URLSearchParams({ token: refreshToken }) })
-    .then((response) => response.ok, () => false);
+    // Google answers 400 for a sign-in it has already forgotten.
+    .then((response) => response.ok || response.status === 400, () => false);
 
   await chrome.storage.local.set({ isRevoked: true, isAccessRemoved: false });
   await chrome.storage.local.remove("refreshToken");
@@ -110,4 +110,13 @@ export async function disconnect() {
   await forgetIfRevoked();
 
   if (!revoked) throw new Error("Disconnected here, but Google could not be reached. Remove PowerTasks at myaccount.google.com/connections.");
+}
+
+// Signing in to another account leaves the last one's moves meaningless.
+export async function forgetMovesOfAnotherAccount(before) {
+  const { lists = [] } = await chrome.storage.local.get("lists");
+
+  if (before.length && !lists.some(({ id }) => before.some((old) => old.id === id))) {
+    await chrome.storage.local.remove(["lastMove", "pendingChecks", "autoDay", "firstDays"]);
+  }
 }

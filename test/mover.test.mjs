@@ -29,7 +29,7 @@ function answer(name, args) {
 
   const task = tasks.find(({ id }) => id === args.taskId);
 
-  if (failing === task.id) return null;
+  if (failing === task.id || failing === "all") return null;
   if (name === "update_task") {
     task.scheduledDate = args.scheduledDate;
     if (isTimeLost) delete task.scheduledTime;
@@ -148,6 +148,7 @@ test("a lone refused task stops being retried after three tries", async () => {
 });
 
 test("Undo says when a task comes back without its time", async () => {
+  tasks = [tasks[0]];
   tasks[0].scheduledTime = "06:00:00";
   await moveNow();
   isTimeLost = true;
@@ -164,4 +165,22 @@ test("a move cut off before its check is verified by the next run", async () => 
 
   await assert.rejects(moveNow(), /06:00/);
   assert.deepEqual(store.pendingChecks, {});
+});
+
+test("several refused tasks still count towards the daily cap", async () => {
+  failing = "all";
+  tasks = ["a", "b", "c"].map((id) => ({ ...tasks[0], id }));
+
+  for (let run = 0; run < 3; run += 1) await assert.rejects(moveIfDue(), /gone/);
+  assert.equal(store.autoDay, today);
+});
+
+test("Undo stops at the first lost time and keeps the rest", async () => {
+  tasks.forEach((task) => { task.scheduledTime = "06:00:00"; });
+  await moveNow();
+  isTimeLost = true;
+  await undoMove();
+
+  assert.deepEqual(store.lastMove.moves.map(({ id }) => id), ["b"]);
+  assert.equal(tasks[1].scheduledDate, today);
 });

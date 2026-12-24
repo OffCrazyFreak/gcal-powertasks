@@ -21,7 +21,7 @@ export async function callTool(name, args = {}) {
     await chrome.storage.session.remove(["accessToken", "expiresAt"]);
     response = await post(body);
   }
-  if (!response.ok) throw new Error(`Google Tasks answered ${response.status}.`);
+  if (!response.ok) throw Object.assign(new Error(`Google Tasks answered ${response.status}.`), { status: response.status });
 
   const text = await response.text();
   // The answer may come as a server-sent event, with the JSON after "data:".

@@ -1,6 +1,6 @@
 import { dayKey, firstDayOf } from "../shared/dates.js";
 import { forgetIfRevoked } from "./auth.js";
-import { checkTime, readTask, setDay } from "./move-checks.js";
+import { checkTime, expectTime, forgetCheck, readTask, setDay } from "./move-checks.js";
 import { forgetPreview } from "./move-state.js";
 import { syncTasks } from "./sync.js";
 
@@ -11,11 +11,18 @@ async function undoOne(task, today, firstDays) {
   // A task changed since the move stays as it is now.
   if (scheduledDate !== today || completed || deleted) return "";
 
+  const expected = { id: task.id, title: task.title, time: scheduledTime };
+
+  await expectTime(expected);
+
   const changed = await setDay(task.id, task.from);
+  const noted = firstDays[task.webId];
 
-  if (firstDayOf(firstDays[task.webId]) === task.from) delete firstDays[task.webId];
+  await forgetCheck(task.id);
+  if (firstDayOf(noted) === task.from) delete firstDays[task.webId];
+  else if (noted?.to) noted.to = task.from;
 
-  return checkTime({ title: task.title, time: scheduledTime }, changed).then(() => "", (error) => error.message);
+  return checkTime(expected, changed).then(() => "", (error) => error.message);
 }
 
 export async function undo() {
@@ -28,9 +35,16 @@ export async function undo() {
   const failed = [];
   let failure = "";
 
-  for (const task of lastMove.moves) {
+  for (const [index, task] of lastMove.moves.entries()) {
     try {
-      failure = (await undoOne(task, lastMove.today, firstDays)) || failure;
+      const lost = await undoOne(task, lastMove.today, firstDays);
+
+      // Stops at the first lost time, rather than repeat it on every task.
+      if (lost) {
+        failed.push(...lastMove.moves.slice(index + 1));
+        failure = lost;
+        break;
+      }
     } catch (error) {
       failed.push(task);
       failure = `Some tasks could not be put back: ${error.message}`;
