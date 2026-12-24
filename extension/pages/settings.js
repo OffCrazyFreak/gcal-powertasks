@@ -90,7 +90,7 @@ createNameTooltip({ isWanted: () => Boolean(settings?.nameTooltip) });
 window.addEventListener("hashchange", () => {
   showCurrent();
   // The part was hidden when the browser looked for it, so the top is set here.
-  scrollTo(0, 0);
+  window.scrollTo(0, 0);
 });
 document.addEventListener("keydown", (event) => {
   const closed = event.key === "Escape" && closeListMenu();
