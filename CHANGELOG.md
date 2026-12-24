@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
 - The optional nightly script uses Google's address for unattended scripts, sends your time zone, stays within the write limit, and its setup is shorter.
 - Long names of events and birthdays scroll and fade like task names.
@@ -16,12 +16,10 @@
 - Firefox asks before settings sync sends anything, and sync stops if you take that permission back.
 - Firefox is told that moving tasks sends task data back to Google ("website content").
 - A fuller website with a screenshot, an icon and share previews; the old pages.dev pages forward to powertasks.app.
-
 - Optional settings sync through a hidden folder in your Google Drive, which also works in Opera.
 - Finished tasks are counted: today and this week in the toolbar menu, 12 weeks and lists in Settings, with an optional daily goal.
 - Moved tasks say "↩ Tue", long names fade out and can scroll (on hover, always or never).
 - New switches and choices: late mark style, colour on due entries, strike-through, warnings, keeping today's events and birthdays, showing everything hidden (Alt+Shift+H), skipping weekends and a start hour for moving.
-
 - Switches to move a task's deadline along with it, and to keep an event's end when its start changes, both off at first.
 - Switches to hide finished tasks and past events, both off at first.
 - A task past its deadline keeps its list colour and shows a red tag with the days, and an outline in Schedule view.
