@@ -1,4 +1,5 @@
 import { isColour } from "../shared/colours.js";
+import { dayKey } from "../shared/dates.js";
 import { importSettings } from "../shared/settings-file.js";
 import { connect, disconnect, forgetMovesOfAnotherAccount } from "./auth.js";
 import { describeClient, saveClient } from "./client.js";
@@ -36,6 +37,12 @@ async function enableDriveSync() {
   await syncSettings({ isFirst: true });
 }
 
+// Remembered even when nothing could move, so Calendar's button does not come straight back.
+async function moveFromCalendar() {
+  await moveNow();
+  await chrome.storage.session.set({ movedDay: dayKey(new Date()) });
+}
+
 async function refresh() {
   await Promise.all([syncTasks(), syncSettings()]);
 }
@@ -60,7 +67,7 @@ const calendarHandlers = {
   setPriority,
   setDeadline,
   readLate,
-  moveNow,
+  moveFromCalendar,
   reportWarning: ({ hasWarning }, sender) => showWarningBadge(sender.tab.id, hasWarning),
 };
 

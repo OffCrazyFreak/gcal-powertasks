@@ -13,7 +13,7 @@ function group(title, tasks, { settings, today }, action, kind = "") {
 
 export function todayView(data, { onMoveAll, onAdd }) {
   const { late, today } = todayGroups(data.tasks, data.settings, data.today);
-  const moveAll = element("button", { type: "button", class: "text", "data-focus": "move-all", text: "Move all to today", onclick: onMoveAll });
+  const moveAll = element("button", { type: "button", class: "text", "data-focus": "move-all", text: "Move to today", onclick: onMoveAll });
 
   return element("div", { class: "today" },
     ...group("Late", late, data, moveAll, "late"),

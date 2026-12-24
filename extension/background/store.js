@@ -129,9 +129,11 @@ export async function readTaskViews() {
 }
 
 export async function readLate() {
-  const [{ tasks }, settings, { lastMove }] = await Promise.all([readCache(), readSettings(), chrome.storage.local.get("lastMove")]);
+  const [{ tasks }, settings, { lastMove }, { movedDay }] = await Promise.all([
+    readCache(), readSettings(), chrome.storage.local.get("lastMove"), chrome.storage.session.get("movedDay"),
+  ]);
   const today = dayKey(new Date());
 
   // What a move left behind today, it left on purpose.
-  return lastMove?.today === today ? 0 : countMovable(Object.values(tasks), settings, today);
+  return lastMove?.today === today || movedDay === today ? 0 : countMovable(Object.values(tasks), settings, today);
 }

@@ -24,7 +24,8 @@ async function fill() {
   list.append(...lists.map((entry) => element("option", { value: entry.id, text: entry.title })));
   priority.append(...Object.entries(PRIORITIES).map(([value, { label }]) => element("option", { value, text: label })));
   day.value = dayKey(new Date());
-  if (!isConnected) fail("Connect Google Tasks from the PowerTasks toolbar menu first.");
+  if (!isConnected) return fail("Connect Google Tasks from the PowerTasks toolbar menu first.");
+  form.querySelector("fieldset").disabled = false;
 }
 
 form.addEventListener("submit", async (event) => {

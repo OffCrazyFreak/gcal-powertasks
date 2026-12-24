@@ -51,8 +51,9 @@ const updatePopup = createDetailsPopup({
 });
 
 const moveButton = createMoveButton({
-  countLate: () => (data?.settings.enabled ? ask("readLate") : Promise.resolve(0)),
-  move: () => ask("moveNow"),
+  // A second account beside the first may not be the connected one.
+  countLate: () => (data?.settings.enabled && !isFurtherAccount(location.pathname) ? ask("readLate") : Promise.resolve(0)),
+  move: () => ask("moveFromCalendar"),
 });
 
 function render(isForced = false) {
@@ -67,7 +68,16 @@ function render(isForced = false) {
   const surface = surfaceColour();
   const signature = [pathname, dayKey(new Date()), surface, ...chips.map(({ key }) => key)].join(" ");
 
-  updatePopup({ settings: data.settings, findTask: (key, id) => (id ? byId.get(id) : taskForChip(key, byForm) ?? byId.get(unknown.byTitle.get(key)?.id)) });
+  updatePopup({ settings: data.settings, findTask: (key, id) => {
+    if (id) return byId.get(id);
+
+    const found = unknown.byTitle.get(key);
+    const own = taskForChip(key, byForm);
+    const task = own ?? byId.get(found?.id);
+
+    // A borrowed copy stands for another day, so nothing of its own may be written through it.
+    return task && !own && found.isCopy ? { ...task, isCopy: true } : task;
+  } });
   // Calendar can redraw a task without changing what is on the page.
   names.update(namedChips(chips, page.matched));
   if (!isForced && signature === drawn) return rearrange();

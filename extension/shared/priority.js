@@ -6,7 +6,7 @@ export const PRIORITIES = {
   low: { label: "Low", colour: "#0969da", bars: 1 },
 };
 
-export const isPriority = (value) => Object.hasOwn(PRIORITIES, value);
+export const isPriority = (value) => typeof value === "string" && Object.hasOwn(PRIORITIES, value);
 
 export const rankOf = (priority) => PRIORITIES[priority]?.bars ?? 0;
 

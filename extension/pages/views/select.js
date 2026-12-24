@@ -1,51 +1,50 @@
-import { isTypedOut } from "../../shared/dates.js";
 import { searchTasks } from "../../shared/task-groups.js";
 import { ask } from "../../shared/messages.js";
 import { element } from "../../ui/dom.js";
-import { taskRow } from "./task-row.js";
+import { dayLabel, taskRow } from "./task-row.js";
 
 const MOST_SHOWN = 100;
-const WORDS = { done: "marked done", date: "moved to another day", list: "moved to another list", delete: "deleted" };
 const count = (number) => `${number} ${number === 1 ? "task" : "tasks"}`;
 
 // The tab for changing several tasks at once, with Undo for what can be taken back.
 export function createSelectView({ draw }) {
   const picked = new Set();
   let note = null;
+  // A day or list chosen but not yet applied, as typing and arrow keys change a field step by step.
+  let pending = null;
   let isBusy = false;
   let isDeleting = false;
 
-  async function run(type, payload, text) {
+  async function run(type, payload) {
     isBusy = true;
     draw();
     try {
-      const { undo, failed } = await ask(type, payload);
-
-      note = { text: failed || text, undo: type === "changeTasks" ? undo : [], isWarning: Boolean(failed) };
+      await ask(type, payload);
+      picked.clear();
     } catch (error) {
       note = { text: error.message, undo: [], isWarning: true };
     }
-    await chrome.storage.session.set({ lastChange: note });
-    picked.clear();
     isBusy = false;
     isDeleting = false;
+    pending = null;
     draw();
   }
 
-  const change = (action, value) => run("changeTasks", { ids: [...picked], action, value }, `${count(picked.size)} ${WORDS[action]}`);
-
-  // The note outlives the menu, which closes on any click outside it.
-  chrome.storage.session.get("lastChange").then(({ lastChange }) => {
+  const change = (action, value) => run("changeTasks", { ids: [...picked], action, value });
+  const show = (lastChange) => {
     note = lastChange ?? null;
     draw();
-  });
+  };
+
+  chrome.storage.session.get("lastChange").then(({ lastChange }) => show(lastChange));
+  chrome.storage.onChanged.addListener((changes, area) => area === "session" && "lastChange" in changes && show(changes.lastChange.newValue));
 
   function box(task) {
     const isOn = picked.has(task.id);
 
     return element("button", {
       type: "button", class: "box", role: "checkbox", "data-focus": `pick-${task.id}`,
-      "aria-checked": String(isOn), "aria-label": task.title, text: isOn ? "✓" : "",
+      "aria-checked": String(isOn), "aria-label": task.title, text: isOn ? "✓" : "", disabled: isBusy,
       onclick: () => {
         if (isOn) picked.delete(task.id);
         else picked.add(task.id);
@@ -55,25 +54,44 @@ export function createSelectView({ draw }) {
     });
   }
 
-  function bar(lists) {
-    const day = element("input", { type: "date", "aria-label": "Change date", "data-focus": "new-day", onchange: ({ target }) => target.value && isTypedOut(target.value) && change("date", target.value) });
-    const list = element("select", { "aria-label": "Move to list", "data-focus": "new-list", onchange: (event) => event.target.value && change("list", event.target.value) },
-      element("option", { value: "", text: "Move to list" }), ...lists.map(({ id, title }) => element("option", { value: id, text: title })));
+  function choose(action, value, label) {
+    pending = value ? { action, value, label } : null;
+    draw();
+  }
+
+  function bar(lists, today) {
+    const day = element("input", {
+      type: "date", min: "2000-01-01", "aria-label": "Change date", "data-focus": "new-day",
+      value: pending?.action === "date" ? pending.value : "",
+      onchange: ({ target }) => choose("date", target.value >= "2000" ? target.value : "", dayLabel({ due: target.value }, today)),
+    });
+    const list = element("select", {
+      "aria-label": "Move to list", "data-focus": "new-list",
+      onchange: ({ target }) => choose("list", target.value, target.selectedOptions[0].textContent),
+    }, element("option", { value: "", text: "Move to list" }),
+    ...lists.map(({ id, title }) => element("option", { value: id, text: title, selected: pending?.value === id })));
     const remove = element("button", {
       type: "button", class: "text danger", "data-focus": "delete", text: isDeleting ? `Delete ${count(picked.size)} for good?` : "Delete",
-      onclick: () => {
+      onclick: (event) => {
+        // A double click must not confirm itself.
+        if (event.detail > 1) return;
         if (isDeleting) return change("delete");
         isDeleting = true;
         draw();
       },
     });
+    const apply = pending && element("button", {
+      type: "button", class: "tonal", "data-focus": "apply", text: `Move to ${pending.label}`,
+      onclick: () => change(pending.action, pending.value),
+    });
 
     return element("div", { class: "bar" }, element("p", { text: `${picked.size} selected` }),
-      element("div", {}, element("button", { type: "button", class: "tonal", "data-focus": "done", text: "Done", onclick: () => change("done") }), day, list, remove));
+      element("div", {}, element("button", { type: "button", class: "tonal", "data-focus": "done", text: "Done", onclick: () => change("done") }), day, list, remove, apply));
   }
 
   function render(data, query) {
-    const open = searchTasks(data.tasks, query, data.settings).filter((task) => !task.done);
+    const shown = data.tasks.filter(({ list }) => data.settings.reveal || data.settings.lists[list]?.shown !== false);
+    const open = searchTasks(shown, query, data.settings).filter((task) => !task.done);
     // Undated tasks go last, as they have no day to be late on.
     const rows = [...open.filter(({ due }) => due), ...open.filter(({ due }) => !due)].slice(0, MOST_SHOWN);
 
@@ -82,9 +100,9 @@ export function createSelectView({ draw }) {
     return element("div", { class: "select" },
       element("ul", { class: "scroll" }, ...rows.map((task) => taskRow(task, data.settings, data.today, box(task)))),
       !rows.length && element("p", { class: "empty dim", text: "No open tasks" }),
-      isBusy ? element("div", { class: "note", role: "status" }, element("p", { text: "Working…" })) : picked.size > 0 && bar(data.lists),
+      isBusy ? element("div", { class: "note", role: "status" }, element("p", { text: "Working…" })) : picked.size > 0 && bar(data.lists, data.today),
       !isBusy && note && element("div", { class: `note ${note.isWarning ? "warning" : ""}`, role: "status" }, element("p", { text: note.text }),
-        note.undo.length > 0 && element("button", { type: "button", class: "text", "data-focus": "undo-change", text: "Undo", onclick: () => run("undoChanges", { steps: note.undo }, "Put back") })));
+        note.undo.length > 0 && element("button", { type: "button", class: "text", "data-focus": "undo-change", text: "Undo", onclick: () => run("undoChanges") })));
   }
 
   return { render };

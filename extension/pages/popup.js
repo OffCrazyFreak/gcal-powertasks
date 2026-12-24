@@ -1,4 +1,5 @@
 import { dayKey } from "../shared/dates.js";
+import { todayGroups } from "../shared/task-groups.js";
 import { ask } from "../shared/messages.js";
 import { redraw, switchControl } from "../ui/controls.js";
 import { termsLine } from "../ui/terms-line.js";
@@ -105,6 +106,10 @@ function body(overview, views) {
     overview.settings.showProgress && progressLine(overview.progress, overview.settings)];
 }
 
+function lateListed({ tasks, settings }) {
+  return tab === "today" && !query.trim() ? todayGroups(tasks, settings, dayKey(new Date())).late.length : 0;
+}
+
 function show([overview, views, page, isAllowed]) {
   const { settings, sync, isConnected, isAccessRemoved } = overview;
   const problem = error || sync.error;
@@ -126,7 +131,7 @@ function show([overview, views, page, isAllowed]) {
     isConnected && problem && note(problem, "Try again", () => actions.run("refreshAll"), "warning"),
     !isConnected && error && note(error, "", null, "warning"),
     // The Today tab lists late tasks itself, so only Undo and what stayed are added there.
-    ...(isConnected ? moveNotes.render({ isListed: tab === "today" }) : []),
+    ...(isConnected ? moveNotes.render({ listed: lateListed(views) }) : []),
     page?.warning && warningNote(page),
     footer(page, settings.enabled));
 }

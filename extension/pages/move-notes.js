@@ -48,7 +48,7 @@ export function createMoveNotes({ draw, actions }) {
     draw();
   };
 
-  function render({ isListed = false } = {}) {
+  function render({ listed = 0 } = {}) {
     if (isBusy) return [note("Working…", [])];
 
     const { lastMove, preview } = state ?? {};
@@ -60,7 +60,8 @@ export function createMoveNotes({ draw, actions }) {
 
       notes.push(note(`Moved ${count(lastMove.moves.length)} to today at ${time}`, [["Undo", () => run("undoMove")]]));
     }
-    if (preview?.moves.length && !isListed) {
+    // Left out only when the list above shows just as many; hidden lists move too.
+    if (preview?.moves.length && preview.moves.length !== listed) {
       const isOpen = opened === "moves";
 
       notes.push(note(`${count(preview.moves.length)} unfinished from earlier days`,

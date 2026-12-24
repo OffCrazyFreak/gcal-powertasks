@@ -60,7 +60,7 @@ function colourPicker(task, colour, onPick) {
 function buildRow(task, settings, handlers, signature) {
   const colour = colourFor(task, settings);
   const row = element("div", { class: ROW, "data-task": signature },
-    taskFields(task, settings.priorities[task.id], handlers),
+    !task.isCopy && taskFields(task, settings.priorities[task.id], handlers),
     ...(settings.singleTaskColours ? colourPicker(task, colour, handlers.onPick) : []));
 
   // Calendar's own shortcuts must not take what is typed here; Escape still closes the box.
@@ -122,19 +122,19 @@ export function createDetailsPopup({ onPick, onPriority, onDeadline, onClose }) 
       }
 
       const colour = settings.singleTaskColours ? colourFor(task, settings) : "";
-      const signature = [task.id, colour, settings.priorities[task.id], task.deadline].join(" ");
+      const signature = [task.id, task.isCopy, colour, settings.priorities[task.id], task.deadline].join(" ");
 
       count += 1;
       dialog.setAttribute(DETAILS_MARK, task.id);
       if (row?.dataset.task === signature) continue;
 
-      const focused = row?.contains(document.activeElement);
+      const focused = row?.contains(document.activeElement) ? document.activeElement.dataset.focus ?? "" : null;
       const next = buildRow(task, settings, { onPick, onPriority, onDeadline }, signature);
 
       row?.remove();
       insertIntoCard(dialog, next);
       // Keeps focus inside the box, so Escape still closes it.
-      if (focused) next.querySelector("button").focus();
+      if (focused !== null) (next.querySelector(`[data-focus="${focused}"]`) ?? next.querySelector("button"))?.focus();
     }
 
     if (count < openCount) onClose();
