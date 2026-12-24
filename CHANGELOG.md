@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: long names did not scroll or show their tooltip in month view.
 - Hidden tasks and events no longer leave gaps.
 - Names that do not fit show a tooltip, scroll more calmly and fade on both sides.
 - Fixed: text on finished and "Due:" entries was pushed to the right, and the colour row showed up in the delete box.
