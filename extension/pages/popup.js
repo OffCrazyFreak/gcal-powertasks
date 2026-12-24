@@ -100,3 +100,5 @@ const redrawLatest = latestOnly(read, show);
 
 draw();
 moveNotes.load();
+// Tasks ticked off elsewhere since the last read should count too.
+ask("refresh").catch(() => {});
