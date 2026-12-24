@@ -8,12 +8,12 @@ const own = new WeakMap();
 
 function originalOf(node) {
   const kept = own.get(node);
+  // Property by property: Calendar may change one and leave the value written here in another.
+  const original = Object.fromEntries(PROPERTIES.map((name) =>
+    [name, kept && node.style[name] === kept.written[name] ? kept.original[name] : node.style[name]]));
+  const written = Object.fromEntries(PROPERTIES.map((name) => [name, node.style[name]]));
 
-  if (kept && PROPERTIES.every((name) => node.style[name] === kept.written[name])) return kept.original;
-
-  const original = Object.fromEntries(PROPERTIES.map((name) => [name, node.style[name]]));
-
-  own.set(node, { original, written: { ...original } });
+  own.set(node, { original, written });
 
   return original;
 }
@@ -36,7 +36,8 @@ function isHidden(node) {
 }
 
 function reflowRows(container) {
-  const entries = [...container.children].filter((node) => node.matches(STACKED_ENTRY) && node.style.top.endsWith("em"));
+  const isPlaced = ({ style }) => style.top.endsWith("em") && [style.left, style.width].every((value) => Number.isFinite(parseFloat(value)));
+  const entries = [...container.children].filter((node) => node.matches(STACKED_ENTRY) && isPlaced(node));
   const hidden = new Set(entries.filter(isHidden));
   const shown = entries.filter((node) => !hidden.has(node)).map((node) => {
     const { top, left, width } = originalOf(node);
