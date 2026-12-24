@@ -4,6 +4,8 @@ import { readCache, rememberLists } from "./store.js";
 import { listAll } from "./tasks-api.js";
 
 const DAY = 24 * 60 * 60 * 1000;
+// Raised when more is kept about each task, so older copies are read in full again.
+const FORMAT = 2;
 const SHORTEST_GAP = 10 * 1000;
 // Lists are read side by side, so each read reaches back a little past the newest change seen.
 const OVERLAP = 2 * 60 * 1000;
@@ -37,7 +39,7 @@ async function readTasks({ lists, tasks, sync }, isFull) {
   await chrome.storage.local.set({
     lists: current,
     tasks: mergeReads(tasks, reads),
-    sync: { triedAt: startedAt, readAt: startedAt, changedAt, fullAt, error: "" },
+    sync: { triedAt: startedAt, readAt: startedAt, changedAt, fullAt, format: FORMAT, error: "" },
   });
 }
 
@@ -49,7 +51,7 @@ async function runSync(wantsFull, isForced) {
   if (!wantsFull && !isForced && wait > 0) return wait;
 
   try {
-    await readTasks(cache, wantsFull || Date.now() - fullAt > DAY);
+    await readTasks(cache, wantsFull || cache.sync.format !== FORMAT || Date.now() - fullAt > DAY);
   } catch (error) {
     await chrome.storage.local.set({ sync: { ...cache.sync, triedAt: Date.now(), error: error.message } });
     throw error;

@@ -52,6 +52,7 @@ const pageHandlers = {
   disconnect,
   dismissMoveError,
   refreshAll: () => syncTasks({ isFull: true }),
+  refresh: () => syncTasks(),
   updateSettings: ({ patch }) => updateSettings(patch),
   importSettings: async ({ text }) => {
     const { lists } = await readCache();

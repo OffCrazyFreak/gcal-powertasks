@@ -34,3 +34,14 @@ summary{cursor:pointer;color:var(--dim)}
 .preview .sample>span{flex:1;overflow:hidden;text-overflow:ellipsis}
 .preview .sample>button{display:flex;width:14px;height:14px;pointer-events:none}
 .preview .sample svg{width:14px;height:14px}
+.chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;list-style:none;padding:12px 0 4px}
+.chart li{display:grid;grid-template-rows:16px 96px 16px;justify-items:center}
+.chart b,.split b{font-weight:400;font-size:12px}
+.chart span{display:flex;align-items:flex-end;width:100%;max-width:24px;height:100%;border-bottom:1px solid var(--line)}
+.chart i{width:100%;border-radius:4px 4px 0 0;background:var(--acc)}
+.chart small{white-space:nowrap}
+.split{list-style:none;padding:12px 0 8px}
+.split li{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;align-items:center;gap:8px;padding:3px 0}
+.split li>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.split i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--acc)}
+.split b{text-align:right}
