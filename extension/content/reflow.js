@@ -48,8 +48,11 @@ function reflowRows(container) {
   shown.forEach(({ node }, index) => place(node, hidden.size ? { top: `${rows[index]}em` } : {}));
 }
 
+// A block in a day column, placed by the clock rather than stacked in a row.
+const isTimed = (node) => node.style.height.endsWith("px");
+
 function reflowDay(cell) {
-  const chips = [...cell.querySelectorAll(EVENT_CHIP)].filter((node) => node.style.height.endsWith("px"));
+  const chips = [...cell.querySelectorAll(EVENT_CHIP)].filter(isTimed);
   const events = chips.map((node, id) => ({
     id, start: parseFloat(node.style.top), end: parseFloat(node.style.top) + parseFloat(node.style.height), isHidden: isHidden(node),
   }));
@@ -67,7 +70,9 @@ export function reflow() {
   const entries = [...document.querySelectorAll(STACKED_ENTRY)];
 
   for (const container of new Set(entries.map((node) => node.parentElement))) reflowRows(container);
-  for (const cell of new Set(entries.map((node) => node.closest('[role="gridcell"][data-datekey]')).filter(Boolean))) reflowDay(cell);
+  const timed = [...document.querySelectorAll(EVENT_CHIP)].filter(isTimed);
+
+  for (const cell of new Set(timed.map((node) => node.closest('[role="gridcell"][data-datekey]')).filter(Boolean))) reflowDay(cell);
 }
 
 export function restoreLayout() {
