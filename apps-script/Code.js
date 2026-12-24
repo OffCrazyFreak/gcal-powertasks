@@ -7,6 +7,7 @@ var SKIP_LISTS = []; // List names that stay where they are, for example ["Hobbi
 // Google's address for scripts that run with nobody there to confirm a change.
 var TOOL_SERVER = "https://tasksmcp.googleapis.com/mcp/v1self";
 var WRITE_GAP_MS = 2100; // Google allows 30 changes a minute.
+var TIME_BUDGET_MS = 5 * 60 * 1000; // Apps Script stops a run at 6 minutes.
 var SCOPE = "https://www.googleapis.com/auth/tasks";
 
 // Step 1: run this and open the address it logs.
@@ -65,11 +66,17 @@ function callTool(accessToken, name, args) {
     muteHttpExceptions: true,
   });
   var text = answer.getContentText();
+  var failed = "Google Tasks answered " + answer.getResponseCode() + ".";
+  var reply;
 
-  if (text.indexOf("{") < 0) throw new Error("Google Tasks answered " + answer.getResponseCode() + ".");
-  var reply = JSON.parse(text.slice(text.indexOf("{")));
-
-  if (reply.error || reply.result.isError) throw new Error(reply.error ? reply.error.message : reply.result.content[0].text);
+  try {
+    reply = JSON.parse(text.slice(text.indexOf("{")));
+  } catch (error) {
+    // An error page is not an answer.
+    throw new Error(failed);
+  }
+  if (reply.error || !reply.result) throw new Error((reply.error && reply.error.message) || failed);
+  if (reply.result.isError) throw new Error(reply.result.content[0].text);
 
   return reply.result.structuredContent || JSON.parse(reply.result.content[0].text);
 }
@@ -195,12 +202,19 @@ function moveUnfinished() {
   } while (pageToken);
 
   var moved = 0;
+  var left = 0;
   var failures = [];
+  var started = Date.now();
 
   tasks.forEach(function (task) {
     // Repeating tasks stay: moving one could shift its whole series.
     if (task.completed || task.recurrenceRule || skipped.indexOf(task.taskListId) >= 0) return;
 
+    if (Date.now() - started > TIME_BUDGET_MS) {
+      left += 1;
+
+      return;
+    }
     // Also after a refused task, which counts towards the limit all the same.
     if (moved + failures.length) Utilities.sleep(WRITE_GAP_MS);
 
@@ -214,5 +228,6 @@ function moveUnfinished() {
     }
   });
   console.log("Moved " + moved + " tasks to " + day(0));
+  if (left) console.log(left + " tasks are left for the next night.");
   if (failures.length) throw new Error("These tasks did not move. " + failures.join("; "));
 }

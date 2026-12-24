@@ -30,7 +30,7 @@ function run(tasks, { isTimeLost = false, refused = "", skip = ["Hobbies"] } = {
         const call = url.includes("oauth2") ? null : JSON.parse(payload).params;
         const data = call ? { result: { structuredContent: answers[call.name](call.arguments) } } : { access_token: "t" };
 
-        return { getContentText: () => JSON.stringify(data) };
+        return { getContentText: () => JSON.stringify(data), getResponseCode: () => 200 };
       },
     },
   });
