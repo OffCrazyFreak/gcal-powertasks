@@ -111,7 +111,7 @@ export const PRIVACY_PAGE = page("Privacy policy", "/privacy", `
 <h2>Settings sync, if you switch it on</h2>
 <p>PowerTasks then asks for one more permission and keeps one file in a hidden app folder in your own Google Drive: your settings, list colours and the colours of single tasks, with the ids of those lists and tasks. It holds no task titles. It cannot see anything else in your Drive, and we receive none of it. The legal basis is providing the service you ask for (Article 6(1)(b) GDPR). To delete the file, open <a href="https://drive.google.com/drive/settings">Drive's settings</a>, Manage apps, and delete PowerTasks' hidden data.</p>
 <h2>The optional Google script</h2>
-<p>If you set up the nightly script, it runs in your own Google account. It keeps your client details, renewal token and, the title and time of a task whose move is not yet checked there, and its logs can show task titles. We receive none of it.</p>
+<p>If you set up the nightly script, it runs in your own Google account. It keeps your client details, renewal token there, plus the title and time of a task whose move is not yet checked, and its logs can show task titles. We receive none of it.</p>
 <h2>If you write to us</h2>
 <p>We use your address and message only to reply (legitimate interest, Article 6(1)(f) GDPR). Our email is provided by Google.</p>
 <h2>Who else is involved</h2>
