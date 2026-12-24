@@ -59,7 +59,7 @@ function dueRule(selector, colour) {
 
 function sinceRule(selector, label) {
   // Calendar puts the fill on the chip itself or inside it, so both are matched.
-  return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${label}";margin-left:auto;padding:0 6px;opacity:.75;font-size:11px;white-space:nowrap}}`;
+  return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${label}";margin-left:auto;padding:0 6px;font-size:11px;white-space:nowrap}}`;
 }
 
 function groupKeys(matched, settings, today) {

@@ -1,3 +1,4 @@
+import { stampLabel } from "../shared/dates.js";
 import { createColourMenu } from "../ui/colour-menu.js";
 import { switchControl } from "../ui/controls.js";
 import { element } from "../ui/dom.js";
@@ -6,11 +7,20 @@ import { settingRow } from "./setting-row.js";
 
 let openList = "";
 
+// Says whether there was one to close.
+export function closeListMenu() {
+  const wasOpen = openList !== "";
+
+  openList = "";
+
+  return wasOpen;
+}
+
 const LEAVING = "Disconnect Google Tasks? Saved tasks are deleted from this browser, and your other browsers are signed out too.";
 const REMOVED = "Access was removed in your Google account. Connect again.";
 
 function connectionRow({ isConnected, isAccessRemoved, sync }, actions) {
-  const read = sync.readAt ? `Last read ${new Date(sync.readAt).toLocaleString()}` : "Not read yet";
+  const read = sync.readAt ? `Last read ${stampLabel(sync.readAt)}` : "Not read yet";
   const button = (text, type, kind) => element("button", {
     type: "button", class: kind, "data-focus": type, text, onclick: () => actions.run(type),
   });
@@ -21,7 +31,7 @@ function connectionRow({ isConnected, isAccessRemoved, sync }, actions) {
     isConnected && element("button", {
       type: "button", class: "text", "data-focus": "disconnect", text: "Disconnect",
       onclick: () => confirm(LEAVING) && actions.run("disconnect"),
-    })));
+    })), Boolean(isConnected ? sync.error : isAccessRemoved));
 }
 
 function listRow(list, settings, actions) {
@@ -60,7 +70,7 @@ export function listsSection(overview, actions) {
 
   return [
     connectionRow(overview, actions),
-    termsLine(),
+    !overview.isConnected && termsLine(),
     lists.length > 0 && element("table", {}, head, ...lists.map((list) => listRow(list, settings, actions))),
   ];
 }

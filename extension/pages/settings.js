@@ -6,7 +6,7 @@ import { createActions } from "./actions.js";
 import { latestOnly } from "./latest.js";
 import { backupSection } from "./settings-backup.js";
 import { clientSection } from "./settings-client.js";
-import { listsSection } from "./settings-lists.js";
+import { closeListMenu, listsSection } from "./settings-lists.js";
 import { hidingSection, lookSection } from "./settings-look.js";
 import { movingSection } from "./settings-moving.js";
 import { progressSection } from "./settings-progress.js";
@@ -57,6 +57,8 @@ const redrawLatest = latestOnly(read, show);
 
 document.head.append(element("style", { text: COLOUR_MENU_CSS }));
 window.addEventListener("hashchange", markCurrent);
+document.addEventListener("keydown", (event) => event.key === "Escape" && closeListMenu() && draw());
+document.addEventListener("click", (event) => !event.target.closest(".powertasks-menu, .dot") && closeListMenu() && draw());
 // The style preview reads the theme's colours when drawn.
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
 markCurrent();

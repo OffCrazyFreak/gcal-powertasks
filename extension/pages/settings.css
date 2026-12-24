@@ -28,6 +28,10 @@ input.field.wide{width:260px}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--dim)}
 .row small{overflow-wrap:anywhere}
+.row small.error{width:fit-content;margin-top:4px;padding:4px 8px;border-radius:8px;background:var(--warn);color:var(--fg)}
+td .dot{position:relative}
+td .dot::after{content:"";position:absolute;inset:-4px}
+.after{padding:4px 0}
 .preview{display:grid;gap:3px;max-width:280px;padding:0 0 12px}
 .preview.off{opacity:.45}
 .preview .sample{display:flex;align-items:center;gap:6px;height:18px;border-radius:8px;padding:0 6px;font-size:12px;line-height:16px;color:#fff;overflow:hidden;white-space:nowrap}

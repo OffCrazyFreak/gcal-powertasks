@@ -20,7 +20,7 @@ export function movingSection({ settings }, actions) {
   }));
 
   return [
-    settingRow("Move unfinished tasks every day", "Once a day, while the browser is running. Repeating tasks stay.", switchControl({
+    settingRow("Move unfinished tasks every day", "Once a day, while the browser is running. Switch it on in one browser only, or Undo may be moved again. Repeating tasks stay.", switchControl({
       id: "autoMove", label: "Move unfinished tasks every day", isOn: settings.autoMove, onChange: (autoMove) => actions.change({ autoMove }),
     })),
     settingRow("Oldest task to move, in days", "Older ones stay where they are", number("maxAge", "Days")),

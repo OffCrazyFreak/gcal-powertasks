@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The "↩" label is easier to read, switches that are off are easier to see, and dates read 2026-12-24 14:05.
+- The toolbar menu fits its notes better and says when there are no lists or colours are off; settings errors stand out and the colour picker closes with Escape.
 - Firefox asks before settings sync sends anything, and sync stops if you take that permission back.
 - Firefox is told that moving tasks sends task data back to Google ("website content").
 - A fuller website with a screenshot, an icon and share previews; the old pages.dev pages forward to powertasks.app.

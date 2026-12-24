@@ -13,7 +13,7 @@ function taskList(tasks) {
 
 function note(text, buttons, list, kind = "") {
   return element("div", { class: `note ${list ? "open" : ""} ${kind}`, role: "status" }, element("p", { text }),
-    ...buttons.map(([label, onclick]) => element("button", { type: "button", class: "text", text: label, "data-focus": label, onclick })),
+    ...buttons.map(([label, onclick]) => element("button", { type: "button", class: label === "Move to today" ? "tonal" : "text", text: label, "data-focus": label, onclick })),
     list);
 }
 
@@ -70,7 +70,7 @@ export function createMoveNotes({ draw, actions }) {
     if (preview?.older.length) {
       const isOpen = opened === "older";
 
-      notes.push(note(`${preview.older.length}${preview.hasMoreOlder ? "+" : ""} older than ${preview.maxAge} days stayed`,
+      notes.push(note(`${preview.older.length}${preview.hasMoreOlder ? "+ tasks" : preview.older.length === 1 ? " task" : " tasks"} older than ${preview.maxAge} days not moved`,
         [[isOpen ? "Close" : "Review", toggle("older")]], isOpen && taskList(preview.older)));
     }
 
