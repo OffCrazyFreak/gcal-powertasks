@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Disabling or removing PowerTasks cleans up open Calendar tabs, and hidden lists show again.
+- A Disconnect button, and a page after removal that says how to take back Google access.
+- A task Google refuses is no longer retried all day, Undo says when a time is lost, and a move cut off halfway is checked later.
+- A failed move shows on the toolbar button and can be dismissed. The toolbar menu asks Google less often.
+- Tasks of another Google account are no longer coloured by a shared title.
+
 ## 0.5.0
 
 - The website, terms, privacy policy and sign-in server moved to powertasks.app.

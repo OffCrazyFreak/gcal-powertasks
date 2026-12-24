@@ -16,5 +16,5 @@ test("tasks are forgotten once Google refuses the renewal, and colours stay", as
   globalThis.fetch = async () => Response.json({ error: "invalid_grant" }, { status: 400 });
 
   await assert.rejects(getAccessToken(), /invalid_grant/);
-  assert.deepEqual(Object.keys(local).sort(), ["client", "isRevoked", "settings"]);
+  assert.deepEqual(Object.keys(local).sort(), ["client", "isAccessRemoved", "isRevoked", "settings"]);
 });

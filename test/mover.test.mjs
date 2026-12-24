@@ -58,7 +58,10 @@ beforeEach(() => {
   isRevokedMidRun = false;
   session = { accessToken: "t", expiresAt: Date.now() + 100000 };
   tasks = ["a", "b"].map((id) => ({ id, taskListId: "abc", title: id, scheduledDate: yesterday, link: `https://x/task/${id}` }));
-  store = { lists: [{ id: listId, title: "Work" }], refreshToken: "r", settings: { autoMove: true } };
+  store = {
+    lists: [{ id: listId, title: "Work" }], refreshToken: "r", settings: { autoMove: true },
+    sync: { fullAt: Date.now(), triedAt: Date.now() },
+  };
   globalThis.chrome = {
     storage: { local: area(store), session: area(session) },
   };
@@ -134,4 +137,31 @@ test("a daily run queued behind Undo moves nothing back", async () => {
   await Promise.all([undoMove(), moveIfDue()]);
 
   assert.deepEqual(tasks.map((task) => task.scheduledDate), [yesterday, yesterday]);
+});
+
+test("a lone refused task stops being retried after three tries", async () => {
+  tasks = [tasks[0]];
+  failing = "a";
+
+  for (let run = 0; run < 3; run += 1) await assert.rejects(moveIfDue(), /gone/);
+  assert.equal(store.autoDay, today);
+});
+
+test("Undo says when a task comes back without its time", async () => {
+  tasks[0].scheduledTime = "06:00:00";
+  await moveNow();
+  isTimeLost = true;
+  await undoMove();
+
+  assert.match(store.moveError, /06:00/);
+  assert.equal(store.lastMove, null);
+  assert.equal(store.settings.autoMove, false);
+});
+
+test("a move cut off before its check is verified by the next run", async () => {
+  tasks = [{ ...tasks[0], scheduledDate: today }];
+  store.pendingChecks = { a: { title: "a", time: "06:00:00", at: Date.now() } };
+
+  await assert.rejects(moveNow(), /06:00/);
+  assert.deepEqual(store.pendingChecks, {});
 });

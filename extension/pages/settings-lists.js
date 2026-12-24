@@ -6,15 +6,22 @@ import { settingRow } from "./setting-row.js";
 
 let openList = "";
 
-function connectionRow({ isConnected, sync }, actions) {
+const LEAVING = "Disconnect Google Tasks? Saved tasks are deleted from this browser, and your other browsers are signed out too.";
+const REMOVED = "Access was removed in your Google account. Connect again.";
+
+function connectionRow({ isConnected, isAccessRemoved, sync }, actions) {
   const read = sync.readAt ? `Last read ${new Date(sync.readAt).toLocaleString()}` : "Not read yet";
   const button = (text, type, kind) => element("button", {
     type: "button", class: kind, "data-focus": type, text, onclick: () => actions.run(type),
   });
 
-  return settingRow("Google Tasks", isConnected ? sync.error || read : "Not connected", element("span", { class: "buttons" },
+  return settingRow("Google Tasks", isConnected ? sync.error || read : isAccessRemoved ? REMOVED : "Not connected", element("span", { class: "buttons" },
     isConnected && button("Read again", "refreshAll", "tonal"),
-    button(isConnected ? "Connect again" : "Connect Google Tasks", "connect", isConnected ? "text" : "tonal")));
+    button(isConnected ? "Connect again" : "Connect Google Tasks", "connect", isConnected ? "text" : "tonal"),
+    isConnected && element("button", {
+      type: "button", class: "text", "data-focus": "disconnect", text: "Disconnect",
+      onclick: () => confirm(LEAVING) && actions.run("disconnect"),
+    })));
 }
 
 function listRow(list, settings, actions) {

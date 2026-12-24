@@ -1,4 +1,4 @@
-import { viewedDay } from "../shared/calendar-format.js";
+import { isFurtherAccount, viewedDay } from "../shared/calendar-format.js";
 import { buildCss } from "../shared/chip-css.js";
 import { dayKey } from "../shared/dates.js";
 import { diagnosticsText } from "../shared/diagnostics.js";
@@ -7,9 +7,10 @@ import { retry } from "../shared/retry.js";
 import { indexTasks, resolveChips, taskForChip } from "../shared/task-index.js";
 import { warningFor } from "../shared/warning.js";
 import { createDetailsPopup } from "./details-popup.js";
-import { isPaintable, readChips } from "./page-chips.js";
+import { isPaintable, isScheduleChip, readChips } from "./page-chips.js";
 import { surfaceColour } from "./page-look.js";
 import { addPageStyles, createStyle } from "./page-styles.js";
+import { removeFromPage } from "./teardown.js";
 import { createUnknownChips } from "./unknown-chips.js";
 import { createWarningWatch } from "./warning-watch.js";
 
@@ -36,17 +37,21 @@ function render(isForced = false) {
 
   const chips = readChips();
   const { pathname } = location;
-  const signature = [pathname, dayKey(new Date()), ...chips.map(({ key }) => key)].join(" ");
+  const surface = surfaceColour();
+  const signature = [pathname, dayKey(new Date()), surface, ...chips.map(({ key }) => key)].join(" ");
 
   updatePopup({ settings: data.settings, findTask: (key, id) => (id ? byId.get(id) : taskForChip(key, byForm) ?? byId.get(unknown.byTitle.get(key)?.id)) });
   if (!isForced && signature === drawn) return;
   drawn = signature;
 
-  const { matched, unmatched, fromTitles } = resolveChips(chips, { byForm, byId, byTitle: unknown.byTitle });
+  const resolved = resolveChips(chips, { byForm, byId, byTitle: unknown.byTitle });
+  // Tasks of another account must not be coloured by a title they happen to share.
+  const isOtherAccount = isFurtherAccount(pathname) && resolved.matched.size === resolved.fromTitles;
+  const { matched, unmatched, fromTitles } = isOtherAccount ? { matched: new Map(), unmatched: [], fromTitles: 0 } : resolved;
   const today = dayKey(new Date());
   const view = viewedDay(pathname, today);
-  const isSchedule = pathname.includes("/agenda");
-  const css = buildCss({ matched, settings: data.settings, today, surface: surfaceColour(), isSchedule });
+  const isSchedule = chips.some(isScheduleChip);
+  const css = buildCss({ matched, settings: data.settings, today, surface, isSchedule });
   const lost = unknown.lostAmong(unmatched);
 
   if (colours.textContent !== css) colours.textContent = css;
@@ -99,7 +104,15 @@ async function start() {
   // A push that arrived while retrying is newer than nothing, so it stays.
   if (!data) use(first);
 
-  new MutationObserver(() => render()).observe(document.documentElement, {
+  let frame = 0;
+  const observer = new MutationObserver(() => {
+    frame ||= requestAnimationFrame(() => {
+      frame = 0;
+      render();
+    });
+  });
+
+  observer.observe(document.documentElement, {
     subtree: true,
     childList: true,
     attributes: true,
@@ -107,9 +120,18 @@ async function start() {
   });
   render(true);
   refresh();
-  setInterval(() => document.visibilityState === "visible" && refresh(), REFRESH_EVERY);
+  const refreshing = setInterval(() => document.visibilityState === "visible" && refresh(), REFRESH_EVERY);
+  // Disabling, removing or updating the extension leaves this script running with nothing behind it.
+  const watching = setInterval(() => {
+    if (chrome.runtime?.id) return;
+
+    clearInterval(watching);
+    clearInterval(refreshing);
+    observer.disconnect();
+    removeFromPage();
+  }, 2000);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState !== "visible") return;
+    if (document.visibilityState !== "visible" || !chrome.runtime?.id) return;
 
     render(true);
     refresh();

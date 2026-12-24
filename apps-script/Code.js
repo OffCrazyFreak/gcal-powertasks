@@ -89,14 +89,38 @@ function checkInterrupted(accessToken) {
   if (!pending) return;
 
   var task = JSON.parse(pending);
-  var current = callTool(accessToken, "get_task", { taskId: task.id });
+  var current = null;
+
+  try {
+    var answer = callTool(accessToken, "get_task", { taskId: task.id });
+
+    current = answer.task || answer;
+  } catch (error) {
+    // A task deleted since then must not block every later night.
+    console.log("Could not check \"" + task.title + "\": " + error.message);
+  }
 
   store.deleteProperty("PENDING");
-  if ((current.task || current).scheduledTime !== task.scheduledTime) stopForLostTime(task);
+  // Only a missing time counts, as a different one may be your own change.
+  if (current && !current.scheduledTime && !current.deleted) stopForLostTime(task);
+}
+
+function taskLists(accessToken) {
+  var lists = [];
+  var pageToken = "";
+
+  do {
+    var page = callTool(accessToken, "list_task_lists", pageToken ? { pageToken: pageToken } : {});
+
+    lists = lists.concat(page.taskLists || []);
+    pageToken = page.nextPageToken || "";
+  } while (pageToken);
+
+  return lists;
 }
 
 function skippedIds(accessToken) {
-  var lists = callTool(accessToken, "list_task_lists", {}).taskLists || [];
+  var lists = taskLists(accessToken);
 
   return SKIP_LISTS.map(function (name) {
     var list = lists.filter(function (candidate) { return candidate.title === name; })[0];

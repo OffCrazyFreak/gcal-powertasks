@@ -39,10 +39,24 @@ async function findOlder(window, plan) {
   return { older: [], hasMoreOlder: false };
 }
 
+async function listTaskLists() {
+  const taskLists = [];
+  let pageToken = "";
+
+  do {
+    const page = await callTool("list_task_lists", pageToken ? { pageToken } : undefined);
+
+    taskLists.push(...(page.taskLists ?? []));
+    pageToken = page.nextPageToken ?? "";
+  } while (pageToken);
+
+  return taskLists;
+}
+
 // What would move today, and what is too old to move.
 export async function readMoves(today) {
-  const [settings, { lists }, { taskLists = [] }] = await Promise.all([
-    readSettings(), readCache(), callTool("list_task_lists"),
+  const [settings, { lists }, taskLists] = await Promise.all([
+    readSettings(), readCache(), listTaskLists(),
   ]);
   const plan = (tasks) => planMoves({ tasks, toolLists: taskLists, lists, settings });
   const [recent, { older, hasMoreOlder }] = await Promise.all([

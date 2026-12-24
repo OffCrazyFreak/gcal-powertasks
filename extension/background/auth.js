@@ -2,6 +2,7 @@ import { readClient, signInRoute } from "./client.js";
 import { buildAuthUrl, challengeFor, randomToken, readAuthCode } from "./oauth-request.js";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
+const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 
 async function loadClient() {
   const client = await readClient();
@@ -12,7 +13,7 @@ async function loadClient() {
 }
 
 // Google's terms ask that nothing of the user's is kept once access is taken back. Colours and settings stay.
-const ACCOUNT_DATA = ["lists", "tasks", "sync", "lastMove", "firstDays", "moveError"];
+const ACCOUNT_DATA = ["lists", "tasks", "sync", "lastMove", "firstDays", "moveError", "pendingChecks"];
 
 // Run again after every job that saves, because one already under way can write the data back.
 export async function forgetIfRevoked() {
@@ -26,7 +27,7 @@ async function markRevoked(refused) {
   const { refreshToken } = await chrome.storage.local.get("refreshToken");
 
   if (refreshToken !== refused) return;
-  await chrome.storage.local.set({ isRevoked: true });
+  await chrome.storage.local.set({ isRevoked: true, isAccessRemoved: true });
   await chrome.storage.local.remove("refreshToken");
   await forgetIfRevoked();
 }
@@ -76,7 +77,10 @@ export async function connect() {
     redirect_uri: redirect,
   });
 
-  await chrome.storage.local.set({ refreshToken: data.refresh_token, isRevoked: false });
+  // Another account may sign in, so nothing about the last one's moves carries over.
+  await chrome.storage.local.remove(["lastMove", "pendingChecks", "autoDay", "moveError"]);
+  await chrome.storage.session.remove("preview");
+  await chrome.storage.local.set({ refreshToken: data.refresh_token, isRevoked: false, isAccessRemoved: false });
 }
 
 export async function getAccessToken() {
@@ -91,4 +95,19 @@ export async function getAccessToken() {
   const data = await requestToken({ grant_type: "refresh_token", refresh_token: refreshToken });
 
   return data.access_token;
+}
+
+export async function disconnect() {
+  const { refreshToken } = await chrome.storage.local.get("refreshToken");
+
+  if (!refreshToken) return;
+  const revoked = await fetch(REVOKE_URL, { method: "POST", body: new URLSearchParams({ token: refreshToken }) })
+    .then((response) => response.ok, () => false);
+
+  await chrome.storage.local.set({ isRevoked: true, isAccessRemoved: false });
+  await chrome.storage.local.remove("refreshToken");
+  await chrome.storage.session.remove(["accessToken", "expiresAt", "preview"]);
+  await forgetIfRevoked();
+
+  if (!revoked) throw new Error("Disconnected here, but Google could not be reached. Remove PowerTasks at myaccount.google.com/connections.");
 }

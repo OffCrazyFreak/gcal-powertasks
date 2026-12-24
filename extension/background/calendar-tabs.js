@@ -11,7 +11,15 @@ export async function sendPageData() {
   await Promise.allSettled(tabs.map(({ id }) => chrome.tabs.sendMessage(id, { type: "pageData", data })));
 }
 
+const BADGE_COLOUR = "#f29900";
+
 export async function showWarningBadge(tabId, hasWarning) {
-  await chrome.action.setBadgeBackgroundColor({ tabId, color: "#f29900" });
-  await chrome.action.setBadgeText({ tabId, text: hasWarning ? "!" : "" });
+  await chrome.action.setBadgeBackgroundColor({ tabId, color: BADGE_COLOUR });
+  // Null lets the tab fall back to the badge of a failed move.
+  await chrome.action.setBadgeText({ tabId, text: hasWarning ? "!" : null });
+}
+
+export async function showMoveBadge(hasFailed) {
+  await chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOUR });
+  await chrome.action.setBadgeText({ text: hasFailed ? "!" : "" });
 }

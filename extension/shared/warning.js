@@ -1,6 +1,7 @@
 // A finished or past task may be tucked into Calendar's own summary, so only open ones from today on count.
 function expectsChips({ tasks, settings, view, today }) {
-  if (!view || view.date < today) return false;
+  // Month view can tuck every task behind "+N more".
+  if (!view || view.view === "month" || view.date < today) return false;
 
   return tasks.some((task) => !task.done && task.due === view.date && settings.lists[task.list]?.shown !== false);
 }

@@ -40,6 +40,14 @@ export async function readCache() {
   return { lists, tasks, sync };
 }
 
+// Older saves hold the day alone; a date changed by hand since the move drops the note.
+function sinceFor(noted, due) {
+  const day = firstDayOf(noted);
+  const isStillThere = !noted?.to || noted.to === due;
+
+  return day < due && isStillThere ? day : "";
+}
+
 export async function readPageData() {
   const [{ tasks, sync }, settings, { firstDays = {} }] = await Promise.all([
     readCache(), readSettings(), chrome.storage.local.get("firstDays"),
@@ -51,16 +59,16 @@ export async function readPageData() {
     // Titles stay out of the page: matching by title happens in the background.
     tasks: Object.entries(tasks).map(([id, { list, due, deadline, done, webId }]) => ({
       id, list, due, deadline, done, forms: idForms(id, webId),
-      since: settings.showFirstDay && !done && firstDays[webId] < due ? firstDays[webId] : "",
+      since: settings.showFirstDay && !done ? sinceFor(firstDays[webId], due) : "",
     })),
   };
 }
 
 export async function readOverview() {
-  const [{ lists, tasks, sync }, settings, { refreshToken }] = await Promise.all([
+  const [{ lists, tasks, sync }, settings, { refreshToken, isAccessRemoved }] = await Promise.all([
     readCache(),
     readSettings(),
-    chrome.storage.local.get("refreshToken"),
+    chrome.storage.local.get(["refreshToken", "isAccessRemoved"]),
   ]);
   const open = Object.values(tasks).filter((task) => !task.done);
 
@@ -68,6 +76,7 @@ export async function readOverview() {
     settings,
     sync,
     isConnected: Boolean(refreshToken),
+    isAccessRemoved: Boolean(isAccessRemoved),
     lists: lists.map(({ id, title }) => ({ id, title, open: open.filter(({ list }) => list === id).length })),
   };
 }

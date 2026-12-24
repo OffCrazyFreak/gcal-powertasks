@@ -64,9 +64,12 @@ export async function saveClient({ clientId = "", clientSecret = "" }, broker = 
     return forgetSignIn();
   }
 
+  const current = await readOwnClient();
+
+  // The saved secret is never shown, so an empty field next to the same ID means no change.
+  if (!secret && id && current?.clientId === id) return;
   if (!id || !secret) throw new Error("Fill in both the client ID and the client secret.");
 
-  const current = await readOwnClient();
   const isSame = current?.clientId === id && current.clientSecret === secret;
 
   await chrome.storage.local.set({ client: { clientId: id, clientSecret: secret } });

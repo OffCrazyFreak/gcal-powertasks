@@ -1,12 +1,13 @@
 import { isColour } from "../shared/colours.js";
 import { importSettings } from "../shared/settings-file.js";
-import { connect } from "./auth.js";
+import { connect, disconnect } from "./auth.js";
 import { describeClient, saveClient } from "./client.js";
-import { sendPageData, showWarningBadge } from "./calendar-tabs.js";
+import { sendPageData, showMoveBadge, showWarningBadge } from "./calendar-tabs.js";
 import { readCache, readOverview, readPageData, readSettings, replaceSettings, updateSettings } from "./store.js";
 import { syncTasks } from "./sync.js";
 import { matchByTitle } from "./title-match.js";
-import { moveIfDue, moveNow, readMoveState, undoMove } from "./mover.js";
+import { dismissMoveError, readMoveState } from "./move-state.js";
+import { moveIfDue, moveNow, undoMove } from "./mover.js";
 
 // The refresh token must never be readable from a page script.
 // Firefox has no access levels; only this extension's own scripts can reach its storage there.
@@ -45,6 +46,8 @@ const pageHandlers = {
   moveNow,
   undoMove,
   connect: connectGoogle,
+  disconnect,
+  dismissMoveError,
   refreshAll: () => syncTasks({ isFull: true }),
   updateSettings: ({ patch }) => updateSettings(patch),
   importSettings: async ({ text }) => {
@@ -77,7 +80,10 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && (changes.settings || changes.tasks)) sendPageData();
+  if (area !== "local") return;
+  if (changes.settings || changes.tasks) sendPageData();
+  // A daily or shortcut move has no window of its own to report to.
+  if (changes.moveError) showMoveBadge(Boolean(changes.moveError.newValue));
 });
 
 chrome.commands.onCommand.addListener(async (command) => {
@@ -100,6 +106,8 @@ async function scheduleDailyMove() {
 
 chrome.alarms.onAlarm.addListener(({ name }) => name === DAILY && tryDailyMove());
 chrome.runtime.onStartup.addListener(tryDailyMove);
+// Removing the extension cannot sign out or stop the nightly script, so the page says how.
+chrome.runtime.setUninstallURL("https://powertasks.app/uninstalled");
 // A new version may keep more about each task than the old one stored.
 chrome.runtime.onInstalled.addListener(({ reason }) => reason === "update" && syncTasks({ isFull: true }).catch(() => {}));
 scheduleDailyMove();

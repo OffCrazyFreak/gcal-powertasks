@@ -42,7 +42,8 @@ function warningRule(selector, surface) {
 }
 
 function sinceRule(selector, label) {
-  return `${selector} ${FILL}::after{content:"${label}";margin-left:auto;padding:0 6px;opacity:.75;font-size:11px;white-space:nowrap}`;
+  // Calendar puts the fill on the chip itself or inside it, so both are matched.
+  return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${label}";margin-left:auto;padding:0 6px;opacity:.75;font-size:11px;white-space:nowrap}}`;
 }
 
 function groupKeys(matched, settings, today) {
