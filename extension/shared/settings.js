@@ -1,8 +1,9 @@
 import { isColour, PALETTE } from "./colours.js";
 
 export const STYLES = ["solid", "faded", "outline"];
+export const CHOICES = { style: STYLES, lateStyle: ["tag", "text", "outline"], scrollNames: ["off", "hover", "always"] };
+export const NUMBERS = { maxAge: [1, 365], moveHour: [0, 23] };
 
-const FLAGS = ["enabled", "fadeFinished", "deadlineWarning", "singleTaskColours", "showFirstDay", "autoMove", "hideDone", "hidePast", "moveDeadline", "keepEventEnd"];
 // Calendar's own event colours, ordered so neighbouring lists stand apart; later lists take the rest of the palette.
 const FIRST_COLOURS = ["#4285f4", "#0b8043", "#f4511e", "#8e24aa", "#f6bf26", "#039be5", "#e67c73", "#616161"];
 const LIST_COLOURS = [...FIRST_COLOURS, ...PALETTE.map(({ colour }) => colour).filter((colour) => !FIRST_COLOURS.includes(colour))];
@@ -10,10 +11,20 @@ const LIST_COLOURS = [...FIRST_COLOURS, ...PALETTE.map(({ colour }) => colour).f
 export const DEFAULTS = {
   enabled: true,
   style: "solid",
+  lateStyle: "tag",
+  scrollNames: "hover",
   fadeFinished: true,
   deadlineWarning: true,
   hideDone: false,
   hidePast: false,
+  keepTodayEvents: false,
+  keepBirthdays: false,
+  reveal: false,
+  dueEdge: true,
+  strikeFinished: true,
+  showWarnings: true,
+  skipWeekends: false,
+  moveHour: 0,
   singleTaskColours: true,
   showFirstDay: true,
   autoMove: false,
@@ -28,9 +39,13 @@ export function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function isMaxAge(value) {
-  return Number.isInteger(value) && value >= 1 && value <= 365;
+export function isNumberFor(field, value) {
+  const [least, most] = NUMBERS[field];
+
+  return Number.isInteger(value) && value >= least && value <= most;
 }
+
+const FLAGS = Object.keys(DEFAULTS).filter((field) => typeof DEFAULTS[field] === "boolean");
 
 function isList(value) {
   return isRecord(value) && isColour(value.colour) && typeof value.shown === "boolean";
@@ -49,8 +64,10 @@ export function normaliseSettings(raw) {
 
   return {
     ...Object.fromEntries(flags),
-    style: STYLES.includes(source.style) ? source.style : DEFAULTS.style,
-    maxAge: isMaxAge(source.maxAge) ? source.maxAge : DEFAULTS.maxAge,
+    ...Object.fromEntries(Object.entries(CHOICES).map(([field, options]) =>
+      [field, options.includes(source[field]) ? source[field] : DEFAULTS[field]])),
+    ...Object.fromEntries(Object.keys(NUMBERS).map((field) =>
+      [field, isNumberFor(field, source[field]) ? source[field] : DEFAULTS[field]])),
     // Lists move by default, so only an opt-out is kept.
     lists: pickValid(source.lists, isList, ({ colour, shown, move }) => ({ colour, shown, ...(move === false && { move }) })),
     taskColours: pickValid(source.taskColours, isColour, (colour) => colour),

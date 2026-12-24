@@ -106,6 +106,10 @@ export function viewedDay(pathname, today) {
 // Everything with a chip that is not a task: events, birthdays and the like.
 export const isEventKey = (key) => Boolean(key) && !key.startsWith(TASK_PREFIX) && !key.startsWith(BLOCK_PREFIX);
 
+export const isBirthdayKey = (key) => key.startsWith("bday");
+// The box around a task's name, inside the chip's button.
+export const TITLE_BOX = '[role="button"] > span:first-of-type';
+
 // Calendar numbers its day cells as (year - 1970) * 512 + month * 32 + day.
 export function dayFromKey(dateKey) {
   const key = Number(dateKey);
@@ -141,8 +145,8 @@ export function endMinutes(text) {
 }
 
 // An event of an earlier day is over; one of today only once its end time has passed.
-export function isOver({ day, ends }, { today, minutes }) {
+export function isOver({ day, ends }, { today, minutes }, { keepTodayEvents = false } = {}) {
   if (day !== today) return day < today;
 
-  return ends !== null && ends <= minutes;
+  return !keepTodayEvents && ends !== null && ends <= minutes;
 }

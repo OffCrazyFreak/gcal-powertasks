@@ -1,4 +1,4 @@
-import { CHIP_KEY_ATTRIBUTE, dayFromKey, endMinutes, EVENT_CHIP, isEventKey, isOver, PAST_MARK } from "../shared/calendar-format.js";
+import { CHIP_KEY_ATTRIBUTE, dayFromKey, endMinutes, EVENT_CHIP, isBirthdayKey, isEventKey, isOver, PAST_MARK } from "../shared/calendar-format.js";
 import { dayKey } from "../shared/dates.js";
 
 const unique = (values) => [...new Set(values)];
@@ -31,16 +31,17 @@ function whenOf(chip) {
   return { key: cell?.getAttribute("data-datekey") ?? lastDayOf(chip), ends: endMinutes(chip.textContent) };
 }
 
-export function markPastEvents(isWanted) {
-  if (!isWanted) return document.querySelectorAll(`[${PAST_MARK}]`).forEach((chip) => chip.removeAttribute(PAST_MARK));
+export function markPastEvents(settings) {
+  if (!settings.hidePast || settings.reveal) return document.querySelectorAll(`[${PAST_MARK}]`).forEach((chip) => chip.removeAttribute(PAST_MARK));
 
   const date = new Date();
   const now = { today: dayKey(date), minutes: date.getHours() * 60 + date.getMinutes() };
 
   for (const chip of document.querySelectorAll(EVENT_CHIP)) {
     const own = chip.getAttribute(CHIP_KEY_ATTRIBUTE) ?? chip.querySelector(`[${CHIP_KEY_ATTRIBUTE}]`)?.getAttribute(CHIP_KEY_ATTRIBUTE);
-    const { key, ends } = isEventKey(own) ? whenOf(chip) : {};
-    const isPast = Boolean(key) && isOver({ day: dayFromKey(key), ends }, now);
+    const isHideable = isEventKey(own) && !(settings.keepBirthdays && isBirthdayKey(own));
+    const { key, ends } = isHideable ? whenOf(chip) : {};
+    const isPast = Boolean(key) && isOver({ day: dayFromKey(key), ends }, now, settings);
 
     if (isPast !== chip.hasAttribute(PAST_MARK)) chip.toggleAttribute(PAST_MARK, isPast);
   }

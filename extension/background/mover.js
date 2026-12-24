@@ -155,13 +155,16 @@ export const undoMove = () => inTurn(undo);
 
 // The checks wait their turn too, or a run queued behind Undo would move everything back.
 export const moveIfDue = () => inTurn(async () => {
-  const [{ autoMove }, { autoDay, refreshToken }] = await Promise.all([
+  const [{ autoMove, skipWeekends, moveHour }, { autoDay, refreshToken }] = await Promise.all([
     readSettings(),
     chrome.storage.local.get(["autoDay", "refreshToken"]),
   ]);
   const today = dayKey(new Date());
 
-  if (!autoMove || !refreshToken || autoDay === today) return;
+  const now = new Date();
+  const isWaiting = (skipWeekends && [0, 6].includes(now.getDay())) || now.getHours() < moveHour;
+
+  if (!autoMove || !refreshToken || autoDay === today || isWaiting) return;
   await move().catch(async (error) => {
     if (error.isPartial) await countPartialRun(today);
     throw error;

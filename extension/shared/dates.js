@@ -17,10 +17,10 @@ export function daysBetween(from, to) {
 }
 
 // "since Tue" within a week, "since 3 Dec" further back.
-export function sinceLabel(day, today) {
+export function sinceLabel(day, today, lead = "since") {
   const format = day > shiftDay(today, -7) ? { weekday: "short" } : { day: "numeric", month: "short" };
 
-  return `since ${new Intl.DateTimeFormat("en-GB", { ...format, timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))}`;
+  return `${lead} ${new Intl.DateTimeFormat("en-GB", { ...format, timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))}`;
 }
 
 // The first planned day is saved as { from, to }, and by older versions as the day alone.

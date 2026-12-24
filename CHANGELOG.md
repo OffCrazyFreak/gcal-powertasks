@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Moved tasks say "↩ Tue", long names fade out and can scroll (on hover, always or never).
+- New switches and choices: late mark style, colour on due entries, strike-through, warnings, keeping today's events and birthdays, showing everything hidden (Alt+Shift+H), skipping weekends and a start hour for moving.
+
 - Switches to move a task's deadline along with it, and to keep an event's end when its start changes, both off at first.
 - Switches to hide finished tasks and past events, both off at first.
 - A task past its deadline keeps its list colour and shows a red tag with the days, and an outline in Schedule view.

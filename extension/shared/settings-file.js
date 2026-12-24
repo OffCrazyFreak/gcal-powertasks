@@ -1,10 +1,10 @@
 import { isColour } from "./colours.js";
-import { DEFAULTS, isMaxAge, isRecord, normaliseSettings, STYLES } from "./settings.js";
+import { CHOICES, DEFAULTS, isNumberFor, isRecord, normaliseSettings, NUMBERS } from "./settings.js";
 
 const APP = "gcal-powertasks";
 const VERSION = 1;
-// Added after the first export format, so older files may leave them out.
-const LATER = ["showFirstDay", "autoMove", "maxAge", "hideDone", "hidePast", "moveDeadline", "keepEventEnd"];
+// What the first export format held. Anything added since may be left out of an older file.
+const FIRST = ["enabled", "fadeFinished", "deadlineWarning", "singleTaskColours", "style", "lists", "taskColours"];
 
 export function exportSettings(settings) {
   return JSON.stringify({ app: APP, version: VERSION, settings }, null, 2);
@@ -19,8 +19,8 @@ function readJson(text) {
 }
 
 function isValidField(field, value) {
-  if (field === "style") return STYLES.includes(value);
-  if (field === "maxAge") return isMaxAge(value);
+  if (field in CHOICES) return CHOICES[field].includes(value);
+  if (field in NUMBERS) return isNumberFor(field, value);
   if (field === "taskColours") return isRecord(value) && Object.values(value).every(isColour);
   if (field !== "lists") return typeof value === "boolean";
 
@@ -35,7 +35,7 @@ export function importSettings(text) {
   }
   if (file.version !== VERSION) throw new Error("This file comes from a different version of PowerTasks.");
 
-  const isLeftOut = (field) => LATER.includes(field) && file.settings[field] === undefined;
+  const isLeftOut = (field) => !FIRST.includes(field) && file.settings[field] === undefined;
   const broken = Object.keys(DEFAULTS).filter((field) => !isLeftOut(field) && !isValidField(field, file.settings[field]));
 
   if (broken.length) throw new Error(`This file has settings that cannot be read: ${broken.join(", ")}.`);
