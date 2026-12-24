@@ -43,6 +43,12 @@ async function noteFirstDay(batch, task) {
   await chrome.storage.local.set({ firstDays });
 }
 
+// A restarted repeat comes back under a new id, which Undo needs.
+async function adoptNewCopy(batch, task, changed) {
+  task.id = changed.id;
+  await chrome.storage.local.set({ lastMove: batch });
+}
+
 // A refused change leaves the task where it was, so it is taken off the list again.
 // An answer can also be lost after the change, and then the task as it is now is returned.
 async function movedDespite(batch, task, error) {
@@ -70,11 +76,14 @@ async function moveOne(batch, task) {
   await record(batch, task);
   await expectTime(task);
 
-  const changed = await setDay(task.id, batch.today, movedDeadline).catch((error) => movedDespite(batch, task, error));
+  const changed = await setDay(task.id, batch.today, movedDeadline, task.isSeries)
+    .catch((error) => movedDespite(batch, task, error));
 
   await forgetCheck(task.id);
+  if (task.isSeries) await adoptNewCopy(batch, task, changed);
   await checkTime(task, changed);
-  await noteFirstDay(batch, task);
+  // A restarted repeat begins today, so it did not come from another day.
+  if (!task.isSeries) await noteFirstDay(batch, task);
 }
 
 // Offline, over the limit or a server fault: worth another try later, however often.

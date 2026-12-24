@@ -17,7 +17,7 @@ async function undoOne(task, today, firstDays) {
 
   // A deadline changed by hand since the move stays.
   const deadline = task.movedDeadline && deadlineDate === task.movedDeadline ? task.deadline : "";
-  const changed = await setDay(task.id, task.from, deadline);
+  const changed = await setDay(task.id, task.from, deadline, task.isSeries);
   const noted = firstDays[task.webId];
 
   await forgetCheck(task.id);

@@ -9,8 +9,10 @@ export async function readTask(id) {
   return answer.task ?? answer;
 }
 
-export async function setDay(id, day, deadline) {
-  const answer = await callTool("update_task", { taskId: id, scheduledDate: day, ...(deadline && { deadlineDate: deadline }) });
+export async function setDay(id, day, deadline, isSeries) {
+  const answer = await callTool("update_task", {
+    taskId: id, scheduledDate: day, ...(deadline && { deadlineDate: deadline }), ...(isSeries && { updateSeries: true }),
+  });
 
   return answer.task ?? answer;
 }

@@ -3,6 +3,9 @@
 var MAX_AGE_DAYS = 30;
 var MOVE_DEADLINE = false; // true shifts a deadline by as many days as the task moved.
 var SKIP_LISTS = []; // List names that stay where they are, for example ["Hobbies"].
+// Repeating tasks: "missed" moves the overdue copy, "series" restarts the repeat today (Google then
+// removes its earlier copies, ticked ones too), "off" leaves them.
+var REPEATING = "missed";
 
 // Google's address for scripts that run with nobody there to confirm a change.
 var TOOL_SERVER = "https://tasksmcp.googleapis.com/mcp/v1self";
@@ -169,6 +172,32 @@ function skippedIds(accessToken) {
   });
 }
 
+// Google refuses a start outside the days of a repeat with several weekdays, and one past its end.
+function canRestart(task, today) {
+  var rule = task.recurrenceRule;
+
+  if (!rule) return false;
+
+  var days = (rule.weeklySchedule && rule.weeklySchedule.daysOfWeek) || [];
+  var names = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+  var weekday = names[new Date(today + "T00:00:00Z").getUTCDay()];
+
+  return (days.length < 2 || days.indexOf(weekday) >= 0) && !(rule.endDate < today);
+}
+
+// Restarting a repeat replaces its earlier copies, so only the newest one is moved.
+function restartRepeats(tasks, today) {
+  var newest = {};
+  var key = function (task) { return JSON.stringify([task.taskListId, task.title, task.recurrenceRule]); };
+
+  tasks.forEach(function (task) {
+    if (!canRestart(task, today)) return;
+    if (!newest[key(task)] || newest[key(task)].scheduledDate < task.scheduledDate) newest[key(task)] = task;
+  });
+
+  return tasks.filter(function (task) { return !canRestart(task, today) || newest[key(task)] === task; });
+}
+
 function moveOne(accessToken, task) {
   if (task.scheduledTime) {
     writePending(readPending().concat({ id: task.id, title: task.title, scheduledTime: task.scheduledTime, at: Date.now() }));
@@ -177,6 +206,8 @@ function moveOne(accessToken, task) {
   var change = { taskId: task.id, scheduledDate: day(0), timeZone: Session.getScriptTimeZone() };
 
   if (MOVE_DEADLINE && task.deadlineDate && task.scheduledDate) change.deadlineDate = shifted(task.deadlineDate, task.scheduledDate, day(0));
+
+  if (REPEATING === "series" && canRestart(task, day(0))) change.updateSeries = true;
 
   var answer = callTool(accessToken, "update_task", change);
 
@@ -206,9 +237,12 @@ function moveUnfinished() {
   var failures = [];
   var started = Date.now();
 
+  tasks = tasks.filter(function (task) {
+    return !task.completed && skipped.indexOf(task.taskListId) < 0 && !(task.recurrenceRule && REPEATING === "off");
+  });
+  if (REPEATING === "series") tasks = restartRepeats(tasks, day(0));
+
   tasks.forEach(function (task) {
-    // Repeating tasks stay: moving one could shift its whole series.
-    if (task.completed || task.recurrenceRule || skipped.indexOf(task.taskListId) >= 0) return;
 
     if (Date.now() - started > TIME_BUDGET_MS) {
       left += 1;

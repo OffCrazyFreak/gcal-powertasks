@@ -58,7 +58,7 @@ export async function readMoves(today) {
   const [settings, { lists }, taskLists] = await Promise.all([
     readSettings(), readCache(), listTaskLists(),
   ]);
-  const plan = (tasks) => planMoves({ tasks, toolLists: taskLists, lists, settings });
+  const plan = (tasks) => planMoves({ tasks, toolLists: taskLists, lists, settings, today });
   const [recent, { older, hasMoreOlder }] = await Promise.all([
     listAllScheduled(moveWindow(today, settings.maxAge)),
     findOlder({ endDate: shiftDay(today, -settings.maxAge - 1) }, plan),

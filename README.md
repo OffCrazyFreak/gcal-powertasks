@@ -20,7 +20,7 @@ It is a browser extension with no dependencies and no build step, plus a small s
 - Draws tasks solid, faded or outlined, fades and strikes through finished ones, and tags tasks past their deadline with the days late, and marks Calendar's "Due:" entry with the list colour.
 - Lets you give a single task its own colour from its details popup in Calendar.
 - Warns on the page, on the toolbar button and in the toolbar menu when task chips stay without a colour, or when tasks are planned for the viewed day but none are on the page. "Copy diagnostics" gives counts and ids, without task titles.
-- Moves unfinished tasks to today, from the toolbar menu (with a preview and Undo), with Alt+Shift+M, or once a day while the browser is running. Lists can opt out, old tasks (30 days by default) and repeating tasks stay, and moved tasks say since which day.
+- Moves unfinished tasks to today, from the toolbar menu (with a preview and Undo), with Alt+Shift+M, or once a day while the browser is running. Lists can opt out, old tasks (30 days by default) stay, and moved tasks say since which day. A repeating task has its overdue copy moved; settings can instead restart the repeat from today, which removes its earlier copies in Google Tasks, or leave repeating tasks alone.
 - Hides finished tasks or past events, if switched on.
 - If switched on, shifts a moved task's deadline by the same days, and keeps an event's end when you change its start.
 - Counts finished tasks, with a 12-week chart and an optional daily goal.
