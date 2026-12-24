@@ -10,9 +10,11 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -21,6 +23,26 @@ jobs:
       - run: python3 -I scripts/package.py
       - run: npm test
       - name: Publish the store packages
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --generate-notes
+        # A re-run after a store's refusal finds the release already there.
+        run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --generate-notes
+      # After the GitHub release, so a store's refusal never loses it. A store without secrets is skipped.
+      - name: Submit to Chrome and Edge
+        env:
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: python3 -I scripts/publish.py "${GITHUB_REF_NAME#v}"
+      - name: Submit to Firefox
+        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ -z "$WEB_EXT_API_KEY" ]; then echo "Firefox: skipped, its keys are not set"; exit 0; fi
+          unzip -q "dist/powertasks-${GITHUB_REF_NAME#v}-firefox.zip" -d firefox
+          npx --yes web-ext@10.10.0 sign --channel=listed --approval-timeout=0 --source-dir firefox
