@@ -104,8 +104,9 @@ function groupKeys(matched, settings, today) {
 
 // A name that does not fit fades out, in a box that reaches to whatever follows it.
 function titleRule(selector) {
-  return `${selector}{& ${TITLE_BOX}{flex:1 1 0!important;min-width:0!important;container-type:inline-size;`
-    + `mask-image:linear-gradient(90deg,transparent,#000 var(--powertasks-fade,0px),#000 calc(100% - 14px),transparent);& > span{text-overflow:clip!important}}}`;
+  return `${selector}{& ${TITLE_BOX}{flex:1 1 0!important;min-width:0!important;`
+    + `& > span:last-child{flex:1 1 0!important;min-width:0!important;overflow:hidden!important;white-space:nowrap;text-overflow:clip!important;`
+    + `mask-image:linear-gradient(90deg,transparent,#000 var(--powertasks-fade,0px),#000 calc(100% - 14px),transparent)}}}`;
 }
 
 // `matched` maps the chip ids on the page to their tasks, so the rules stay small with thousands of tasks.
