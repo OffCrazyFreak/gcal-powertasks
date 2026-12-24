@@ -1,14 +1,14 @@
 import { idForms } from "../shared/calendar-format.js";
 import { dayKey, firstDayOf } from "../shared/dates.js";
 import { summarise } from "../shared/progress.js";
-import { addNewLists, applyPatch, normaliseSettings } from "../shared/settings.js";
+import { addNewLists, applyPatch, LOCAL_ONLY, normaliseSettings } from "../shared/settings.js";
 
 let lastWrite = Promise.resolve();
 
 // Two quick changes would otherwise read the same old settings and lose one of them.
 function changeSettings(change) {
   const write = lastWrite.then(async () => {
-    const settings = change(await readSettings());
+    const settings = await change(await readSettings());
 
     await chrome.storage.local.set({ settings });
   });
@@ -24,12 +24,44 @@ export async function readSettings() {
   return normaliseSettings(settings);
 }
 
-export function updateSettings(patch) {
-  return changeSettings((settings) => applyPatch(settings, patch));
+// Stamped only for a person's own changes, so a fresh install never overwrites the copy in Drive.
+export async function readStamp() {
+  const { settingsSavedAt = 0 } = await chrome.storage.local.get("settingsSavedAt");
+
+  return settingsSavedAt;
 }
 
-export function replaceSettings(next, lists) {
-  return changeSettings(() => addNewLists(next, lists));
+// Always later than the last one, so a computer whose clock is behind still wins with its newest change.
+const stamp = async () => chrome.storage.local.set({ settingsSavedAt: Math.max(Date.now(), (await readStamp()) + 1) });
+
+export async function updateSettings(patch) {
+  await changeSettings((settings) => applyPatch(settings, patch));
+  if (Object.keys(patch).some((field) => !LOCAL_ONLY.includes(field))) await stamp();
+}
+
+export async function replaceSettings(next, lists) {
+  await changeSettings(() => addNewLists(next, lists));
+  await stamp();
+}
+
+// Takes what another computer saved: only the fields its file holds, so an older version resets nothing.
+// Skipped when something was changed here while it was being fetched.
+export async function adoptSettings({ settings: remote, fields }, { savedAt, since, keepColours = false }) {
+  let isSkipped = false;
+
+  await changeSettings(async (settings) => {
+    isSkipped = (await readStamp()) !== since;
+    if (isSkipped) return settings;
+
+    const taken = fields.filter((field) => !LOCAL_ONLY.includes(field)).map((field) => [field, remote[field]]);
+    const next = { ...settings, ...Object.fromEntries(taken), lists: { ...settings.lists, ...remote.lists } };
+
+    // Turning sync on must not lose colours picked on this computer.
+    if (keepColours) next.taskColours = { ...settings.taskColours, ...remote.taskColours };
+
+    return normaliseSettings(next);
+  });
+  if (!isSkipped) await chrome.storage.local.set({ settingsSavedAt: savedAt });
 }
 
 export function rememberLists(lists) {
@@ -67,16 +99,17 @@ export async function readPageData() {
 }
 
 export async function readOverview() {
-  const [{ lists, tasks, sync }, settings, { refreshToken, isAccessRemoved }] = await Promise.all([
+  const [{ lists, tasks, sync }, settings, { refreshToken, isAccessRemoved, driveSync = {} }] = await Promise.all([
     readCache(),
     readSettings(),
-    chrome.storage.local.get(["refreshToken", "isAccessRemoved"]),
+    chrome.storage.local.get(["refreshToken", "isAccessRemoved", "driveSync"]),
   ]);
   const open = Object.values(tasks).filter((task) => !task.done);
 
   return {
     settings,
     sync,
+    driveSync,
     isConnected: Boolean(refreshToken),
     isAccessRemoved: Boolean(isAccessRemoved),
     lists: lists.map(({ id, title }) => ({ id, title, open: open.filter(({ list }) => list === id).length })),

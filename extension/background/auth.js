@@ -1,5 +1,5 @@
 import { readClient, signInRoute } from "./client.js";
-import { buildAuthUrl, challengeFor, randomToken, readAuthCode } from "./oauth-request.js";
+import { buildAuthUrl, challengeFor, DRIVE_SCOPE, randomToken, readAuthCode } from "./oauth-request.js";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
@@ -62,12 +62,13 @@ async function requestToken(fields) {
   return data;
 }
 
-export async function connect() {
+// Resolves to whether Drive was allowed too, as Google lets each permission be unticked.
+export async function connect({ withDrive = false } = {}) {
   const client = await loadClient();
   const { clientId } = client;
   const { redirect, state } = signInRoute(client, randomToken());
   const verifier = randomToken();
-  const url = buildAuthUrl({ clientId, redirectUri: redirect, challenge: await challengeFor(verifier), state });
+  const url = buildAuthUrl({ clientId, redirectUri: redirect, challenge: await challengeFor(verifier), state, withDrive });
   const answer = await chrome.identity.launchWebAuthFlow({ url, interactive: true });
 
   const data = await requestToken({
@@ -80,6 +81,8 @@ export async function connect() {
   await chrome.storage.local.remove("moveError");
   await chrome.storage.session.remove("preview");
   await chrome.storage.local.set({ refreshToken: data.refresh_token, isRevoked: false, isAccessRemoved: false });
+
+  return (data.scope ?? "").split(" ").includes(DRIVE_SCOPE);
 }
 
 export async function getAccessToken() {

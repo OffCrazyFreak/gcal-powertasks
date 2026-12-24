@@ -1,5 +1,6 @@
 import { dayKey } from "../shared/dates.js";
 import { exportSettings } from "../shared/settings-file.js";
+import { switchControl } from "../ui/controls.js";
 import { element } from "../ui/dom.js";
 import { readCalendarStatus } from "./calendar-status.js";
 import { settingRow } from "./setting-row.js";
@@ -18,7 +19,20 @@ async function copyDiagnostics(button) {
   button.textContent = page ? "Copied" : "Open Google Calendar first";
 }
 
-export function backupSection({ settings }, actions) {
+const ABOUT = "Settings and colours follow your Google account, in a hidden app folder. Turning it on asks Google for one more permission.";
+
+function driveStatus({ syncDrive }, { at, error }) {
+  if (!syncDrive) return ABOUT;
+  if (error) return `Not synced: ${error}`;
+
+  return at ? `Synced ${new Date(at).toLocaleString()}` : ABOUT;
+}
+
+export function backupSection({ settings, driveSync }, actions) {
+  const sync = switchControl({
+    id: "syncDrive", label: "Sync through Google Drive", isOn: settings.syncDrive,
+    onChange: (isOn) => (isOn ? actions.run("enableDriveSync") : actions.change({ syncDrive: false })),
+  });
   const file = element("input", {
     type: "file",
     accept: "application/json,.json",
@@ -29,6 +43,7 @@ export function backupSection({ settings }, actions) {
   const copy = button("Copy diagnostics", "diagnostics", () => copyDiagnostics(copy));
 
   return [
+    settingRow("Sync through Google Drive", driveStatus(settings, driveSync), sync),
     settingRow("Your settings", "Colours and options, saved as a file", element("span", { class: "buttons" },
       button("Export", "export", () => download(settings)), button("Import", "import", () => file.click()), file)),
     settingRow("Diagnostics", "Counts and ids for fixing problems, without task titles", copy),

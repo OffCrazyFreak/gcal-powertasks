@@ -4,6 +4,7 @@ import { connect, disconnect, forgetMovesOfAnotherAccount } from "./auth.js";
 import { describeClient, saveClient } from "./client.js";
 import { sendPageData, showMoveBadge, showWarningBadge } from "./calendar-tabs.js";
 import { readCache, readOverview, readPageData, readSettings, replaceSettings, updateSettings } from "./store.js";
+import { syncSettings } from "./drive-sync.js";
 import { syncTasks } from "./sync.js";
 import { matchByTitle } from "./title-match.js";
 import { dismissMoveError, readMoveState } from "./move-state.js";
@@ -14,11 +15,27 @@ import { moveIfDue, moveNow, undoMove } from "./mover.js";
 chrome.storage.local.setAccessLevel?.({ accessLevel: "TRUSTED_CONTEXTS" });
 
 async function connectGoogle() {
-  const { lists } = await readCache();
+  const [{ lists }, { syncDrive }] = await Promise.all([readCache(), readSettings()]);
 
-  await connect();
+  await connect({ withDrive: syncDrive });
   await syncTasks({ isFull: true });
   await forgetMovesOfAnotherAccount(lists);
+}
+
+async function enableDriveSync() {
+  // Google's screen lets the account be changed, so this counts as signing in again.
+  const { lists } = await readCache();
+
+  if (!(await connect({ withDrive: true }))) throw new Error("Google Drive was not ticked on Google's screen, so sync stays off.");
+
+  await updateSettings({ syncDrive: true });
+  await syncTasks({ isFull: true });
+  await forgetMovesOfAnotherAccount(lists);
+  await syncSettings({ isFirst: true });
+}
+
+async function refresh() {
+  await Promise.all([syncTasks(), syncSettings()]);
 }
 
 async function matchChips({ chips, language }) {
@@ -52,7 +69,8 @@ const pageHandlers = {
   disconnect,
   dismissMoveError,
   refreshAll: () => syncTasks({ isFull: true }),
-  refresh: () => syncTasks(),
+  refresh,
+  enableDriveSync,
   updateSettings: ({ patch }) => updateSettings(patch),
   importSettings: async ({ text }) => {
     const { lists } = await readCache();
@@ -83,9 +101,18 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   return true;
 });
 
+let syncTimer = 0;
+
+// Several quick changes go to Drive together.
+function syncSoon() {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => syncSettings(), 3000);
+}
+
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
   if (changes.settings || changes.tasks) sendPageData();
+  if (changes.settingsSavedAt) syncSoon();
   // A daily or shortcut move has no window of its own to report to.
   if (changes.moveError) showMoveBadge(Boolean(changes.moveError.newValue));
 });
@@ -103,7 +130,8 @@ chrome.commands.onCommand.addListener(async (command) => {
 });
 
 const DAILY = "daily-move";
-const tryDailyMove = () => moveIfDue().catch(() => {});
+// Settings come first, as another computer may have changed how to move.
+const tryDailyMove = () => syncSettings().then(moveIfDue).catch(() => {});
 
 // Checked often, so a browser opened in the afternoon still moves that day.
 async function scheduleDailyMove() {

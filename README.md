@@ -24,6 +24,7 @@ It is a browser extension with no dependencies and no build step, plus a small s
 - Hides finished tasks or past events, if switched on.
 - If switched on, shifts a moved task's deadline by the same days, and keeps an event's end when you change its start.
 - Counts finished tasks, with a 12-week chart and an optional daily goal.
+- Syncs settings between browsers through a hidden folder in your Google Drive, if switched on.
 - Exports and imports settings as a file.
 - Disconnect in the settings takes back its Google access and deletes the saved tasks.
 
@@ -38,7 +39,7 @@ Then press "Connect Google Tasks" in the toolbar menu and reload any open Calend
 
 ### Your own Google client (optional)
 
-To use your own Google client instead: in Google Cloud, create a personal-mode "Web application" OAuth client with the redirect address shown under Advanced in the extension settings, enable the Google Tasks API and the Google Tasks MCP API, put the client ID and secret under Advanced, and press Save. Saving both fields empty goes back to one-click sign-in.
+To use your own Google client instead: in Google Cloud, create a personal-mode "Web application" OAuth client with the redirect address shown under Advanced in the extension settings, enable the Google Tasks API and the Google Tasks MCP API (and the Google Drive API for settings sync), put the client ID and secret under Advanced, and press Save. Saving both fields empty goes back to one-click sign-in.
 
 A developer can instead run `python3 -I scripts/make-config.py <downloaded client file>`.
 
