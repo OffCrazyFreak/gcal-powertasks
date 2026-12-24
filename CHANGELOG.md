@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Firefox asks before settings sync sends anything, and sync stops if you take that permission back.
+- Firefox is told that moving tasks sends task data back to Google ("website content").
 - A fuller website with a screenshot, an icon and share previews; the old pages.dev pages forward to powertasks.app.
 
 - Optional settings sync through a hidden folder in your Google Drive, which also works in Opera.
