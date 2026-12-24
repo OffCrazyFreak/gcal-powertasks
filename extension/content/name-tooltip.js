@@ -26,7 +26,7 @@ export function createNameTooltip({ isWanted }) {
   }
 
   function show(box) {
-    if (!chip.isConnected) return;
+    if (!chip.isConnected || !isWanted()) return;
 
     const isDark = strongestTextOn(surfaceColour()) === "#ffffff";
 
@@ -66,6 +66,10 @@ export function createNameTooltip({ isWanted }) {
   document.documentElement.addEventListener("pointerleave", hide, { signal: listeners.signal });
 
   return {
+    // A switch turned off while the label shows takes it away.
+    update() {
+      if (!isWanted()) dismiss();
+    },
     stop() {
       listeners.abort();
       hide();

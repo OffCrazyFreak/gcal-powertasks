@@ -1,4 +1,4 @@
-import { CHIP_KEY_ATTRIBUTE, EVENT_CHIP, STACKED_ENTRY } from "../shared/calendar-format.js";
+import { CHIP_KEY_ATTRIBUTE, DAY_COLUMN, EVENT_CHIP, isStackedInPlace, isTimed, STACKED_ENTRY } from "../shared/calendar-format.js";
 import { packColumns, packRows } from "../shared/pack.js";
 
 export const MOVED_MARK = "data-powertasks-moved";
@@ -36,8 +36,7 @@ function isHidden(node) {
 }
 
 function reflowRows(container) {
-  const isPlaced = ({ style }) => style.top.endsWith("em") && [style.left, style.width].every((value) => Number.isFinite(parseFloat(value)));
-  const entries = [...container.children].filter((node) => node.matches(STACKED_ENTRY) && isPlaced(node));
+  const entries = [...container.children].filter((node) => node.matches(STACKED_ENTRY) && isStackedInPlace(node));
   const hidden = new Set(entries.filter(isHidden));
   const shown = entries.filter((node) => !hidden.has(node)).map((node) => {
     const { top, left, width } = originalOf(node);
@@ -48,9 +47,6 @@ function reflowRows(container) {
 
   shown.forEach(({ node }, index) => place(node, hidden.size ? { top: `${rows[index]}em` } : {}));
 }
-
-// A block in a day column, placed by the clock rather than stacked in a row.
-const isTimed = (node) => node.style.height.endsWith("px");
 
 function reflowDay(cell) {
   const chips = [...cell.querySelectorAll(EVENT_CHIP)].filter(isTimed);
@@ -73,7 +69,7 @@ export function reflow() {
   for (const container of new Set(entries.map((node) => node.parentElement))) reflowRows(container);
   const timed = [...document.querySelectorAll(EVENT_CHIP)].filter(isTimed);
 
-  for (const cell of new Set(timed.map((node) => node.closest('[role="gridcell"][data-datekey]')).filter(Boolean))) reflowDay(cell);
+  for (const cell of new Set(timed.map((node) => node.closest(DAY_COLUMN)).filter(Boolean))) reflowDay(cell);
 }
 
 export function restoreLayout() {

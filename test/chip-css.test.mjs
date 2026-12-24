@@ -79,7 +79,7 @@ test("late marks, due edges, strike-through and reveal follow their settings", (
 
   const matched = new Map([["tasks_/dl_a", { ...task, ...late }]]);
 
-  assert.ok(!css({}, { dueEdge: false }, { matched }).includes("inset 4px"));
+  assert.ok(!css({}, { dueEdge: false }, { matched }).includes("5px,transparent 5px"));
 });
 
 test("a late task is marked on its schedule dot, and a faded name is dimmed only once", () => {
