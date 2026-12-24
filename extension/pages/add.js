@@ -26,6 +26,7 @@ async function fill() {
   day.value = dayKey(new Date());
   if (!isConnected) return fail("Connect Google Tasks from the PowerTasks toolbar menu first.");
   form.querySelector("fieldset").disabled = false;
+  title.focus();
 }
 
 form.addEventListener("submit", async (event) => {

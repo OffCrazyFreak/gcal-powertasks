@@ -5,6 +5,7 @@ import { element } from "../ui/dom.js";
 import { taskFields } from "./task-fields.js";
 
 const ROW = "powertasks-row";
+const COPY_MARK = "data-powertasks-copy";
 const CLICK_AGE = 5000;
 
 const isQuestion = (dialog) => Boolean(dialog.querySelector(QUESTION_FIELD));
@@ -32,6 +33,7 @@ function insertIntoCard(dialog, row) {
 // Calendar reuses popup nodes, so a mark must not outlive the task it was made for.
 function forget(dialog) {
   dialog.removeAttribute(DETAILS_MARK);
+  dialog.removeAttribute(COPY_MARK);
   dialog.querySelector(`.${ROW}`)?.remove();
 }
 
@@ -113,7 +115,10 @@ export function createDetailsPopup({ onPick, onPriority, onDeadline, onClose }) 
       }
 
       const key = keyFor(dialog);
-      const task = findTask(key) ?? findTask(null, dialog.getAttribute(DETAILS_MARK));
+      const byKey = findTask(key);
+      const marked = byKey ?? findTask(null, dialog.getAttribute(DETAILS_MARK));
+      // Once the click is forgotten, the box itself remembers that it shows a copy.
+      const task = marked && !byKey && dialog.hasAttribute(COPY_MARK) ? { ...marked, isCopy: true } : marked;
       const row = dialog.querySelector(`.${ROW}`);
 
       if (!task || !settings.enabled) {
@@ -126,6 +131,7 @@ export function createDetailsPopup({ onPick, onPriority, onDeadline, onClose }) 
 
       count += 1;
       dialog.setAttribute(DETAILS_MARK, task.id);
+      dialog.toggleAttribute(COPY_MARK, Boolean(task.isCopy));
       if (row?.dataset.task === signature) continue;
 
       const focused = row?.contains(document.activeElement) ? document.activeElement.dataset.focus ?? "" : null;

@@ -5,6 +5,8 @@ import { element } from "../../ui/dom.js";
 
 const FORMAT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", weekday: "short", timeZone: "UTC" });
 
+export const shortDay = (day) => FORMAT.format(new Date(`${day}T00:00:00Z`));
+
 export function dayLabel({ due, done }, today) {
   if (done) return "done";
   if (!due) return "";
@@ -12,7 +14,7 @@ export function dayLabel({ due, done }, today) {
 
   const ahead = daysBetween(today, due);
 
-  return ahead === 0 ? "today" : ahead === 1 ? "tomorrow" : FORMAT.format(new Date(`${due}T00:00:00Z`));
+  return ahead === 0 ? "today" : ahead === 1 ? "tomorrow" : shortDay(due);
 }
 
 export function dot(task, settings) {

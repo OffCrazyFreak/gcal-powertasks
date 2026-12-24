@@ -43,6 +43,11 @@ async function moveFromCalendar() {
   await chrome.storage.session.set({ movedDay: dayKey(new Date()) });
 }
 
+async function undoAndOfferAgain() {
+  await undoMove();
+  await chrome.storage.session.remove("movedDay");
+}
+
 async function refresh() {
   await Promise.all([syncTasks(), syncSettings()]);
 }
@@ -82,7 +87,7 @@ const pageHandlers = {
   saveClient: (message) => saveClient(message),
   readMoveState,
   moveNow,
-  undoMove,
+  undoMove: undoAndOfferAgain,
   connect: connectGoogle,
   disconnect,
   dismissMoveError,

@@ -1,7 +1,7 @@
 import { searchTasks } from "../../shared/task-groups.js";
 import { ask } from "../../shared/messages.js";
 import { element } from "../../ui/dom.js";
-import { dayLabel, taskRow } from "./task-row.js";
+import { shortDay, taskRow } from "./task-row.js";
 
 const MOST_SHOWN = 100;
 const count = (number) => `${number} ${number === 1 ? "task" : "tasks"}`;
@@ -59,11 +59,12 @@ export function createSelectView({ draw }) {
     draw();
   }
 
-  function bar(lists, today) {
+  function bar(lists) {
     const day = element("input", {
       type: "date", min: "2000-01-01", "aria-label": "Change date", "data-focus": "new-day",
       value: pending?.action === "date" ? pending.value : "",
-      onchange: ({ target }) => choose("date", target.value >= "2000" ? target.value : "", dayLabel({ due: target.value }, today)),
+      // A half typed year is left alone, so a redraw does not clear the field.
+      onchange: ({ target }) => (!target.value || target.value >= "2000") && choose("date", target.value, target.value && shortDay(target.value)),
     });
     const list = element("select", {
       "aria-label": "Move to list", "data-focus": "new-list",
@@ -100,7 +101,7 @@ export function createSelectView({ draw }) {
     return element("div", { class: "select" },
       element("ul", { class: "scroll" }, ...rows.map((task) => taskRow(task, data.settings, data.today, box(task)))),
       !rows.length && element("p", { class: "empty dim", text: "No open tasks" }),
-      isBusy ? element("div", { class: "note", role: "status" }, element("p", { text: "Working…" })) : picked.size > 0 && bar(data.lists, data.today),
+      isBusy ? element("div", { class: "note", role: "status" }, element("p", { text: "Working…" })) : picked.size > 0 && bar(data.lists),
       !isBusy && note && element("div", { class: `note ${note.isWarning ? "warning" : ""}`, role: "status" }, element("p", { text: note.text }),
         note.undo.length > 0 && element("button", { type: "button", class: "text", "data-focus": "undo-change", text: "Undo", onclick: () => run("undoChanges") })));
   }

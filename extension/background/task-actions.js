@@ -90,7 +90,12 @@ async function apply(steps, isUndo) {
 
   // Kept by the background, as the toolbar menu closes on any click outside it.
   await chrome.storage.session.set({ lastChange: null });
-  if (isUndo) await syncTasks({ isForced: true }).catch(() => {});
+  // Without a fresh read nothing can be told apart from a later change, so Undo waits.
+  if (isUndo && !(await syncTasks({ isForced: true }).then(() => true, () => false))) {
+    const note = { text: "Google could not be reached, so nothing was put back yet.", undo: steps, isWarning: true };
+
+    return chrome.storage.session.set({ lastChange: note });
+  }
   for (const [index, step] of steps.entries()) {
     const { id, action, value } = step;
     // Read each time, as a change can alter what is saved.
@@ -141,7 +146,7 @@ export async function setPriority({ id, priority }) {
   await updateSettings({ priorities: { [id]: priority } });
 }
 
-export function setDeadline({ id, day }) {
+export async function setDeadline({ id, day }) {
   if (day && !DAY.test(day)) throw new Error("That is not a date.");
 
   return inTurn(async () => {

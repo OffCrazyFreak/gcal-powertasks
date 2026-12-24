@@ -99,7 +99,7 @@ function body(overview, views) {
 
   if (tab === "select") return [select.render(data, query)];
   if (query.trim()) return [searchView(data, query)];
-  if (tab === "today") return [todayView(data, { onMoveAll: () => actions.run("moveNow").then(moveNotes.load), onAdd: addTask })];
+  if (tab === "today") return [todayView(data, { onMoveAll: moveNotes.isAllListed(lateListed(views)) && (() => actions.run("moveNow").then(moveNotes.load)), onAdd: addTask })];
 
   return [listsView(overview.lists, overview.settings, actions),
     !overview.lists.length && !overview.sync.error && element("p", { class: "empty dim", text: "No task lists yet" }),
@@ -107,7 +107,9 @@ function body(overview, views) {
 }
 
 function lateListed({ tasks, settings }) {
-  return tab === "today" && !query.trim() ? todayGroups(tasks, settings, dayKey(new Date())).late.length : 0;
+  const late = tab === "today" && !query.trim() ? todayGroups(tasks, settings, dayKey(new Date())).late : [];
+
+  return new Set(late.map(({ list, title }) => `${list} ${title}`));
 }
 
 function show([overview, views, page, isAllowed]) {

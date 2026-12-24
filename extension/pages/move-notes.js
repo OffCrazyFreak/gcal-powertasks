@@ -48,7 +48,10 @@ export function createMoveNotes({ draw, actions }) {
     draw();
   };
 
-  function render({ listed = 0 } = {}) {
+  // True when everything that would move is in the list shown, so its own button is enough.
+  const isAllListed = (listed) => Boolean(state?.preview?.moves.length) && state.preview.moves.every(({ list, title }) => listed.has(`${list} ${title}`));
+
+  function render({ listed = new Set() } = {}) {
     if (isBusy) return [note("Working…", [])];
 
     const { lastMove, preview } = state ?? {};
@@ -60,8 +63,8 @@ export function createMoveNotes({ draw, actions }) {
 
       notes.push(note(`Moved ${count(lastMove.moves.length)} to today at ${time}`, [["Undo", () => run("undoMove")]]));
     }
-    // Left out only when the list above shows just as many; hidden lists move too.
-    if (preview?.moves.length && preview.moves.length !== listed) {
+    // Left out only when the list above shows all of it; hidden lists move too.
+    if (preview?.moves.length && !isAllListed(listed)) {
       const isOpen = opened === "moves";
 
       notes.push(note(`${count(preview.moves.length)} unfinished from earlier days`,
@@ -78,5 +81,5 @@ export function createMoveNotes({ draw, actions }) {
     return notes;
   }
 
-  return { load, render };
+  return { load, render, isAllListed };
 }

@@ -13,35 +13,48 @@ const area = (store) => ({
 });
 
 globalThis.chrome = { storage: { local: area(local), session: area(session) } };
+// What Google reports back when read.
+let remote = [];
+let isOffline = false;
+
 globalThis.fetch = async (url, { method = "GET", body } = {}) => {
-  // Reads fail, so the saved copies stay as set below.
-  if (method === "GET") return { ok: false, status: 500 };
+  if (method === "GET") {
+    const items = url.includes("/users/@me/lists") ? [{ id: "1", title: "Work" }] : remote;
+
+    return { ok: !isOffline, status: isOffline ? 500 : 200, json: async () => ({ items }) };
+  }
   writes.push([method, new URL(url).pathname.split("/").at(-1), body && JSON.parse(body)]);
 
   return { ok: true, status: 200, json: async () => ({}) };
 };
 
 const { changeTasks, undoChanges } = await import("../extension/background/task-actions.js");
-// The reads are not under test, so what Google would report back is set by hand.
-const nowReads = (patch) => { for (const id of Object.keys(patch)) local.tasks = { ...tasks, ...local.tasks, [id]: { ...tasks[id], ...patch[id] } }; };
+const onGoogle = (days) => Object.entries(days).map(([id, due]) => ({ id, title: tasks[id].title, ...(due && { due: `${due}T00:00:00.000Z` }), webViewLink: `https://tasks.google.com/task/w${id}` }));
 
 test("giving an undated task a day can be undone, unless it was changed again", async () => {
   await changeTasks({ ids: ["a", "b"], action: "date", value: "2026-12-26" });
   assert.equal(session.lastChange.text, "2 tasks moved to another day");
 
-  local.sync = {};
   writes.length = 0;
   const undo = session.lastChange.undo;
 
   assert.deepEqual(undo.map(({ id, value, expect }) => [id, value, expect]), [["a", "", "2026-12-26"], ["b", "", "2026-12-26"]]);
-  nowReads({ a: { due: "2026-12-26" }, b: { due: "2026-12-30" } });
+
+  isOffline = true;
+  local.sync = {};
+  await undoChanges();
+  assert.equal(session.lastChange.undo.length, 2);
+
+  isOffline = false;
+  remote = onGoogle({ a: "2026-12-26", b: "2026-12-30" });
+  local.sync = {};
   await undoChanges();
 
   assert.deepEqual(writes, [["PATCH", "a", { due: null }]]);
 });
 
 test("a deleted task leaves nothing to undo", async () => {
-  nowReads({ a: {} });
+  local.tasks = { ...tasks };
   await changeTasks({ ids: ["a"], action: "delete" });
 
   assert.deepEqual(session.lastChange.undo, []);

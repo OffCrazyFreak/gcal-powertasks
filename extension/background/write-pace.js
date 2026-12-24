@@ -1,12 +1,21 @@
 // Google allows 30 changes a minute, counted across moving and every other change.
-const BURST = 25;
+const MOST = 29;
 const MINUTE = 60 * 1000;
-const GAP_MS = 2100;
 
 let recent = [];
+let queue = Promise.resolve();
 
-export async function paceWrite() {
+async function waitForRoom() {
   recent = recent.filter((at) => Date.now() - at < MINUTE);
-  if (recent.length >= BURST) await new Promise((resolve) => setTimeout(resolve, GAP_MS));
+  if (recent.length >= MOST) {
+    await new Promise((resolve) => setTimeout(resolve, recent[0] + MINUTE - Date.now()));
+    recent.shift();
+  }
   recent.push(Date.now());
+}
+
+export function paceWrite() {
+  queue = queue.then(waitForRoom);
+
+  return queue;
 }
