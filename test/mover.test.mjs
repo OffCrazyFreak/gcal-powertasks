@@ -220,11 +220,11 @@ test("a restarted repeat can be undone under its new id", async () => {
   assert.equal(store.lastMove, null);
 });
 
-test("a restart whose answer is lost is still found and can be undone", async () => {
+test("a restart whose answer is lost is never guessed at, so Undo leaves other repeats alone", async () => {
   store.settings.repeating = "series";
   tasks = [{ ...tasks[0], recurrenceRule: { dailySchedule: {} } }];
   isAnswerLost = true;
 
-  await moveNow();
-  assert.deepEqual(store.lastMove.moves.map(({ id }) => id), ["a+"]);
+  await assert.rejects(moveNow(), /gone/);
+  assert.equal(store.lastMove, undefined);
 });

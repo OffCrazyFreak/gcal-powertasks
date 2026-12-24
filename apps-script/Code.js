@@ -187,15 +187,28 @@ function canRestart(task, today) {
 
 // Restarting a repeat replaces its earlier copies, so only the newest one is moved.
 function restartRepeats(tasks, today) {
-  var newest = {};
+  var series = {};
   var key = function (task) { return JSON.stringify([task.taskListId, task.title, task.scheduledTime, task.recurrenceRule]); };
 
   tasks.forEach(function (task) {
-    if (!canRestart(task, today)) return;
-    if (!newest[key(task)] || newest[key(task)].scheduledDate < task.scheduledDate) newest[key(task)] = task;
+    if (canRestart(task, today)) series[key(task)] = (series[key(task)] || []).concat(task);
   });
 
-  return tasks.filter(function (task) { return !canRestart(task, today) || newest[key(task)] === task; });
+  // Two copies on one day may be two different repeats, so such copies are never restarted.
+  var isAlone = function (task) {
+    var dates = (series[key(task)] || []).map(function (copy) { return copy.scheduledDate; });
+
+    return !canRestart(task, today) || dates.some(function (date, index) { return dates.indexOf(date) !== index; });
+  };
+  var isNewest = function (task) {
+    return series[key(task)].every(function (copy) { return copy.scheduledDate <= task.scheduledDate; });
+  };
+
+  return tasks.filter(function (task) { return isAlone(task) || isNewest(task); }).map(function (task) {
+    task.isSeries = !isAlone(task);
+
+    return task;
+  });
 }
 
 function moveOne(accessToken, task) {
@@ -207,7 +220,7 @@ function moveOne(accessToken, task) {
 
   if (MOVE_DEADLINE && task.deadlineDate && task.scheduledDate) change.deadlineDate = shifted(task.deadlineDate, task.scheduledDate, day(0));
 
-  if (REPEATING === "series" && canRestart(task, day(0))) change.updateSeries = true;
+  if (task.isSeries) change.updateSeries = true;
 
   var answer = callTool(accessToken, "update_task", change);
 

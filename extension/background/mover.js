@@ -1,6 +1,6 @@
 import { dayKey, daysBetween, firstDayOf, shiftDay } from "../shared/dates.js";
 import { forgetIfRevoked } from "./auth.js";
-import { checkInterrupted, checkTime, expectTime, findRestarted, forgetCheck, readTask, setDay } from "./move-checks.js";
+import { checkInterrupted, checkTime, expectTime, forgetCheck, isOutage, readTask, setDay } from "./move-checks.js";
 import { readMoves } from "./move-read.js";
 import { forgetPreview } from "./move-state.js";
 import { undo } from "./move-undo.js";
@@ -46,23 +46,11 @@ async function noteFirstDay(batch, task) {
   await chrome.storage.local.set({ firstDays });
 }
 
-// A restarted repeat comes back under a new id, which Undo needs.
-async function adoptNewCopy(batch, task, changed) {
-  // The saved entry is an older object when this is a second run.
-  const saved = batch.moves.find(({ id }) => id === task.id);
-
-  if (saved) saved.id = changed.id;
-  task.id = changed.id;
-  await chrome.storage.local.set({ lastMove: batch });
-}
-
 // A refused change leaves the task where it was, so it is taken off the list again.
 // An answer can also be lost after the change, and then the task as it is now is returned.
 async function movedDespite(batch, task, error) {
-  let current = await readTask(task.id).catch(() => null);
+  const current = await readTask(task.id).catch(() => null);
 
-  // A restart that went through leaves no task under the old id.
-  if (task.isSeries && (!current || current.deleted)) current = await findRestarted(task, batch.today).catch(() => null);
   if (current?.scheduledDate === batch.today) return current;
   if (current) {
     batch.moves = batch.moves.filter(({ id }) => id !== task.id);
@@ -77,7 +65,19 @@ function shiftedDeadline({ today, moveDeadline }, { from, deadline }) {
   return moveDeadline && deadline ? shiftDay(deadline, daysBetween(from, today)) : "";
 }
 
+// A restarted repeat comes back under a new id, so it is saved for Undo only once Google names it.
+// A lost answer leaves it out: which task is the new one could only be guessed.
+async function restartOne(batch, task) {
+  const changed = await setDay(task.id, batch.today, "", true);
+  const restarted = { ...task, id: changed.id };
+
+  await record(batch, restarted);
+  await checkTime(restarted, changed);
+}
+
 async function moveOne(batch, task) {
+  if (task.isSeries) return restartOne(batch, task);
+
   const movedDeadline = shiftedDeadline(batch, task);
 
   // Undo puts back only what the move changed.
@@ -85,18 +85,12 @@ async function moveOne(batch, task) {
   await record(batch, task);
   await expectTime(task);
 
-  const changed = await setDay(task.id, batch.today, movedDeadline, task.isSeries)
-    .catch((error) => movedDespite(batch, task, error));
+  const changed = await setDay(task.id, batch.today, movedDeadline).catch((error) => movedDespite(batch, task, error));
 
   await forgetCheck(task.id);
-  if (task.isSeries) await adoptNewCopy(batch, task, changed);
   await checkTime(task, changed);
-  // A restarted repeat begins today, so it did not come from another day.
-  if (!task.isSeries) await noteFirstDay(batch, task);
+  await noteFirstDay(batch, task);
 }
-
-// Offline, over the limit or a server fault: worth another try later, however often.
-const isOutage = (error) => error instanceof TypeError || error.status === 429 || error.status >= 500;
 
 async function moveEach(batch, tasks) {
   const failed = [];

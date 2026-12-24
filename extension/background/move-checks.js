@@ -3,6 +3,9 @@ import { callTool } from "./tool-api.js";
 
 const GIVE_UP_CHECKING_AFTER = 7 * 24 * 60 * 60 * 1000;
 
+// Offline, over the limit or a server fault: worth another try later, however often.
+export const isOutage = (error) => error instanceof TypeError || error.status === 429 || error.status >= 500;
+
 export async function readTask(id) {
   const answer = await callTool("get_task", { taskId: id });
 
@@ -15,16 +18,6 @@ export async function setDay(id, day, deadline, isSeries) {
   });
 
   return answer.task ?? answer;
-}
-
-// A restart whose answer was lost: the new copy has a new id, so it is found by what it is.
-export async function findRestarted({ title }, day) {
-  const filter = { timeFilter: { property: "SCHEDULED_TIME", startDate: day, endDate: day } };
-  const { tasks = [] } = await callTool("list_tasks", { filter });
-  const found = tasks.filter((task) => task.title === title && task.recurrenceRule);
-
-  // Two alike cannot be told apart, so neither is taken on a guess.
-  return found.length === 1 ? found[0] : null;
 }
 
 // Moving must not carry on unattended once a time has been lost.

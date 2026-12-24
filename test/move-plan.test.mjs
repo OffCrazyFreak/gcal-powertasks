@@ -60,3 +60,10 @@ test("a repeat that cannot restart today has its copy moved instead", () => {
   assert.equal(restarts(weekly(["MONDAY", "WEDNESDAY"])), false);
   assert.equal(restarts(weekly(["WEDNESDAY"], { endDate: "2026-01-07" })), false);
 });
+
+test("copies on one day may be two repeats, so none of them restarts", () => {
+  const daily = { ...task, recurrenceRule: { dailySchedule: {} } };
+
+  assert.deepEqual(plan([daily, { ...daily, id: "u" }], {}, "series").map(({ id, isSeries }) => [id, Boolean(isSeries)]),
+    [["t", false], ["u", false]]);
+});
