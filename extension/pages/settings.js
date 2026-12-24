@@ -88,6 +88,7 @@ const redrawLatest = latestOnly(read, show);
 addPageStyles();
 createNameTooltip({ isWanted: () => Boolean(settings?.nameTooltip) });
 window.addEventListener("hashchange", () => {
+  closeListMenu();
   showCurrent();
   // The part was hidden when the browser looked for it, so the top is set here.
   window.scrollTo(0, 0);

@@ -73,6 +73,7 @@ export function listsSection(overview, actions) {
   return [
     connectionRow(overview, actions),
     termsLine(overview.isConnected),
+    overview.isConnected && !lists.length && element("p", { class: "lead", text: "No task lists yet." }),
     lists.length > 0 && element("table", {}, head, ...lists.map((list) => listRow(list, settings, actions))),
   ];
 }

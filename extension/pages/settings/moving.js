@@ -33,12 +33,15 @@ export function movingSection(overview, actions) {
 }
 
 export function movingPreview(overview) {
-  const { autoMove, moveDeadline, maxAge } = overview.settings;
+  const { autoMove, moveDeadline, maxAge, moveHour, skipWeekends } = overview.settings;
+  const when = autoMove
+    ? `Today, moved ${moveHour ? `from ${clock(moveHour)}` : "when the browser starts"}${skipWeekends ? ", not on weekends" : ""}`
+    : "Today, after “Move to today”";
   const [blue, green] = sampleColours(overview);
   const task = (title, colour, isGone, note) => chip({ key: `move_${title}`, title, colour, isGone, note });
   const day = (label, ...chips) => element("div", { class: "day", "aria-hidden": "true" }, element("p", { class: "dim", text: label }), ...chips);
 
   return element("div", { class: "days stacked" },
-    day("Earlier", task("Call the bank", blue, autoMove, "Due Fri"), task(`Older than ${maxAge} days`, green, false)),
-    day("Today", task("Call the bank", blue, !autoMove, moveDeadline ? "Due Mon" : "Due Fri"), task("Already planned", green, false)));
+    day("Earlier", task(`Older than ${maxAge} days, stays`, green, false)),
+    day(when, task("Call the bank", blue, false, moveDeadline ? "Due Mon" : "Due Fri"), task("Already planned", green, false)));
 }

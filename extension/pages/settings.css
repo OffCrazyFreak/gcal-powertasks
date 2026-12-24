@@ -14,7 +14,7 @@ h3{font-size:14px;font-weight:500;padding:20px 0 4px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:32px;align-items:start}
 aside{position:sticky;top:24px}
 aside>small{display:block;padding-top:6px}
-.demo{display:grid;gap:12px}
+.demo{display:grid;gap:12px;max-width:336px}
 .days{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .days.stacked{grid-template-columns:minmax(0,1fr)}
 .day{display:grid;align-content:start;padding:12px;border:1px solid var(--line);border-radius:16px;min-width:0}
@@ -72,6 +72,7 @@ details[open]>:not(summary){animation:enter .2s ease-out}
 .chart span{display:flex;align-items:flex-end;width:100%;max-width:24px;height:100%;border-bottom:1px solid var(--line)}
 .chart i{width:100%;border-radius:4px 4px 0 0;background:var(--acc);transform-origin:bottom;animation:grow .4s ease-out}
 .chart small{white-space:nowrap}
+.chart li:last-child small{justify-self:end}
 .split{list-style:none;padding:12px 0 8px}
 .split li{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;align-items:center;gap:8px;padding:3px 0}
 .split li>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -79,6 +80,6 @@ details[open]>:not(summary){animation:enter .2s ease-out}
 .split b{text-align:right}
 @keyframes enter{from{opacity:0;transform:translateY(4px)}}
 @keyframes grow{from{transform:scaleY(0)}}
-@media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}}
+@media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}th{white-space:normal}}
 @media(max-width:640px){body{flex-direction:column}nav{width:auto;position:static;flex-direction:row;flex-wrap:wrap;padding:12px}nav strong,nav a small{display:none}main{border:0;padding:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
