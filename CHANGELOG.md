@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
 - Overdue repeating tasks now move to today too: by default only the missed copy. Settings can restart the repeat from today (Google removes its earlier copies) or leave them.
 - Cut-off lines in week and day event blocks scroll and show a tooltip too.
