@@ -1,5 +1,5 @@
 import { askToSendSettings } from "../shared/data-consent.js";
-import { dayKey } from "../shared/dates.js";
+import { dayKey, stampLabel } from "../shared/dates.js";
 import { exportSettings } from "../shared/settings-file.js";
 import { switchControl } from "../ui/controls.js";
 import { element } from "../ui/dom.js";
@@ -26,7 +26,7 @@ function driveStatus({ syncDrive }, { at, error }) {
   if (!syncDrive) return ABOUT;
   if (error) return `Not synced: ${error}`;
 
-  return at ? `Synced ${new Date(at).toLocaleString()}` : ABOUT;
+  return at ? `Synced ${stampLabel(at)}` : ABOUT;
 }
 
 export function backupSection({ settings, driveSync }, actions) {
@@ -48,7 +48,7 @@ export function backupSection({ settings, driveSync }, actions) {
   const copy = button("Copy diagnostics", "diagnostics", () => copyDiagnostics(copy));
 
   return [
-    settingRow("Sync through Google Drive", driveStatus(settings, driveSync), sync),
+    settingRow("Sync through Google Drive", driveStatus(settings, driveSync), sync, settings.syncDrive && Boolean(driveSync.error)),
     settingRow("Your settings", "Colours and options, saved as a file", element("span", { class: "buttons" },
       button("Export", "export", () => download(settings)), button("Import", "import", () => file.click()), file)),
     settingRow("Diagnostics", "Counts and ids for fixing problems, without task titles", copy),

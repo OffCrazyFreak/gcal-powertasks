@@ -4,6 +4,13 @@ export function dayKey(date) {
   return parts.map((part) => String(part).padStart(2, "0")).join("-");
 }
 
+// 2026-12-24 14:05, the same on every system.
+export function stampLabel(time) {
+  const date = new Date(time);
+
+  return `${dayKey(date)} ${date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+}
+
 export function shiftDay(day, by) {
   const date = new Date(`${day}T00:00:00Z`);
 

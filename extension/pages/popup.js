@@ -46,12 +46,13 @@ function warningNote(page) {
   return note(page.warning.message, "Copy diagnostics", copy, "warning");
 }
 
-function footer(page) {
+function footer(page, isOn) {
   const count = page?.coloured ?? 0;
-  const text = !page ? "Open or reload Google Calendar" : `${count} ${count === 1 ? "task" : "tasks"} coloured on this page`;
+  const coloured = `${count} ${count === 1 ? "task" : "tasks"} coloured on this page`;
+  const text = !isOn ? "Colours are off" : !page ? "Open or reload Google Calendar" : coloured;
 
   return element("footer", {},
-    element("span", { class: "dim" }, element("u", { class: count ? "" : "idle" }), text),
+    element("span", { class: "dim" }, element("u", { class: isOn && count ? "" : "idle" }), text),
     element("button", { type: "button", class: "text", text: "Settings", onclick: () => chrome.runtime.openOptionsPage() }));
 }
 
@@ -72,6 +73,7 @@ function show([{ settings, lists, sync, isConnected, isAccessRemoved, progress }
     element("header", {}, element("h1", { text: "PowerTasks" }),
       switchControl({ id: "enabled", label: "Task colours", isOn: settings.enabled, onChange: (enabled) => actions.change({ enabled }) })),
     element("ul", {}, ...lists.map((list) => listRow(list, settings))),
+    isConnected && !lists.length && !problem && element("p", { class: "empty dim", text: "No task lists yet" }),
     isConnected && settings.showProgress && progressLine(progress, settings),
     !isAllowed && note("Allow PowerTasks to work on Google Calendar.", "Allow", async () => {
       await chrome.permissions.request(CALENDAR);
@@ -83,7 +85,7 @@ function show([{ settings, lists, sync, isConnected, isAccessRemoved, progress }
     !isConnected && error && note(error, "", null, "warning"),
     ...(isConnected ? moveNotes.render() : []),
     page?.warning && warningNote(page),
-    footer(page));
+    footer(page, settings.enabled));
 }
 
 function read() {

@@ -14,9 +14,10 @@ export async function shortcutsSection() {
   const row = (command, title) => {
     const { shortcut } = commands.find(({ name }) => name === command) ?? {};
 
-    return settingRow(title, whereToChange(navigator.userAgent),
+    return settingRow(title, "",
       element("span", { class: "field", text: shortcut || "Not set" }));
   };
 
-  return [row("toggle-colours", "Colours on or off"), row("toggle-hidden", "Show or hide what is hidden"), row("move-now", "Move now")];
+  return [row("toggle-colours", "Colours on or off"), row("toggle-hidden", "Show or hide what is hidden"), row("move-now", "Move now"),
+    element("small", { class: "dim after", text: whereToChange(navigator.userAgent) })];
 }
