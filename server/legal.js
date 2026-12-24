@@ -50,16 +50,22 @@ const SITE_NAME = `\n<script type="application/ld+json">{"@context":"https://sch
 export const HOME_PAGE = shell("PowerTasks: colour Google Tasks in Google Calendar", "/", `
 <h1>PowerTasks</h1>
 <p>A free browser extension that colours your tasks in Google Calendar by task list and moves unfinished ones to today.</p>
-<p><img src="/shot.png" width="1280" height="800" alt="A week in a calendar with tasks coloured by their list"></p>
-<h2>What it does</h2>
-<ul>
-<li>Gives each Google Tasks list its own colour, and lets you colour a single task.</li>
-<li>Moves unfinished tasks to today, with a preview and Undo, keeping their times.</li>
-<li>Marks tasks past their deadline, and can hide finished tasks and past events.</li>
-<li>Counts what you finish, and can sync your settings between browsers.</li>
-</ul>
+<p><img src="/shot.png" width="1280" height="800" alt="A week in Google Calendar before and after PowerTasks: tasks take the colour of their list"></p>
 <h2>Get it</h2>
-<p>For Chrome, Edge, Opera and Firefox. The Chrome, Edge and Firefox store listings are in review; until then, get it from <a href="https://github.com/OffCrazyFreak/gcal-powertasks">GitHub</a>, where the source code is.</p>
+<p><a href="https://chromewebstore.google.com/detail/bgibfkohcdmbiebpfpmjljkenimbklod">Chrome, Opera and Brave</a> · <a href="https://microsoftedge.microsoft.com/addons/detail/hnebejfhdmbknnllnhlhfikfhncopilj">Edge</a> · Firefox is in review. The source code is on <a href="https://github.com/OffCrazyFreak/gcal-powertasks">GitHub</a>.</p>
+<h2>Move to today</h2>
+<p>Unfinished tasks move to today with a preview and Undo, keeping their times. Repeating tasks move too.</p>
+<p><img src="/move.gif" width="1200" height="380" alt="A week before and after unfinished tasks move to today"></p>
+<h2>Long names</h2>
+<p>A name that does not fit scrolls under the pointer.</p>
+<p><img src="/names.gif" alt="A long task name scrolling inside its day column"></p>
+<h2>Also</h2>
+<ul>
+<li>List colours, and a colour of its own for any single task.</li>
+<li>Deadline flags that show how many days late a task is.</li>
+<li>Solid, faded or outlined tasks, and hiding of finished tasks and past events.</li>
+<li>Progress counts, and settings you can sync or export.</li>
+</ul>
 <h2>Your data</h2>
 <p>PowerTasks asks for access to your Google Tasks to show each task in its list's colour and to move unfinished tasks to today. If you switch settings sync on, it also asks to keep one settings file in a hidden folder of your Google Drive. Your task data goes only between your browser and Google. No ads and no analytics. See the <a href="/privacy">privacy policy</a>.</p>
 <p>PowerTasks is an independent hobby project. It is not made, endorsed or supported by Google. Google Calendar, Google Tasks and Google Drive are trademarks of Google LLC.</p>`, SITE_NAME);

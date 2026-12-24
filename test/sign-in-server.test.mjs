@@ -77,6 +77,7 @@ test("the bundled server serves its pages and pictures", async () => {
   const get = (path) => bundled.fetch(new Request(`https://powertasks.app${path}`), env);
 
   assert.equal((await get("/shot.png")).headers.get("Content-Type"), "image/png");
+  assert.equal((await get("/move.gif")).headers.get("Content-Type"), "image/gif");
   assert.match(await (await get("/")).text(), /A Name/);
   rmSync(folder, { recursive: true });
 });

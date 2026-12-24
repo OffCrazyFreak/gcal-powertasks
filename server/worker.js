@@ -83,7 +83,7 @@ export default {
     if (Object.hasOwn(ASSETS, pathname)) {
       const bytes = Uint8Array.from(atob(ASSETS[pathname]), (character) => character.charCodeAt(0));
 
-      return new Response(bytes, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } });
+      return new Response(bytes, { headers: { "Content-Type": pathname.endsWith(".gif") ? "image/gif" : "image/png", "Cache-Control": "public, max-age=86400" } });
     }
 
     return new Response("Not found", { status: 404 });

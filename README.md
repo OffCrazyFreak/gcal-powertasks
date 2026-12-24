@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/calendar-month.png" alt="Google Calendar with tasks coloured by list" width="100%">
+  <img src="docs/screenshots/1-list-colours.png" alt="A week in Google Calendar before and after PowerTasks: tasks take the colour of their list" width="100%">
 </p>
 
 # PowerTasks
@@ -16,24 +16,51 @@ It is a browser extension with no dependencies and no build step, plus a small s
 
 ## Features
 
-- Colours task chips by list. Each list has its own colour and can be hidden, and one switch (or Alt+Shift+C) turns all colouring off.
-- Draws tasks solid, faded or outlined, fades and strikes through finished ones, and tags tasks past their deadline with the days late, and marks Calendar's "Due:" entry with the list colour.
-- Lets you give a single task its own colour from its details popup in Calendar.
-- Warns on the page, on the toolbar button and in the toolbar menu when task chips stay without a colour, or when tasks are planned for the viewed day but none are on the page. "Copy diagnostics" gives counts and ids, without task titles.
-- Moves unfinished tasks to today, from the toolbar menu (with a preview and Undo), with Alt+Shift+M, or once a day while the browser is running. Lists can opt out, old tasks (30 days by default) stay, and moved tasks say since which day. A repeating task has its overdue copy moved; settings can instead restart the repeat from today, which deletes its earlier copies in Google Tasks for good (Undo cannot bring them back), or leave repeating tasks alone.
-- Hides finished tasks or past events, if switched on.
-- If switched on, shifts a moved task's deadline by the same days, and keeps an event's end when you change its start.
-- Counts finished tasks, with a 12-week chart and an optional daily goal.
-- Syncs settings between browsers through a hidden folder in your Google Drive, if switched on.
-- Exports and imports settings as a file.
-- Disconnect in the settings takes back its Google access and deletes the saved tasks.
+### List colours
+
+Each Google Tasks list gets its own colour, so work, studies and home are told apart at a glance. A list can also be hidden from Calendar.
+
+### Move to today
+
+Unfinished tasks move to today from the toolbar menu, with a preview and Undo, or with Alt+Shift+M. Tasks keep their times, and each moved one says since which day.
+
+<img src="docs/screenshots/2-move-to-today.png" alt="The toolbar menu listing four unfinished tasks with a Move to today button" width="100%">
+<img src="docs/screenshots/move-to-today.gif" alt="A week before and after unfinished tasks move to today" width="100%">
+
+- **Daily move**: does it once a day while the browser is running, optionally not on weekends or before an hour you pick. Lists can opt out, and tasks older than 30 days (your choice) stay.
+- **Repeating tasks**: the overdue copy moves and the repeat keeps its days. You can instead restart the repeat from today, which deletes its earlier copies in Google Tasks for good (Undo cannot bring them back), or leave repeating tasks alone.
+
+### Deadline flags
+
+A task past its deadline shows how many days late it is, and Calendar's "Due:" entry takes the list colour.
+
+<img src="docs/screenshots/3-deadlines.png" alt="A task flagged one day late beside a Due entry in its list colour" width="100%">
+
+### Long names
+
+A name that does not fit scrolls under the pointer (or always, or never), and a label shows it in full.
+
+<img src="docs/screenshots/long-names.gif" alt="A long task name scrolling inside its day column">
+
+### Make it yours
+
+<img src="docs/screenshots/4-make-it-yours.png" alt="The Task look settings with live examples" width="100%">
+
+- **Task style**: solid, faded or outlined, with finished tasks faded and struck through.
+- **Task colour**: give a single task its own colour from its details in Calendar.
+- **Hiding**: hide finished tasks or past events.
+- **Progress**: finished tasks counted over 12 weeks, with an optional daily goal.
+- **Sync and backup**: settings synced through a hidden folder in your Google Drive if you switch it on, or exported to a file.
+- **Shortcuts**: Alt+Shift+C turns the colours off and on.
+- If switched on, a moved task's deadline shifts by the same days, and an event keeps its end when you change its start.
+
+PowerTasks warns you when tasks stay without a colour, and "Disconnect" takes back its Google access and deletes the saved tasks.
 
 ## Install
 
-The store versions are on their way. Until then, clone this repository (or use "Download ZIP") and load the source:
-
-- **Chrome, Edge, Brave, Vivaldi, Opera** (140-based or newer): turn on developer mode on the extensions page, press "Load unpacked" and pick the `extension` folder.
-- **Firefox and Zen** (142 or newer): open `about:debugging`, "This Firefox", "Load Temporary Add-on", and pick `extension/manifest.json`. It stays until the browser closes.
+- **Chrome, Brave, Vivaldi, Opera**: [Chrome Web Store](https://chromewebstore.google.com/detail/bgibfkohcdmbiebpfpmjljkenimbklod).
+- **Edge**: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/hnebejfhdmbknnllnhlhfikfhncopilj).
+- **Firefox and Zen** (142 or newer): the listing is in review. Until then, open `about:debugging`, "This Firefox", "Load Temporary Add-on", and pick `extension/manifest.json` from a clone of this repository. It stays until the browser closes.
 
 Then press "Connect Google Tasks" in the toolbar menu and reload any open Calendar tab. Until Google has verified the app, sign-in shows a "Google hasn't verified this app" screen and only 100 people can use it.
 

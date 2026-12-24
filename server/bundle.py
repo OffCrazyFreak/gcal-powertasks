@@ -11,6 +11,8 @@ ASSETS = {
     "/icon.png": HERE.parent / "extension" / "icons" / "icon-128.png",
     "/favicon.ico": HERE.parent / "extension" / "icons" / "icon-48.png",
     "/shot.png": HERE / "shot.png",
+    "/move.gif": HERE.parent / "docs" / "screenshots" / "move-to-today.gif",
+    "/names.gif": HERE.parent / "docs" / "screenshots" / "long-names.gif",
 }
 
 
