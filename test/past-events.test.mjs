@@ -14,6 +14,10 @@ test("an end time is read from either clock, and a lone start gives none", () =>
   assert.equal(endMinutes("4 – 5:30pm"), 17 * 60 + 30);
   assert.equal(endMinutes("11:00 Therapy"), null);
   assert.equal(endMinutes("All day"), null);
+  assert.equal(endMinutes("13:00 – 14:00 Ante"), 14 * 60);
+  assert.equal(endMinutes("08:00 – 09:00Pilates"), 9 * 60);
+  assert.equal(endMinutes("Shifts 8-10"), null);
+  assert.equal(endMinutes("22:00 – 01:00"), 25 * 60);
 });
 
 test("only what has ended is over", () => {

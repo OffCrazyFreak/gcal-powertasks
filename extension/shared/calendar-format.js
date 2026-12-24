@@ -112,16 +112,30 @@ export function dayFromKey(dateKey) {
   return parts.map((part) => String(part).padStart(2, "0")).join("-");
 }
 
-// The end of "16:00 to 18:00" or "4 – 5:30pm" in minutes, or nothing when a single time or none is given.
-export function endMinutes(text) {
-  const range = text.match(/\d{1,2}(?::\d{2})?\s*(?:[ap]\.?m\.?)?\s*(?:–|-|to|do)\s*(\d{1,2})(?::(\d{2}))?\s*([ap])?/i);
+const CLOCK = /(\d{1,2})(?::(\d{2}))?(?:\s?([ap])\.?m(?![a-z])\.?)?/.source;
+const TIME_RANGE = new RegExp(`${CLOCK}\\s*(?:–|-|to)\\s*${CLOCK}`, "i");
 
-  if (!range) return null;
-
-  const [, hour, minute = "0", half] = range;
+function toMinutes(hour, minute = "0", half) {
   const hours = half ? (Number(hour) % 12) + (half.toLowerCase() === "p" ? 12 : 0) : Number(hour);
 
   return hours * 60 + Number(minute);
+}
+
+// The end of "16:00 to 18:00" or "4 – 5:30pm" in minutes, or nothing when a single time or none is given.
+export function endMinutes(text) {
+  const range = text.match(TIME_RANGE);
+
+  if (!range) return null;
+
+  const [, fromHour, fromMinute, fromHalf, hour, minute, half] = range;
+
+  // "Shifts 8-10" in a title is not a time.
+  if (!minute && !half) return null;
+
+  const ends = toMinutes(hour, minute, half);
+
+  // Past midnight, it ends tomorrow.
+  return ends < toMinutes(fromHour, fromMinute, fromHalf ?? half) ? ends + 24 * 60 : ends;
 }
 
 // An event of an earlier day is over; one of today only once its end time has passed.

@@ -125,9 +125,9 @@ async function start() {
   render(true);
   refresh();
   const refreshing = setInterval(() => document.visibilityState === "visible" && refresh(), REFRESH_EVERY);
-  // Disabling, removing or updating the extension leaves this script running with nothing behind it.
   // An event ends without the page changing.
   const ticking = setInterval(() => data?.settings.hidePast && markPastEvents(true), 60 * 1000);
+  // Disabling, removing or updating the extension leaves this script running with nothing behind it.
   const watching = setInterval(() => {
     if (chrome.runtime?.id) return;
 
