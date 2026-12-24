@@ -10,8 +10,8 @@ export function canRestart({ recurrenceRule }, today) {
   return (days.length < 2 || days.includes(weekday)) && !(recurrenceRule.endDate < today);
 }
 
-// The tool server names no series, so copies alike in list, title and rule are taken as one.
-const repeatKey = ({ taskListId, title, recurrenceRule }) => JSON.stringify([taskListId, title, recurrenceRule]);
+// The tool server names no series, so copies alike in list, title, time and rule are taken as one.
+const repeatKey = ({ taskListId, title, scheduledTime, recurrenceRule }) => JSON.stringify([taskListId, title, scheduledTime, recurrenceRule]);
 
 // Restarting a repeat replaces its earlier copies, so only the newest one is moved.
 export function restartRepeats(tasks, today) {

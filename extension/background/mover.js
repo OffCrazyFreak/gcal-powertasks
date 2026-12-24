@@ -1,6 +1,6 @@
 import { dayKey, daysBetween, firstDayOf, shiftDay } from "../shared/dates.js";
 import { forgetIfRevoked } from "./auth.js";
-import { checkInterrupted, checkTime, expectTime, forgetCheck, readTask, setDay } from "./move-checks.js";
+import { checkInterrupted, checkTime, expectTime, findRestarted, forgetCheck, readTask, setDay } from "./move-checks.js";
 import { readMoves } from "./move-read.js";
 import { forgetPreview } from "./move-state.js";
 import { undo } from "./move-undo.js";
@@ -10,6 +10,9 @@ import { syncTasks } from "./sync.js";
 // This many refusals and no success means Google or the connection is down, not one odd task.
 const GIVE_UP_AFTER = 3;
 const TRIES_A_DAY = 3;
+// Google allows 30 changes a minute, so a long run slows down before it gets there.
+const BURST = 25;
+const WRITE_GAP_MS = 2100;
 
 // A second run on the same day adds to the first, so Undo still covers both.
 async function startBatch(today, older) {
@@ -45,6 +48,10 @@ async function noteFirstDay(batch, task) {
 
 // A restarted repeat comes back under a new id, which Undo needs.
 async function adoptNewCopy(batch, task, changed) {
+  // The saved entry is an older object when this is a second run.
+  const saved = batch.moves.find(({ id }) => id === task.id);
+
+  if (saved) saved.id = changed.id;
   task.id = changed.id;
   await chrome.storage.local.set({ lastMove: batch });
 }
@@ -52,8 +59,10 @@ async function adoptNewCopy(batch, task, changed) {
 // A refused change leaves the task where it was, so it is taken off the list again.
 // An answer can also be lost after the change, and then the task as it is now is returned.
 async function movedDespite(batch, task, error) {
-  const current = await readTask(task.id).catch(() => null);
+  let current = await readTask(task.id).catch(() => null);
 
+  // A restart that went through leaves no task under the old id.
+  if (task.isSeries && (!current || current.deleted)) current = await findRestarted(task, batch.today).catch(() => null);
   if (current?.scheduledDate === batch.today) return current;
   if (current) {
     batch.moves = batch.moves.filter(({ id }) => id !== task.id);
@@ -94,7 +103,8 @@ async function moveEach(batch, tasks) {
   const errors = [];
   let moved = 0;
 
-  for (const task of tasks) {
+  for (const [index, task] of tasks.entries()) {
+    if (index >= BURST) await new Promise((resolve) => setTimeout(resolve, WRITE_GAP_MS));
     try {
       await moveOne(batch, task);
       moved += 1;

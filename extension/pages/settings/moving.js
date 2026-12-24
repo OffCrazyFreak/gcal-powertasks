@@ -5,7 +5,7 @@ import { choiceRow, settingRow, subRows, toggleRow } from "./setting-row.js";
 
 const REPEATING = {
   missed: "Only the overdue copy moves; the repeat keeps its days",
-  series: "The repeat starts again today. Google removes its earlier copies, ticked ones too",
+  series: "The repeat starts again today. Google deletes its earlier copies for good, ticked ones too",
   off: "Repeating tasks stay where they are",
 };
 

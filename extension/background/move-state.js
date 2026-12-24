@@ -11,7 +11,7 @@ async function readPreview(today) {
   const [{ preview }, { sync }, settings] = await Promise.all([
     chrome.storage.session.get("preview"), readCache(), readSettings(),
   ]);
-  const key = JSON.stringify([today, sync.changedAt, settings.maxAge, settings.lists]);
+  const key = JSON.stringify([today, sync.changedAt, settings.maxAge, settings.lists, settings.repeating]);
 
   if (preview?.key === key && Date.now() - preview.at < PREVIEW_AGE) return preview.value;
 

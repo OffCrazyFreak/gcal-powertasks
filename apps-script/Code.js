@@ -4,7 +4,7 @@ var MAX_AGE_DAYS = 30;
 var MOVE_DEADLINE = false; // true shifts a deadline by as many days as the task moved.
 var SKIP_LISTS = []; // List names that stay where they are, for example ["Hobbies"].
 // Repeating tasks: "missed" moves the overdue copy, "series" restarts the repeat today (Google then
-// removes its earlier copies, ticked ones too), "off" leaves them.
+// removes its earlier copies for good, ticked ones too), "off" leaves them.
 var REPEATING = "missed";
 
 // Google's address for scripts that run with nobody there to confirm a change.
@@ -188,7 +188,7 @@ function canRestart(task, today) {
 // Restarting a repeat replaces its earlier copies, so only the newest one is moved.
 function restartRepeats(tasks, today) {
   var newest = {};
-  var key = function (task) { return JSON.stringify([task.taskListId, task.title, task.recurrenceRule]); };
+  var key = function (task) { return JSON.stringify([task.taskListId, task.title, task.scheduledTime, task.recurrenceRule]); };
 
   tasks.forEach(function (task) {
     if (!canRestart(task, today)) return;
@@ -243,7 +243,6 @@ function moveUnfinished() {
   if (REPEATING === "series") tasks = restartRepeats(tasks, day(0));
 
   tasks.forEach(function (task) {
-
     if (Date.now() - started > TIME_BUDGET_MS) {
       left += 1;
 

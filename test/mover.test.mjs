@@ -25,7 +25,11 @@ function area(data) {
 
 function answer(name, args) {
   if (name === "list_task_lists") return { taskLists: [{ id: "abc", title: "Work" }] };
-  if (name === "list_tasks") return { tasks: args.filter.timeFilter.startDate ? tasks.filter((task) => task.scheduledDate < today) : [] };
+  if (name === "list_tasks") {
+    const { startDate, endDate } = args.filter.timeFilter;
+
+    return { tasks: startDate ? tasks.filter((task) => task.scheduledDate >= startDate && task.scheduledDate <= endDate) : [] };
+  }
 
   const task = tasks.find(({ id }) => id === args.taskId);
 
@@ -214,4 +218,13 @@ test("a restarted repeat can be undone under its new id", async () => {
   await undoMove();
   assert.equal(tasks[0].scheduledDate, yesterday);
   assert.equal(store.lastMove, null);
+});
+
+test("a restart whose answer is lost is still found and can be undone", async () => {
+  store.settings.repeating = "series";
+  tasks = [{ ...tasks[0], recurrenceRule: { dailySchedule: {} } }];
+  isAnswerLost = true;
+
+  await moveNow();
+  assert.deepEqual(store.lastMove.moves.map(({ id }) => id), ["a+"]);
 });
