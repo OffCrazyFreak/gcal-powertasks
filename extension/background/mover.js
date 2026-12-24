@@ -1,36 +1,15 @@
-import { dayKey } from "../shared/dates.js";
+import { dayKey, firstDayOf } from "../shared/dates.js";
 import { forgetIfRevoked } from "./auth.js";
+import { checkInterrupted, checkTime, expectTime, forgetCheck, readTask, setDay } from "./move-checks.js";
 import { readMoves } from "./move-read.js";
-import { readSettings, updateSettings } from "./store.js";
+import { forgetPreview } from "./move-state.js";
+import { undo } from "./move-undo.js";
+import { readCache, readSettings } from "./store.js";
 import { syncTasks } from "./sync.js";
-import { callTool } from "./tool-api.js";
 
 // This many refusals and no success means Google or the connection is down, not one odd task.
 const GIVE_UP_AFTER = 3;
 const TRIES_A_DAY = 3;
-
-let queue = Promise.resolve();
-
-// One change at a time, so a shortcut press, the daily run and Undo cannot cross.
-function inTurn(work) {
-  const next = queue.then(work);
-
-  queue = next.catch(() => {});
-
-  return next;
-}
-
-async function readTask(id) {
-  const answer = await callTool("get_task", { taskId: id });
-
-  return answer.task ?? answer;
-}
-
-async function setDay(id, day) {
-  const answer = await callTool("update_task", { taskId: id, scheduledDate: day });
-
-  return answer.task ?? answer;
-}
 
 // A second run on the same day adds to the first, so Undo still covers both.
 async function startBatch(today, older) {
@@ -42,11 +21,20 @@ async function startBatch(today, older) {
 
 // Saved before the change, because the worker can be stopped at any moment.
 async function record(batch, task) {
+  if (!batch.moves.some(({ id }) => id === task.id)) batch.moves.push(task);
+  await chrome.storage.local.set({ lastMove: batch });
+}
+
+// `to` tells a later, manual change of date apart from the move.
+async function noteFirstDay(batch, task) {
   const { firstDays = {} } = await chrome.storage.local.get("firstDays");
 
-  if (!batch.moves.some(({ id }) => id === task.id)) batch.moves.push(task);
-  firstDays[task.webId] ??= task.from;
-  await chrome.storage.local.set({ lastMove: batch, firstDays });
+  const noted = firstDays[task.webId];
+  // A date changed by hand since the last move starts the count again.
+  const isSameRun = noted && (!noted.to || noted.to === task.from);
+
+  firstDays[task.webId] = { from: isSameRun ? firstDayOf(noted) : task.from, to: batch.today };
+  await chrome.storage.local.set({ firstDays });
 }
 
 // A refused change leaves the task where it was, so it is taken off the list again.
@@ -58,33 +46,28 @@ async function movedDespite(batch, task, error) {
   if (current) {
     batch.moves = batch.moves.filter(({ id }) => id !== task.id);
     await chrome.storage.local.set({ lastMove: batch.moves.length ? batch : null });
+    await forgetCheck(task.id);
   }
   throw error;
 }
 
-// Moving must not carry on unattended once a time has been lost.
-async function checkTime(task, changed) {
-  if (!task.time || changed.scheduledTime === task.time) return;
-
-  await updateSettings({ autoMove: false });
-  const lost = new Error(`Google changed the time of "${task.title}" (it was ${task.time.slice(0, 5)}), so daily moving is now off.`);
-
-  throw Object.assign(lost, { isLostTime: true });
-}
-
 async function moveOne(batch, task) {
   await record(batch, task);
+  await expectTime(task);
 
-  try {
-    await checkTime(task, await setDay(task.id, batch.today));
-  } catch (error) {
-    if (error.isLostTime) throw error;
-    await checkTime(task, await movedDespite(batch, task, error));
-  }
+  const changed = await setDay(task.id, batch.today).catch((error) => movedDespite(batch, task, error));
+
+  await forgetCheck(task.id);
+  await checkTime(task, changed);
+  await noteFirstDay(batch, task);
 }
+
+// Offline, over the limit or a server fault: worth another try later, however often.
+const isOutage = (error) => error instanceof TypeError || error.status === 429 || error.status >= 500;
 
 async function moveEach(batch, tasks) {
   const failed = [];
+  const errors = [];
   let moved = 0;
 
   for (const task of tasks) {
@@ -94,6 +77,7 @@ async function moveEach(batch, tasks) {
     } catch (error) {
       if (error.isLostTime || error.isSignedOut) throw error;
       failed.push(`${task.title}: ${error.message}`);
+      errors.push(error);
       if (!moved && failed.length === GIVE_UP_AFTER) break;
     }
   }
@@ -101,7 +85,8 @@ async function moveEach(batch, tasks) {
 
   const partial = new Error(`These tasks did not move. ${failed.join("; ")}`);
 
-  throw Object.assign(partial, { isPartial: moved > 0 });
+  // A run with refusals counts towards the daily cap.
+  throw Object.assign(partial, { isPartial: moved > 0 || !errors.every(isOutage) });
 }
 
 // A task Google keeps refusing must not be retried every half hour all day.
@@ -109,7 +94,7 @@ async function countPartialRun(today) {
   const { partialRuns } = await chrome.storage.local.get("partialRuns");
   const count = partialRuns?.day === today ? partialRuns.count + 1 : 1;
 
-  await chrome.storage.local.set({ partialRuns: { day: today, count }, ...(count === TRIES_A_DAY && { autoDay: today }) });
+  await chrome.storage.local.set({ partialRuns: { day: today, count }, ...(count >= TRIES_A_DAY && { autoDay: today }) });
 }
 
 async function move() {
@@ -117,6 +102,11 @@ async function move() {
   let hasMoved = false;
 
   try {
+    await checkInterrupted();
+    // Lists and tasks may be hours old, as only an open Calendar tab reads them.
+    await syncTasks().catch(async (error) => {
+      if (!(await readCache()).sync.fullAt) throw error;
+    });
     const { moves, older } = await readMoves(today);
     const batch = await startBatch(today, older.length);
 
@@ -127,43 +117,21 @@ async function move() {
     await chrome.storage.local.set({ moveError: error.message });
     throw error;
   } finally {
-    if (hasMoved) await syncTasks().catch(() => {});
+    if (hasMoved) await syncTasks({ isForced: true }).catch(() => {});
+    await forgetPreview();
     await forgetIfRevoked();
   }
 }
 
-async function undoOne(task, today, firstDays) {
-  const { scheduledDate, completed, deleted } = await readTask(task.id);
+let queue = Promise.resolve();
 
-  // A task changed since the move stays as it is now.
-  if (scheduledDate !== today || completed || deleted) return;
-  await setDay(task.id, task.from);
-  if (firstDays[task.webId] === task.from) delete firstDays[task.webId];
-}
+// One change at a time, so a shortcut press, the daily run and Undo cannot cross.
+function inTurn(work) {
+  const next = queue.then(work);
 
-async function undo() {
-  const { lastMove, firstDays = {} } = await chrome.storage.local.get(["lastMove", "firstDays"]);
+  queue = next.catch(() => {});
 
-  if (!lastMove) return;
-  // Marks the day as handled first, so the daily run does not move them straight back.
-  await chrome.storage.local.set({ autoDay: dayKey(new Date()) });
-
-  const failed = [];
-  let failure = "";
-
-  for (const task of lastMove.moves) {
-    await undoOne(task, lastMove.today, firstDays).catch((error) => {
-      failed.push(task);
-      failure = `Some tasks could not be put back: ${error.message}`;
-    });
-  }
-  await chrome.storage.local.set({
-    lastMove: failed.length ? { ...lastMove, moves: failed } : null,
-    firstDays,
-    moveError: failure,
-  });
-  await syncTasks().catch(() => {});
-  await forgetIfRevoked();
+  return next;
 }
 
 export const moveNow = () => inTurn(move);
@@ -185,10 +153,3 @@ export const moveIfDue = () => inTurn(async () => {
   });
   await chrome.storage.local.set({ autoDay: today });
 });
-
-export async function readMoveState() {
-  const { lastMove = null, moveError = "" } = await chrome.storage.local.get(["lastMove", "moveError"]);
-  const today = dayKey(new Date());
-
-  return { lastMove: lastMove?.today === today ? lastMove : null, moveError, preview: await readMoves(today) };
-}

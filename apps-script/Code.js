@@ -81,22 +81,63 @@ function stopForLostTime(task) {
   throw new Error("Google changed the time of \"" + task.title + "\" (it was " + task.scheduledTime + "), so nightly moving is now off.");
 }
 
+// Tasks whose time is not yet verified. Older versions saved a single task.
+function readPending() {
+  var saved = PropertiesService.getScriptProperties().getProperty("PENDING");
+
+  return saved ? [].concat(JSON.parse(saved)) : [];
+}
+
+function writePending(tasks) {
+  var store = PropertiesService.getScriptProperties();
+
+  if (tasks.length) store.setProperty("PENDING", JSON.stringify(tasks));
+  else store.deleteProperty("PENDING");
+}
+
+function forgetPending(id) {
+  writePending(readPending().filter(function (task) { return task.id !== id; }));
+}
+
 // A run cut off between changing a task and checking it is checked by the next one.
 function checkInterrupted(accessToken) {
-  var store = PropertiesService.getScriptProperties();
-  var pending = store.getProperty("PENDING");
+  readPending().forEach(function (task) {
+    var current;
 
-  if (!pending) return;
+    try {
+      var answer = callTool(accessToken, "get_task", { taskId: task.id });
 
-  var task = JSON.parse(pending);
-  var current = callTool(accessToken, "get_task", { taskId: task.id });
+      current = answer.task || answer;
+    } catch (error) {
+      console.log("Could not check \"" + task.title + "\": " + error.message);
+      // Tried again for a week, so a deleted task does not stay for good.
+      if (Date.now() - (task.at || 0) > 7 * 24 * 60 * 60 * 1000) forgetPending(task.id);
 
-  store.deleteProperty("PENDING");
-  if ((current.task || current).scheduledTime !== task.scheduledTime) stopForLostTime(task);
+      return;
+    }
+
+    forgetPending(task.id);
+    // Only a missing time counts, as a different one may be your own change.
+    if (!current.scheduledTime && !current.deleted) stopForLostTime(task);
+  });
+}
+
+function taskLists(accessToken) {
+  var lists = [];
+  var pageToken = "";
+
+  do {
+    var page = callTool(accessToken, "list_task_lists", pageToken ? { pageToken: pageToken } : {});
+
+    lists = lists.concat(page.taskLists || []);
+    pageToken = page.nextPageToken || "";
+  } while (pageToken);
+
+  return lists;
 }
 
 function skippedIds(accessToken) {
-  var lists = callTool(accessToken, "list_task_lists", {}).taskLists || [];
+  var lists = taskLists(accessToken);
 
   return SKIP_LISTS.map(function (name) {
     var list = lists.filter(function (candidate) { return candidate.title === name; })[0];
@@ -109,13 +150,13 @@ function skippedIds(accessToken) {
 }
 
 function moveOne(accessToken, task) {
-  var store = PropertiesService.getScriptProperties();
-
-  if (task.scheduledTime) store.setProperty("PENDING", JSON.stringify({ id: task.id, title: task.title, scheduledTime: task.scheduledTime }));
+  if (task.scheduledTime) {
+    writePending(readPending().concat({ id: task.id, title: task.title, scheduledTime: task.scheduledTime, at: Date.now() }));
+  }
 
   var answer = callTool(accessToken, "update_task", { taskId: task.id, scheduledDate: day(0) });
 
-  store.deleteProperty("PENDING");
+  forgetPending(task.id);
   // Stop at the first lost time, rather than repeat it on every task.
   if (task.scheduledTime && (answer.task || answer).scheduledTime !== task.scheduledTime) stopForLostTime(task);
 }

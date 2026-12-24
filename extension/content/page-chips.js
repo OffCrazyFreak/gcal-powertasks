@@ -1,4 +1,4 @@
-import { canPaint, CHIP, CHIP_KEY_ATTRIBUTE, EVENT_CHIP, parseChipKey } from "../shared/calendar-format.js";
+import { canPaint, CHIP, CHIP_KEY_ATTRIBUTE, EVENT_CHIP, parseChipKey, SCHEDULE_ROW } from "../shared/calendar-format.js";
 
 export function readChips() {
   const chips = new Map();
@@ -15,6 +15,8 @@ export function readChips() {
 
 // Some tasks are marked on an inner element, so the whole chip is what gets read.
 const wholeChip = (element) => element.closest(EVENT_CHIP) ?? element;
+
+export const isScheduleChip = ({ element }) => Boolean(element.closest(SCHEDULE_ROW));
 
 export const isPaintable = ({ element }) => canPaint(wholeChip(element));
 

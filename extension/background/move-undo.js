@@ -1,0 +1,61 @@
+import { dayKey, firstDayOf } from "../shared/dates.js";
+import { forgetIfRevoked } from "./auth.js";
+import { checkTime, expectTime, forgetCheck, readTask, setDay } from "./move-checks.js";
+import { forgetPreview } from "./move-state.js";
+import { syncTasks } from "./sync.js";
+
+// Returns what to tell the user when the task went back but lost its time.
+async function undoOne(task, today, firstDays) {
+  const { scheduledDate, scheduledTime, completed, deleted } = await readTask(task.id);
+
+  // A task changed since the move stays as it is now.
+  if (scheduledDate !== today || completed || deleted) return "";
+
+  const expected = { id: task.id, title: task.title, time: scheduledTime };
+
+  await expectTime(expected);
+
+  const changed = await setDay(task.id, task.from);
+  const noted = firstDays[task.webId];
+
+  await forgetCheck(task.id);
+  if (firstDayOf(noted) === task.from) delete firstDays[task.webId];
+  else if (noted?.to) noted.to = task.from;
+
+  return checkTime(expected, changed).then(() => "", (error) => error.message);
+}
+
+export async function undo() {
+  const { lastMove, firstDays = {} } = await chrome.storage.local.get(["lastMove", "firstDays"]);
+
+  if (!lastMove) return;
+  // Marks the day as handled first, so the daily run does not move them straight back.
+  await chrome.storage.local.set({ autoDay: dayKey(new Date()) });
+
+  const failed = [];
+  let failure = "";
+
+  for (const [index, task] of lastMove.moves.entries()) {
+    try {
+      const lost = await undoOne(task, lastMove.today, firstDays);
+
+      // Stops at the first lost time, rather than repeat it on every task.
+      if (lost) {
+        failed.push(...lastMove.moves.slice(index + 1));
+        failure = lost;
+        break;
+      }
+    } catch (error) {
+      failed.push(task);
+      failure = `Some tasks could not be put back: ${error.message}`;
+    }
+  }
+  await chrome.storage.local.set({
+    lastMove: failed.length ? { ...lastMove, moves: failed } : null,
+    firstDays,
+    moveError: failure,
+  });
+  await syncTasks({ isForced: true }).catch(() => {});
+  await forgetPreview();
+  await forgetIfRevoked();
+}

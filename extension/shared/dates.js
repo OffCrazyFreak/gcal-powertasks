@@ -18,3 +18,6 @@ export function sinceLabel(day, today) {
 
   return `since ${new Intl.DateTimeFormat("en-GB", { ...format, timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))}`;
 }
+
+// The first planned day is saved as { from, to }, and by older versions as the day alone.
+export const firstDayOf = (noted) => (typeof noted === "string" ? noted : noted?.from);

@@ -78,3 +78,11 @@ export const PRIVACY_PAGE = page("Privacy policy", `
 <p>Data in your browser stays until you uninstall the extension or clear its data. If you remove its access, it deletes its saved copies of your tasks and lists when it next renews its sign-in, usually within an hour of use, and keeps your colours and settings. Remove PowerTasks' access under <a href="https://myaccount.google.com/permissions">your Google account's connections</a>. We keep nothing to delete, apart from any email you send us, which we keep only as long as needed to answer it.</p>
 <h2>Your rights</h2>
 <p>Under the GDPR you may ask for access, correction, deletion, restriction or a copy of personal data we hold about you, and object to processing based on legitimate interest. Write to the contact below. You may also complain to the Croatian data protection agency (<a href="https://azop.hr">AZOP</a>) or to the authority where you live.</p>`);
+
+export const UNINSTALLED_PAGE = page("Removed from your browser", `
+<p>PowerTasks and everything it saved in this browser are gone. Your tasks stay in Google Tasks as they are now. If an open Calendar tab still looks coloured, reload it.</p>
+<p>Two things live outside your browser, so removing the extension cannot reach them:</p>
+<ul>
+<li>Your permission for PowerTasks to read and change Google Tasks. Remove it under <a href="https://myaccount.google.com/connections">your Google Account's connections</a>.</li>
+<li>The nightly Google script, only if you set it up yourself. Open <a href="https://script.google.com/home">Apps Script</a> and delete the project, or its trigger.</li>
+</ul>`);

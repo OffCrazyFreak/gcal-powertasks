@@ -58,7 +58,7 @@ function footer(page) {
 // Firefox lets people take a site permission away, and nothing works without this one.
 const CALENDAR = { origins: ["https://calendar.google.com/*"] };
 
-function show([{ settings, lists, sync, isConnected }, page, isAllowed]) {
+function show([{ settings, lists, sync, isConnected, isAccessRemoved }, page, isAllowed]) {
   const problem = error || sync.error;
 
   redraw(root,
@@ -69,7 +69,7 @@ function show([{ settings, lists, sync, isConnected }, page, isAllowed]) {
       await chrome.permissions.request(CALENDAR);
       draw();
     }, "warning"),
-    !isConnected && note("Connect Google Tasks to colour your tasks.", "Connect Google Tasks", () => actions.run("connect")),
+    !isConnected && note(isAccessRemoved ? "Access was removed in your Google account." : "Connect Google Tasks to colour your tasks.", "Connect Google Tasks", () => actions.run("connect")),
     !isConnected && termsLine(),
     isConnected && problem && note(problem, "Try again", () => actions.run("refreshAll"), "warning"),
     !isConnected && error && note(error, "", null, "warning"),

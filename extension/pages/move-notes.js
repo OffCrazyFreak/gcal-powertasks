@@ -54,7 +54,7 @@ export function createMoveNotes({ draw, actions }) {
     const { lastMove, preview } = state ?? {};
     const notes = [];
 
-    if (failure) notes.push(note(failure, [], null, "warning"));
+    if (failure) notes.push(note(failure, [["Dismiss", () => run("dismissMoveError")]], null, "warning"));
     if (lastMove) {
       const time = new Date(lastMove.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 

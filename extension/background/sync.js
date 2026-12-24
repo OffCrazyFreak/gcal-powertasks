@@ -41,12 +41,12 @@ async function readTasks({ lists, tasks, sync }, isFull) {
   });
 }
 
-async function runSync(wantsFull) {
+async function runSync(wantsFull, isForced) {
   const cache = await readCache();
   const { triedAt = 0, fullAt = 0 } = cache.sync;
   const wait = triedAt + SHORTEST_GAP - Date.now();
 
-  if (!wantsFull && wait > 0) return wait;
+  if (!wantsFull && !isForced && wait > 0) return wait;
 
   try {
     await readTasks(cache, wantsFull || Date.now() - fullAt > DAY);
@@ -61,10 +61,10 @@ async function runSync(wantsFull) {
 }
 
 // Resolves to how many milliseconds to wait when the last read was too recent.
-export async function syncTasks({ isFull = false } = {}) {
+export async function syncTasks({ isFull = false, isForced = false } = {}) {
   // A read already under way started before this request, so it cannot answer it.
   const previous = running;
-  const current = Promise.resolve(previous).catch(() => {}).then(() => runSync(isFull));
+  const current = Promise.resolve(previous).catch(() => {}).then(() => runSync(isFull, isForced));
 
   running = current;
 
