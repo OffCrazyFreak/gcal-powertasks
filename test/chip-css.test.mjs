@@ -81,3 +81,8 @@ test("late marks, due edges, strike-through and reveal follow their settings", (
 
   assert.ok(!css({}, { dueEdge: false }, { matched }).includes("inset 4px"));
 });
+
+test("a late task is marked on its schedule dot, and a faded name is dimmed only once", () => {
+  assert.ok(css({ deadline: "2026-05-09" }, {}, { isSchedule: true }).includes('[style*="border-color"]{outline:2px solid'));
+  assert.ok(css({ done: true }).includes("span{opacity:1!important}"));
+});
