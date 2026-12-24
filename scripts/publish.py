@@ -94,8 +94,9 @@ def main(version):
             send(DIST / f"powertasks-{version}-chrome.zip")
             print(f"{store}: submitted")
         # One store's refusal must not stop the others.
-        except (RuntimeError, OSError, KeyError) as error:
-            print(f"{store}: {error}")
+        except Exception as error:
+            # Only our own messages are printed: others can quote a request header with a key in it.
+            print(f"{store}: {error if isinstance(error, RuntimeError) else type(error).__name__}")
             failed.append(store)
     if failed:
         sys.exit(f"Not submitted: {', '.join(failed)}")
