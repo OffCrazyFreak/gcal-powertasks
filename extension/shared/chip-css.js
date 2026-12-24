@@ -1,4 +1,4 @@
-import { chipSelector, FILL, LINE, parseChipKey, TITLE_BOX } from "./calendar-format.js";
+import { chipSelector, EVENT_ONLY, FILL, LINE, parseChipKey, TITLE_BOX } from "./calendar-format.js";
 import { dimTextOn, mix, strongestTextOn, textOn } from "./colours.js";
 import { daysBetween, sinceLabel } from "./dates.js";
 import { colourFor } from "./settings.js";
@@ -121,6 +121,7 @@ export function buildCss({ matched, settings, today, surface, isSchedule = false
   });
 
   if (!isSchedule && matched.size) rules.push(titleRule(chipSelector([...matched.keys()])));
+  if (!isSchedule) rules.push(titleRule(EVENT_ONLY));
   if (!isSchedule) rules.push(...moved.map(([day, keys]) => sinceRule(chipSelector(keys), sinceLabel(day, today, "↩"))));
   rules.push(...late.map(([days, keys]) => lateRule(chipSelector(keys), { days, look: settings.lateStyle, surface, isSchedule })));
   if (!isSchedule) rules.push(...due.map(([colour, keys]) => dueRule(chipSelector(keys), colour)));
