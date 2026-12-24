@@ -18,11 +18,11 @@ function pointer() {
 
 // A looping picture of what pointing at a cut-off name does with the chosen settings.
 export function nameDemo({ scrollNames, nameTooltip }) {
-  const pointed = scrollNames === "hover" || nameTooltip;
+  const pointed = scrollNames !== "off" || nameTooltip;
   const chip = element("div", { class: "demo-chip" }, element("span", { class: "tick" }, icon()),
     element("span", { class: "demo-window" }, element("span", { class: "demo-run", text: NAME })));
 
   // The key swaps the whole picture on a change, so its parts start together again.
-  return element("div", { class: `name-demo ${scrollNames}${pointed ? " pointed" : ""}`, "aria-hidden": "true", "data-focus": `demo-${scrollNames}-${nameTooltip}` },
+  return element("div", { class: `name-demo ${scrollNames}`, "aria-hidden": "true", "data-focus": `demo-${scrollNames}-${nameTooltip}` },
     nameTooltip && element("span", { class: "demo-tip", text: NAME }), chip, pointed && pointer());
 }

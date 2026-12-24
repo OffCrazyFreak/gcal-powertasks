@@ -108,9 +108,9 @@ export function viewedDay(pathname, today) {
 // Everything with a chip that is not a task: events, birthdays and the like.
 export const isEventKey = (key) => Boolean(key) && !key.startsWith(TASK_PREFIX) && !key.startsWith(BLOCK_PREFIX);
 
-// The chips of events and birthdays, told apart from tasks by their id. Timed blocks, which have a
-// height, are left out: their titles wrap and must not be held to one line.
+// The chips of events and birthdays, told apart from tasks by their id.
 export const EVERY_EVENT = `${EVENT_CHIP}[${CHIP_KEY_ATTRIBUTE}]:not([${CHIP_KEY_ATTRIBUTE}^="tasks_"],[${CHIP_KEY_ATTRIBUTE}^="ttb_"])`;
+// Timed blocks, which have a height, are left out: their titles wrap and must not be held to one line.
 export const EVENT_ONLY = `${EVERY_EVENT}:not([style*="height"])`;
 export const isBirthdayKey = (key) => key.startsWith("bday");
 // The box around a task's name, inside the chip's button. Icons are spans too, but hold no span.
@@ -123,7 +123,9 @@ export const isCut = (node) => node.clientWidth > 0
 // A timed block has no name box: its title, time and place are spans, and any of them can be cut.
 export function cutTextsIn(chip) {
   const name = nameIn(chip);
-  const texts = name ? [name] : [...chip.querySelectorAll('[aria-hidden="true"] span')];
+  // A wrapped line cannot slide as one, so only single lines of a block count.
+  const texts = name ? [name] : [...chip.querySelectorAll(':scope [aria-hidden="true"] span')]
+    .filter((span) => getComputedStyle(span).whiteSpace === "nowrap");
 
   return texts.filter(isCut);
 }

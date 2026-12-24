@@ -28,20 +28,25 @@ aside>small{display:block;padding-top:6px}
 .sample svg{width:14px;height:14px}
 .sample .name{flex:1;min-width:0;overflow:hidden}
 .sample .name>span{display:block;overflow:hidden}
-.name-demo{position:relative;width:260px;padding:34px 0 18px;margin:4px 0 8px}
+.stack{display:grid;gap:12px}
+.name-demo{position:relative;padding:54px 12px 24px;border:1px solid var(--line);border-radius:16px}
 .demo-chip{display:flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:6px;background:var(--tonal);color:var(--tfg);font-size:12px}
 .demo-chip .tick{display:flex;flex:none}
 .demo-chip svg{width:14px;height:14px}
-.demo-window{flex:1;min-width:0;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
+.demo-window{flex:1;min-width:0;overflow:hidden;white-space:nowrap;container-type:inline-size;mask-image:linear-gradient(90deg,transparent,#000 var(--powertasks-fade,0px),#000 calc(100% - 14px),transparent)}
 .demo-run{display:inline-block}
-.demo-tip{position:absolute;top:0;left:0;right:0;width:max-content;max-width:100%;margin:0 auto;padding:4px 10px;border-radius:6px;background:var(--fg);color:var(--bg);font-size:11px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;animation:demo-tip 7s infinite}
-.pointer{position:absolute;width:16px;height:16px;left:110px;top:46px;fill:var(--fg);stroke:var(--bg);animation:demo-point 7s ease-in-out infinite}
+.demo-tip{position:absolute;top:10px;left:12px;right:12px;width:max-content;max-width:calc(100% - 24px);margin:0 auto;padding:4px 10px;border-radius:6px;background:var(--fg);color:var(--bg);font-size:11px;line-height:14px;text-align:center;opacity:0;animation:demo-tip 7s infinite}
+.pointer{position:absolute;width:16px;height:16px;left:40%;top:66px;fill:var(--fg);stroke:var(--bg);animation:demo-point 7s ease-in-out infinite}
 .name-demo.hover .demo-run{animation:demo-slide-hover 7s linear infinite}
+.name-demo.hover .demo-window{animation:demo-fade-hover 7s linear infinite}
 .name-demo.always .demo-run{animation:demo-slide 7s linear infinite}
+.name-demo.always .demo-window{animation:demo-fade 7s linear infinite}
 @keyframes demo-point{0%,8%{transform:translate(120px,26px);opacity:.6}22%,82%{transform:none;opacity:1}94%,100%{transform:translate(120px,26px);opacity:.6}}
 @keyframes demo-tip{0%,26%{opacity:0;transform:scale(.95)}30%,82%{opacity:1;transform:none}86%,100%{opacity:0}}
-@keyframes demo-slide-hover{0%,36%{transform:none}70%,83%{transform:translateX(calc(-100% + 196px))}84%,100%{transform:none}}
-@keyframes demo-slide{0%,15%{transform:none}65%,85%{transform:translateX(calc(-100% + 196px))}86%,100%{transform:none}}
+@keyframes demo-slide-hover{0%,36%{transform:none}70%,83%{transform:translateX(calc(-100% + 100cqw - 14px))}84%,100%{transform:none}}
+@keyframes demo-fade-hover{0%,36%{--powertasks-fade:0px}40%,83%{--powertasks-fade:14px}84%,100%{--powertasks-fade:0px}}
+@keyframes demo-slide{0%,6%{transform:none}22%,82%{transform:translateX(calc((-100% + 100cqw - 14px) / 2))}94%,98%{transform:translateX(calc(-100% + 100cqw - 14px))}99%,100%{transform:none}}
+@keyframes demo-fade{0%,6%{--powertasks-fade:0px}10%,98%{--powertasks-fade:14px}99%,100%{--powertasks-fade:0px}}
 .sample em{flex:none;font-style:normal;font-size:11px}
 table{width:100%;border-collapse:collapse;margin-top:8px}
 th{text-align:left;font-weight:400;padding:4px 12px;white-space:nowrap}
@@ -96,4 +101,4 @@ details[open]>:not(summary){animation:enter .2s ease-out}
 @keyframes grow{from{transform:scaleY(0)}}
 @media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}th{white-space:normal}}
 @media(max-width:640px){body{flex-direction:column}nav{width:auto;position:static;flex-direction:row;flex-wrap:wrap;padding:12px}nav strong,nav a small{display:none}main{border:0;padding:16px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.demo-tip{opacity:1}}
