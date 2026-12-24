@@ -41,7 +41,8 @@ test("styles differ", () => {
 
 test("a passed deadline is marked, a future or finished one is not", () => {
   assert.ok(css({ deadline: "2026-05-09" }).includes("#b3261e"));
-  assert.ok(css({ deadline: "2026-05-09" }).includes("inset 4px 0 0 #4285f4"));
+  assert.ok(css({ deadline: "2026-05-07" }).includes('content:"3d"'));
+  assert.ok(css({ deadline: "2026-05-09" }).includes("background-color:#4285f4!important"));
   assert.ok(css({ deadline: "2026-05-09" }, {}, { surface: "#1e1f20" }).includes("#8c1d18"));
   assert.ok(css({ deadline: "2026-05-09" }, {}, { isSchedule: true }).includes("outline:2px solid #b3261e"));
   assert.ok(!css({ deadline: "2026-05-10" }).includes("#b3261e"));
@@ -59,4 +60,11 @@ test("finished tasks are hidden only when asked", () => {
   assert.ok(css({ done: true }, { hideDone: true }).includes("display:none"));
   assert.ok(!css({ done: true }).includes("display:none"));
   assert.ok(!css({ done: false }, { hideDone: true }).includes("display:none"));
+});
+
+test("Calendar's own due entry gets the list colour on its edge", () => {
+  const matched = new Map([["tasks_/dl_a", { ...task, deadline: "2026-05-09" }]]);
+
+  assert.ok(css({}, {}, { matched }).includes("inset 4px 0 0 #4285f4"));
+  assert.ok(!css({}, {}, { matched }).includes('content:"1d"'));
 });

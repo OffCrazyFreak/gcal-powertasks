@@ -4,7 +4,8 @@
 
 - Switches to move a task's deadline along with it, and to keep an event's end when its start changes, both off at first.
 - Switches to hide finished tasks and past events, both off at first.
-- A task past its deadline looks like Calendar's "Due:" entry, with its list colour on the left edge, in Schedule view too.
+- A task past its deadline keeps its list colour and shows a red tag with the days, and an outline in Schedule view.
+- Calendar's "Due:" entry shows its task's list colour on the left edge.
 - Task style shows example tasks that change as you choose.
 - The Lists table uses the full width, the "Task colour" row lines up with Calendar's rows, and narrow windows no longer squeeze.
 - Disabling or removing PowerTasks cleans up open Calendar tabs, and hidden lists show again.
