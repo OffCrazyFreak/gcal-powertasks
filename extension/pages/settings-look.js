@@ -15,6 +15,8 @@ export function lookSection({ settings, lists }, actions) {
     })),
     stylePreview({ settings, lists }),
     toggle("fadeFinished", "Fade finished tasks", "Keeps done and open tasks easy to tell apart"),
+    toggle("hideDone", "Hide finished tasks", "Calendar has its own switch for this in the view menu"),
+    toggle("hidePast", "Hide past events", "Events that are over disappear from Calendar"),
     toggle("deadlineWarning", "Deadline warning", "Marks tasks whose deadline has passed"),
     toggle("showFirstDay", "Show the first planned day", "Adds “since Tue” to moved tasks"),
     toggle("singleTaskColours", "Colour single tasks", "Pick a colour from a task’s details"),

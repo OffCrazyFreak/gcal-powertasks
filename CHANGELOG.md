@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Switches to hide finished tasks and past events, both off at first.
 - A task past its deadline looks like Calendar's "Due:" entry, with its list colour on the left edge, in Schedule view too.
 - Task style shows example tasks that change as you choose.
 - The Lists table uses the full width, the "Task colour" row lines up with Calendar's rows, and narrow windows no longer squeeze.

@@ -63,7 +63,7 @@ function groupKeys(matched, settings, today) {
   for (const [key, task] of matched) {
     const colour = colourFor(task, settings);
 
-    if (settings.lists[task.list]?.shown === false) {
+    if (settings.lists[task.list]?.shown === false || (settings.hideDone && task.done)) {
       hidden.push(key);
       continue;
     }

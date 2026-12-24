@@ -10,6 +10,7 @@ import { createDetailsPopup } from "./details-popup.js";
 import { isPaintable, isScheduleChip, readChips } from "./page-chips.js";
 import { surfaceColour } from "../ui/surface.js";
 import { addPageStyles, createStyle } from "./page-styles.js";
+import { markPastEvents } from "./past-events.js";
 import { removeFromPage } from "./teardown.js";
 import { createUnknownChips } from "./unknown-chips.js";
 import { createWarningWatch } from "./warning-watch.js";
@@ -34,6 +35,9 @@ const updatePopup = createDetailsPopup({
 
 function render(isForced = false) {
   if (!data) return;
+
+  // Events come and go without changing the tasks on the page, so this runs on every change.
+  markPastEvents(data.settings.hidePast);
 
   const chips = readChips();
   const { pathname } = location;
@@ -122,11 +126,14 @@ async function start() {
   refresh();
   const refreshing = setInterval(() => document.visibilityState === "visible" && refresh(), REFRESH_EVERY);
   // Disabling, removing or updating the extension leaves this script running with nothing behind it.
+  // An event ends without the page changing.
+  const ticking = setInterval(() => data?.settings.hidePast && markPastEvents(true), 60 * 1000);
   const watching = setInterval(() => {
     if (chrome.runtime?.id) return;
 
     clearInterval(watching);
     clearInterval(refreshing);
+    clearInterval(ticking);
     observer.disconnect();
     warnings.stop();
     removeFromPage();

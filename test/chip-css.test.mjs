@@ -54,3 +54,9 @@ test("a hidden list is hidden and a single-task colour wins", () => {
   assert.ok(css({}, { taskColours: { t: "#d50000" } }).includes("#d50000"));
   assert.ok(!css({}, { taskColours: { t: "#d50000" }, singleTaskColours: false }).includes("#d50000"));
 });
+
+test("finished tasks are hidden only when asked", () => {
+  assert.ok(css({ done: true }, { hideDone: true }).includes("display:none"));
+  assert.ok(!css({ done: true }).includes("display:none"));
+  assert.ok(!css({ done: false }, { hideDone: true }).includes("display:none"));
+});
