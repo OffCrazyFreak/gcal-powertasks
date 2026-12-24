@@ -1,9 +1,9 @@
-import { askToSendSettings } from "../shared/data-consent.js";
-import { dayKey, stampLabel } from "../shared/dates.js";
-import { exportSettings } from "../shared/settings-file.js";
-import { switchControl } from "../ui/controls.js";
-import { element } from "../ui/dom.js";
-import { readCalendarStatus } from "./calendar-status.js";
+import { askToSendSettings } from "../../shared/data-consent.js";
+import { dayKey, stampLabel } from "../../shared/dates.js";
+import { exportSettings } from "../../shared/settings-file.js";
+import { switchControl } from "../../ui/controls.js";
+import { element } from "../../ui/dom.js";
+import { readCalendarStatus } from "../calendar-status.js";
 import { settingRow } from "./setting-row.js";
 
 function download(settings) {

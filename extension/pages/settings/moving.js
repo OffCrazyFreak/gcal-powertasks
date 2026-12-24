@@ -1,6 +1,6 @@
-import { isNumberFor, NUMBERS } from "../shared/settings.js";
-import { switchControl } from "../ui/controls.js";
-import { element } from "../ui/dom.js";
+import { isNumberFor, NUMBERS } from "../../shared/settings.js";
+import { switchControl } from "../../ui/controls.js";
+import { element } from "../../ui/dom.js";
 import { settingRow } from "./setting-row.js";
 
 export function movingSection({ settings }, actions) {

@@ -4,13 +4,13 @@ import { redraw } from "../ui/controls.js";
 import { element } from "../ui/dom.js";
 import { createActions } from "./actions.js";
 import { latestOnly } from "./latest.js";
-import { backupSection } from "./settings-backup.js";
-import { clientSection } from "./settings-client.js";
-import { closeListMenu, listsSection } from "./settings-lists.js";
-import { hidingSection, lookSection } from "./settings-look.js";
-import { movingSection } from "./settings-moving.js";
-import { progressSection } from "./settings-progress.js";
-import { shortcutsSection } from "./settings-shortcuts.js";
+import { backupSection } from "./settings/backup.js";
+import { clientSection } from "./settings/client.js";
+import { closeListMenu, listsSection } from "./settings/lists.js";
+import { hidingSection, lookSection } from "./settings/look.js";
+import { movingSection } from "./settings/moving.js";
+import { progressSection } from "./settings/progress.js";
+import { shortcutsSection } from "./settings/shortcuts.js";
 
 const message = document.getElementById("message");
 const actions = createActions({

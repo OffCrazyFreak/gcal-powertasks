@@ -1,5 +1,5 @@
-import { CHOICES } from "../shared/settings.js";
-import { segmented, switchControl } from "../ui/controls.js";
+import { CHOICES } from "../../shared/settings.js";
+import { segmented, switchControl } from "../../ui/controls.js";
 import { settingRow } from "./setting-row.js";
 import { stylePreview } from "./style-preview.js";
 

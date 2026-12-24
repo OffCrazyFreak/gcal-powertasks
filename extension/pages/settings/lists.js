@@ -1,8 +1,8 @@
-import { stampLabel } from "../shared/dates.js";
-import { createColourMenu } from "../ui/colour-menu.js";
-import { switchControl } from "../ui/controls.js";
-import { element } from "../ui/dom.js";
-import { termsLine } from "../ui/terms-line.js";
+import { stampLabel } from "../../shared/dates.js";
+import { createColourMenu } from "../../ui/colour-menu.js";
+import { switchControl } from "../../ui/controls.js";
+import { element } from "../../ui/dom.js";
+import { termsLine } from "../../ui/terms-line.js";
 import { settingRow } from "./setting-row.js";
 
 let openList = "";

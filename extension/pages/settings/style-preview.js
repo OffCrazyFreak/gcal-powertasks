@@ -1,7 +1,7 @@
-import { buildCss } from "../shared/chip-css.js";
-import { dayKey, shiftDay } from "../shared/dates.js";
-import { element } from "../ui/dom.js";
-import { surfaceColour } from "../ui/surface.js";
+import { buildCss } from "../../shared/chip-css.js";
+import { dayKey, shiftDay } from "../../shared/dates.js";
+import { element } from "../../ui/dom.js";
+import { surfaceColour } from "../../ui/surface.js";
 
 const FALLBACK = ["#4285f4", "#7cb342", "#f4511e"];
 

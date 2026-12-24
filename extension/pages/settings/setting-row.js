@@ -1,4 +1,4 @@
-import { element } from "../ui/dom.js";
+import { element } from "../../ui/dom.js";
 
 export function settingRow(title, hint, control, isError = false) {
   return element("div", { class: "row" },
