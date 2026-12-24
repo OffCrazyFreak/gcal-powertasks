@@ -59,7 +59,7 @@ export const HOME_PAGE = shell("PowerTasks: colour Google Tasks in Google Calend
 <li>Counts what you finish, and can sync your settings between browsers.</li>
 </ul>
 <h2>Get it</h2>
-<p>For Chrome, Edge, Opera and Firefox. The store listings are in review; until then, get it from <a href="https://github.com/OffCrazyFreak/gcal-powertasks">GitHub</a>, where the source code is.</p>
+<p>For Chrome, Edge, Opera and Firefox. The Chrome, Edge and Firefox store listings are in review; until then, get it from <a href="https://github.com/OffCrazyFreak/gcal-powertasks">GitHub</a>, where the source code is.</p>
 <h2>Your data</h2>
 <p>PowerTasks asks for access to your Google Tasks to show each task in its list's colour and to move unfinished tasks to today. If you switch settings sync on, it also asks to keep one settings file in a hidden folder of your Google Drive. Your task data goes only between your browser and Google. No ads and no analytics. See the <a href="/privacy">privacy policy</a>.</p>
 <p>PowerTasks is an independent hobby project. It is not made, endorsed or supported by Google. Google Calendar, Google Tasks and Google Drive are trademarks of Google LLC.</p>`, SITE_NAME);

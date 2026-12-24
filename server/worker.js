@@ -75,7 +75,7 @@ export default {
     if (pathname === "/token") return request.method === "POST" ? exchange(request, env) : refuse(405, "Use POST.");
     if (Object.hasOwn(PAGES, pathname)) {
       // Only the pages move: older extensions still sign in through the pages.dev address.
-      if (url.hostname.endsWith(".pages.dev")) return Response.redirect(`https://${HOME}${pathname}`, 301);
+      if (url.hostname === "powertasks.pages.dev") return Response.redirect(`https://${HOME}${pathname}${url.search}`, 301);
 
       return new Response(PAGES[pathname], { headers: { "Content-Type": "text/html; charset=utf-8" } });
     }
