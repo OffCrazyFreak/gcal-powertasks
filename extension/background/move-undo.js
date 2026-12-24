@@ -1,6 +1,6 @@
 import { dayKey, firstDayOf } from "../shared/dates.js";
 import { forgetIfRevoked } from "./auth.js";
-import { checkTime, expectTime, forgetCheck, readTask, setDay } from "./move-checks.js";
+import { checkTime, expectTime, forgetCheck, isOutage, readTask, setDay } from "./move-checks.js";
 import { forgetPreview } from "./move-state.js";
 import { syncTasks } from "./sync.js";
 
@@ -13,11 +13,12 @@ async function undoOne(task, today, firstDays) {
 
   const expected = { id: task.id, title: task.title, time: scheduledTime };
 
-  await expectTime(expected);
+  // Undoing a restart retires this id, so a check saved under it could never be done.
+  if (!task.isSeries) await expectTime(expected);
 
   // A deadline changed by hand since the move stays.
   const deadline = task.movedDeadline && deadlineDate === task.movedDeadline ? task.deadline : "";
-  const changed = await setDay(task.id, task.from, deadline);
+  const changed = await setDay(task.id, task.from, deadline, task.isSeries);
   const noted = firstDays[task.webId];
 
   await forgetCheck(task.id);
@@ -48,7 +49,8 @@ export async function undo() {
         break;
       }
     } catch (error) {
-      failed.push(task);
+      // A restart is only worth trying again after an outage: otherwise its id may be gone for good.
+      if (!task.isSeries || isOutage(error)) failed.push(task);
       failure = `Some tasks could not be put back: ${error.message}`;
     }
   }

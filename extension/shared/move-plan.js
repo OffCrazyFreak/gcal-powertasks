@@ -1,5 +1,6 @@
 import { decodeId, webIdFrom } from "./calendar-format.js";
 import { shiftDay } from "./dates.js";
+import { restartRepeats } from "./repeat-plan.js";
 
 export function moveWindow(today, maxAge) {
   return { startDate: shiftDay(today, -maxAge), endDate: shiftDay(today, -1) };
@@ -17,15 +18,16 @@ function restListFor(toolList, lists) {
   return byTitle.length === 1 ? byTitle[0] : undefined;
 }
 
-// Repeating tasks stay: moving one could shift its whole series.
-export function planMoves({ tasks, toolLists, lists, settings }) {
+// Each copy of a repeating task is a task of its own, moved alone unless the whole repeat restarts.
+export function planMoves({ tasks, toolLists, lists, settings, today }) {
   const toolListsById = new Map(toolLists.map((list) => [list.id, list]));
+  const open = tasks.filter((task) => !task.completed && task.scheduledDate
+    && !(task.recurrenceRule && settings.repeating === "off"));
 
-  return tasks.flatMap((task) => {
+  return (settings.repeating === "series" ? restartRepeats(open, today) : open).flatMap((task) => {
     const list = restListFor(toolListsById.get(task.taskListId), lists);
-    const isMovable = list && settings.lists[list.id]?.move !== false && !task.recurrenceRule && !task.completed;
 
-    if (!isMovable || !task.scheduledDate) return [];
+    if (!list || settings.lists[list.id]?.move === false) return [];
 
     return [{
       id: task.id,
@@ -35,6 +37,7 @@ export function planMoves({ tasks, toolLists, lists, settings }) {
       from: task.scheduledDate,
       time: task.scheduledTime ?? "",
       deadline: task.deadlineDate ?? "",
+      ...(task.isSeries && { isSeries: true }),
     }];
   });
 }

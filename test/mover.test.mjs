@@ -25,12 +25,18 @@ function area(data) {
 
 function answer(name, args) {
   if (name === "list_task_lists") return { taskLists: [{ id: "abc", title: "Work" }] };
-  if (name === "list_tasks") return { tasks: args.filter.timeFilter.startDate ? tasks.filter((task) => task.scheduledDate < today) : [] };
+  if (name === "list_tasks") {
+    const { startDate, endDate } = args.filter.timeFilter;
+
+    return { tasks: startDate ? tasks.filter((task) => task.scheduledDate >= startDate && task.scheduledDate <= endDate) : [] };
+  }
 
   const task = tasks.find(({ id }) => id === args.taskId);
 
   if (failing === task.id || failing === "all") return null;
   if (name === "update_task") {
+    // A restarted repeat comes back under a new id.
+    if (args.updateSeries) task.id = `${task.id}+`;
     task.scheduledDate = args.scheduledDate;
     if (args.deadlineDate) task.deadlineDate = args.deadlineDate;
     if (isTimeLost) delete task.scheduledTime;
@@ -199,4 +205,26 @@ test("the deadline moves with its task only when asked, and Undo puts it back", 
   assert.equal(tasks[0].deadlineDate, shiftDay(today, 2));
   await undoMove();
   assert.equal(tasks[0].deadlineDate, deadline);
+});
+
+test("a restarted repeat can be undone under its new id", async () => {
+  store.settings.repeating = "series";
+  tasks = [{ ...tasks[0], recurrenceRule: { dailySchedule: {} } }];
+
+  await moveNow();
+  assert.deepEqual(store.lastMove.moves.map(({ id }) => id), ["a+"]);
+  assert.equal(store.firstDays, undefined);
+
+  await undoMove();
+  assert.equal(tasks[0].scheduledDate, yesterday);
+  assert.equal(store.lastMove, null);
+});
+
+test("a restart whose answer is lost is never guessed at, so Undo leaves other repeats alone", async () => {
+  store.settings.repeating = "series";
+  tasks = [{ ...tasks[0], recurrenceRule: { dailySchedule: {} } }];
+  isAnswerLost = true;
+
+  await assert.rejects(moveNow(), /gone/);
+  assert.equal(store.lastMove, undefined);
 });

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Overdue repeating tasks now move to today too: by default only the missed copy. Settings can restart the repeat from today (Google removes its earlier copies) or leave them.
 - Cut-off lines in week and day event blocks scroll and show a tooltip too.
 - Settings show what pointing at a long name does, and the long-name example scrolls again.
 

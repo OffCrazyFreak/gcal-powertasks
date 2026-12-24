@@ -3,14 +3,19 @@ import { callTool } from "./tool-api.js";
 
 const GIVE_UP_CHECKING_AFTER = 7 * 24 * 60 * 60 * 1000;
 
+// Offline, over the limit or a server fault: worth another try later, however often.
+export const isOutage = (error) => error instanceof TypeError || error.status === 429 || error.status >= 500;
+
 export async function readTask(id) {
   const answer = await callTool("get_task", { taskId: id });
 
   return answer.task ?? answer;
 }
 
-export async function setDay(id, day, deadline) {
-  const answer = await callTool("update_task", { taskId: id, scheduledDate: day, ...(deadline && { deadlineDate: deadline }) });
+export async function setDay(id, day, deadline, isSeries) {
+  const answer = await callTool("update_task", {
+    taskId: id, scheduledDate: day, ...(deadline && { deadlineDate: deadline }), ...(isSeries && { updateSeries: true }),
+  });
 
   return answer.task ?? answer;
 }

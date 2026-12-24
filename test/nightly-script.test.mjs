@@ -5,16 +5,18 @@ import { createContext, runInContext } from "node:vm";
 
 const code = readFileSync(new URL("../apps-script/Code.js", import.meta.url), "utf8");
 
-function run(tasks, { isTimeLost = false, refused = "", skip = ["Hobbies"] } = {}) {
+function run(tasks, { isTimeLost = false, refused = "", skip = ["Hobbies"], repeating = "missed" } = {}) {
   const updated = [];
+  const restarted = [];
   const sleeps = [];
   let triggers = 1;
   const answers = {
     list_task_lists: () => ({ taskLists: [{ id: "keep", title: "Hobbies" }] }),
     list_tasks: () => ({ tasks }),
-    update_task: ({ taskId }) => {
+    update_task: ({ taskId, updateSeries }) => {
       if (taskId === refused) throw new Error("refused");
       updated.push(taskId);
+      if (updateSeries) restarted.push(taskId);
 
       return isTimeLost ? { id: taskId } : tasks.find(({ id }) => id === taskId);
     },
@@ -35,21 +37,37 @@ function run(tasks, { isTimeLost = false, refused = "", skip = ["Hobbies"] } = {
     },
   });
 
-  runInContext(`${code}\nSKIP_LISTS = ${JSON.stringify(skip)};`, context);
+  runInContext(`${code}\nSKIP_LISTS = ${JSON.stringify(skip)};\nREPEATING = ${JSON.stringify(repeating)};`, context);
 
-  return { context, updated, sleeps, triggers: () => triggers };
+  return { context, updated, restarted, sleeps, triggers: () => triggers };
 }
 
-test("only unfinished, single tasks from other lists move", () => {
+test("repeating tasks follow the setting", () => {
+  const rule = { dailySchedule: {} };
+  const copies = [["a", "2026-01-01"], ["b", "2026-01-02"]].map(([id, scheduledDate]) => ({ id, taskListId: "l", title: "Read", scheduledDate, recurrenceRule: rule }));
+  const moved = (repeating) => {
+    const { context, updated, restarted } = run(copies, { repeating });
+
+    context.moveUnfinished();
+
+    return { updated, restarted };
+  };
+
+  assert.deepEqual(moved("missed"), { updated: ["a", "b"], restarted: [] });
+  assert.deepEqual(moved("series"), { updated: ["b"], restarted: ["b"] });
+  assert.deepEqual(moved("off"), { updated: [], restarted: [] });
+});
+
+test("only unfinished tasks from other lists move", () => {
   const { context, updated } = run([
     { id: "a", taskListId: "l" },
-    { id: "b", taskListId: "l", recurrenceRule: {} },
+    { id: "b", taskListId: "l" },
     { id: "c", taskListId: "l", completed: true },
     { id: "d", taskListId: "keep" },
   ]);
 
   context.moveUnfinished();
-  assert.deepEqual(updated, ["a"]);
+  assert.deepEqual(updated, ["a", "b"]);
 });
 
 test("a lost time stops the run and removes the nightly trigger", () => {

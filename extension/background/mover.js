@@ -1,6 +1,6 @@
 import { dayKey, daysBetween, firstDayOf, shiftDay } from "../shared/dates.js";
 import { forgetIfRevoked } from "./auth.js";
-import { checkInterrupted, checkTime, expectTime, forgetCheck, readTask, setDay } from "./move-checks.js";
+import { checkInterrupted, checkTime, expectTime, forgetCheck, isOutage, readTask, setDay } from "./move-checks.js";
 import { readMoves } from "./move-read.js";
 import { forgetPreview } from "./move-state.js";
 import { undo } from "./move-undo.js";
@@ -10,6 +10,9 @@ import { syncTasks } from "./sync.js";
 // This many refusals and no success means Google or the connection is down, not one odd task.
 const GIVE_UP_AFTER = 3;
 const TRIES_A_DAY = 3;
+// Google allows 30 changes a minute, so a long run slows down before it gets there.
+const BURST = 25;
+const WRITE_GAP_MS = 2100;
 
 // A second run on the same day adds to the first, so Undo still covers both.
 async function startBatch(today, older) {
@@ -62,7 +65,19 @@ function shiftedDeadline({ today, moveDeadline }, { from, deadline }) {
   return moveDeadline && deadline ? shiftDay(deadline, daysBetween(from, today)) : "";
 }
 
+// A restarted repeat comes back under a new id, so it is saved for Undo only once Google names it.
+// A lost answer leaves it out: which task is the new one could only be guessed.
+async function restartOne(batch, task) {
+  const changed = await setDay(task.id, batch.today, "", true);
+  const restarted = { ...task, id: changed.id };
+
+  await record(batch, restarted);
+  await checkTime(restarted, changed);
+}
+
 async function moveOne(batch, task) {
+  if (task.isSeries) return restartOne(batch, task);
+
   const movedDeadline = shiftedDeadline(batch, task);
 
   // Undo puts back only what the move changed.
@@ -77,15 +92,13 @@ async function moveOne(batch, task) {
   await noteFirstDay(batch, task);
 }
 
-// Offline, over the limit or a server fault: worth another try later, however often.
-const isOutage = (error) => error instanceof TypeError || error.status === 429 || error.status >= 500;
-
 async function moveEach(batch, tasks) {
   const failed = [];
   const errors = [];
   let moved = 0;
 
-  for (const task of tasks) {
+  for (const [index, task] of tasks.entries()) {
+    if (index >= BURST) await new Promise((resolve) => setTimeout(resolve, WRITE_GAP_MS));
     try {
       await moveOne(batch, task);
       moved += 1;

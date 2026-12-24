@@ -1,7 +1,13 @@
-import { isNumberFor, NUMBERS } from "../../shared/settings.js";
+import { CHOICES, isNumberFor, NUMBERS } from "../../shared/settings.js";
 import { element } from "../../ui/dom.js";
 import { chip, sampleColours } from "./preview.js";
-import { settingRow, subRows, toggleRow } from "./setting-row.js";
+import { choiceRow, settingRow, subRows, toggleRow } from "./setting-row.js";
+
+const REPEATING = {
+  missed: "Only the overdue copy moves; the repeat keeps its days",
+  series: "The repeat starts again today. Google deletes its earlier copies for good, ticked ones too",
+  off: "Repeating tasks stay where they are",
+};
 
 const clock = (hour) => (hour ? `${String(hour).padStart(2, "0")}:00` : "When the browser starts");
 
@@ -23,25 +29,29 @@ export function movingSection(overview, actions) {
   });
 
   return [
-    toggle("autoMove", "Move unfinished tasks every day", "Switch it on in one browser only. Repeating tasks stay."),
+    toggle("autoMove", "Move unfinished tasks every day", "Switch it on in one browser only."),
     subRows(settings.autoMove,
       settingRow("Not before", "The earliest time of day to move", hour),
       toggle("skipWeekends", "Skip weekends", "The daily move waits for Monday")),
     settingRow("Leave tasks older than", "In days. Also counts for “Move to today”.", age),
+    choiceRow(overview, actions, "repeating", "Repeating tasks", REPEATING[settings.repeating], CHOICES.repeating,
+      { missed: "Move the copy", series: "Restart repeat", off: "Leave" }),
     toggle("moveDeadline", "Move deadlines too", "A moved task’s deadline shifts by the same number of days"),
   ];
 }
 
 export function movingPreview(overview) {
-  const { autoMove, moveDeadline, maxAge, moveHour, skipWeekends } = overview.settings;
+  const { autoMove, moveDeadline, maxAge, moveHour, skipWeekends, repeating } = overview.settings;
   const when = autoMove
     ? `Today, moved ${moveHour ? `from ${clock(moveHour)}` : "when the browser starts"}${skipWeekends ? ", not on weekends" : ""}`
     : "Today, after “Move to today”";
   const [blue, green] = sampleColours(overview);
   const task = (title, colour, isGone, note) => chip({ key: `move_${title}`, title, colour, isGone, note });
+  const weekly = task("Weekly review", green, false, { missed: "", series: "Now weekly from today", off: "" }[repeating]);
   const day = (label, ...chips) => element("div", { class: "day", "aria-hidden": "true" }, element("p", { class: "dim", text: label }), ...chips);
 
   return element("div", { class: "days stacked" },
-    day("Earlier", task(`Older than ${maxAge} days, stays`, green, false)),
-    day(when, task("Call the bank", blue, false, moveDeadline ? "Due Mon" : "Due Fri"), task("Already planned", green, false)));
+    day("Earlier", task(`Older than ${maxAge} days, stays`, green, false), repeating === "off" && weekly),
+    day(when, task("Call the bank", blue, false, moveDeadline ? "Due Mon" : "Due Fri"), task("Already planned", green, false),
+      repeating !== "off" && weekly));
 }
