@@ -61,10 +61,10 @@ test("other addresses, grants and methods never reach Google", async () => {
 
 test("the old address forwards its pages but still signs in", async () => {
   const visit = (path, options) => worker.fetch(new Request(`https://powertasks.pages.dev${path}`, options), env);
-  const home = await visit("/privacy");
+  const home = await visit("/privacy-policy");
 
   assert.equal(home.status, 301);
-  assert.equal(home.headers.get("Location"), "https://powertasks.app/privacy");
+  assert.equal(home.headers.get("Location"), "https://powertasks.app/privacy-policy");
   assert.equal((await visit("/token")).status, 405);
 });
 
@@ -80,7 +80,7 @@ test("the bundled server serves its pages, pictures and fonts", async () => {
   assert.equal((await get("/favicon.ico")).headers.get("Content-Type"), "image/png");
   assert.equal((await get("/logos/edge.svg")).headers.get("Content-Type"), "image/svg+xml");
   for (const font of ["/figtree.woff2", "/gabarito.woff2"]) assert.equal((await get(font)).headers.get("Content-Type"), "font/woff2");
-  for (const path of ["/", "/terms", "/privacy", "/uninstalled"]) {
+  for (const path of ["/", "/terms-of-use", "/privacy-policy", "/uninstalled"]) {
     const answer = await get(path);
 
     assert.equal(answer.headers.get("Content-Type"), "text/html; charset=utf-8");
@@ -97,6 +97,28 @@ test("a name with quotes and backslashes cannot break the bundle", async () => {
   execFileSync("python3", ["-I", "server/bundle.py", 'Ćiro "Q" \\u1 ${x} `y`', "a@example.com", output]);
   const { default: bundled } = await import(pathToFileURL(output));
 
-  assert.ok((await (await bundled.fetch(new Request("https://powertasks.app/terms"), env)).text()).includes('Ćiro "Q" \\u1 ${x} `y`'));
+  assert.ok((await (await bundled.fetch(new Request("https://powertasks.app/terms-of-use"), env)).text()).includes('Ćiro "Q" \\u1 ${x} `y`'));
   rmSync(folder, { recursive: true });
+});
+
+test("old policy addresses redirect directly to the new canonical pages", async () => {
+  for (const host of ["powertasks.app", "powertasks.pages.dev"]) {
+    for (const [old, current] of [["privacy", "privacy-policy"], ["terms", "terms-of-use"]]) {
+      const response = await worker.fetch(new Request(`https://${host}/${old}?from=menu`), env);
+
+      assert.equal(response.status, 301);
+      assert.equal(response.headers.get("Location"), `https://powertasks.app/${current}?from=menu`);
+    }
+  }
+});
+
+test("search engines can discover only the three public pages in the sitemap", async () => {
+  const get = (path) => worker.fetch(new Request(`https://powertasks.app${path}`), env);
+  const sitemap = await (await get("/sitemap.xml")).text();
+
+  assert.match(await (await get("/robots.txt")).text(), /Sitemap: https:\/\/powertasks.app\/sitemap.xml/);
+  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+  assert.deepEqual(urls, ["/", "/privacy-policy", "/terms-of-use"].map((path) => `https://powertasks.app${path}`));
+  for (const url of urls) assert.ok((await (await get(new URL(url).pathname)).text()).includes(`rel="canonical" href="${url}"`));
+  assert.match(await (await get("/uninstalled")).text(), /name="robots" content="noindex"/);
 });

@@ -44,7 +44,7 @@ const FEATURES = [
 export const HOME_PAGE = `<!doctype html>
 <html lang="en">
 <head>
-${head("PowerTasks: colour Google Tasks in Google Calendar", "/", PARTS.style)}
+${head("PowerTasks | List colours and priorities for Google Calendar", "/", PARTS.style)}
 ${FONTS}
 ${SITE_NAME}
 </head>
@@ -54,7 +54,7 @@ ${SITE_NAME}
 <a class="github" href="https://github.com/OffCrazyFreak/gcal-powertasks">${GITHUB_MARK}<span>GitHub</span></a>
 <div class="intro">
 <h1 class="brand">${LOGO}PowerTasks</h1>
-<p class="lead">Colour your Google Calendar tasks by list, and carry unfinished ones to today. A free browser extension.</p>
+<p class="lead">Colour Google Tasks by list in Google Calendar. Set priorities, search across lists and move unfinished tasks to today with a preview and Undo. Free browser extension.</p>
 <a class="get" id="get" href="${CHROME}">${PUZZLE}<span>Add to Chrome</span></a>
 <button class="get" id="share" type="button" hidden>Send to my computer</button>
 <p class="note" id="note" role="status"></p>
@@ -69,7 +69,7 @@ ${SITE_NAME}
 <div class="stage" id="stage" aria-hidden="true"></div>
 </div>
 </section>
-<footer class="foot"><a href="/privacy">Privacy policy</a> <a href="/terms">Terms of use</a></footer>
+<footer class="foot"><a href="/privacy-policy">Privacy policy</a> <a href="/terms-of-use">Terms of use</a></footer>
 </main>
 <script type="module">${PARTS.script}</script>
 </body>

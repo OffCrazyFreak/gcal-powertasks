@@ -1,4 +1,4 @@
-html{background:radial-gradient(ellipse at top right,#15294d,transparent 65%) no-repeat var(--bg);background-size:100% 52rem}
+#backdrop{opacity:.55}
 body{max-width:45rem;margin:auto;padding:24px clamp(18px,4vw,24px) 64px;line-height:1.6;overflow-wrap:anywhere}
 nav,nav div,.brand{display:flex;align-items:center;flex-wrap:wrap}
 nav{justify-content:space-between;font-size:15px;gap:6px}

@@ -1,14 +1,18 @@
 // PowerTasks' sign-in server: adds the app's Google secret to a token request and passes the answer back.
 // It stores nothing and logs nothing.
 import { HOME_PAGE } from "./home.js";
-import { PRIVACY_PAGE, TERMS_PAGE, UNINSTALLED_PAGE } from "./legal.js";
+import { SITE, PRIVACY_PAGE, TERMS_PAGE, UNINSTALLED_PAGE } from "./legal.js";
 
-const PAGES = { "/": HOME_PAGE, "/privacy": PRIVACY_PAGE, "/terms": TERMS_PAGE, "/uninstalled": UNINSTALLED_PAGE };
+const PAGES = { "/": HOME_PAGE, "/privacy-policy": PRIVACY_PAGE, "/terms-of-use": TERMS_PAGE, "/uninstalled": UNINSTALLED_PAGE };
 
 // Filled in by bundle.py with the icon, share picture, browser logos and fonts, as the server is one file.
 const ASSETS = {};
 const TYPES = { png: "image/png", ico: "image/png", woff2: "font/woff2", svg: "image/svg+xml" };
-const HOME = "powertasks.app";
+const LEGACY = { "/privacy": "/privacy-policy", "/terms": "/terms-of-use" };
+const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${Object.keys(PAGES).filter((path) => path !== "/uninstalled").map((path) => `  <url><loc>${SITE}${path}</loc></url>`).join("\n")}
+</urlset>`;
 
 const GOOGLE = "https://oauth2.googleapis.com/token";
 const FIELDS = {
@@ -75,9 +79,12 @@ export default {
 
     if (pathname === "/oauth/callback") return handOn(url, allowedRedirects(env));
     if (pathname === "/token") return request.method === "POST" ? exchange(request, env) : refuse(405, "Use POST.");
+    if (Object.hasOwn(LEGACY, pathname)) return Response.redirect(`${SITE}${LEGACY[pathname]}${url.search}`, 301);
+    if (pathname === "/sitemap.xml") return new Response(SITEMAP, { headers: { "Content-Type": "application/xml; charset=utf-8" } });
+    if (pathname === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
     if (Object.hasOwn(PAGES, pathname)) {
       // Only the pages move: older extensions still sign in through the pages.dev address.
-      if (url.hostname === "powertasks.pages.dev") return Response.redirect(`https://${HOME}${pathname}${url.search}`, 301);
+      if (url.hostname === "powertasks.pages.dev") return Response.redirect(`${SITE}${pathname}${url.search}`, 301);
 
       return new Response(PAGES[pathname], { headers: { "Content-Type": "text/html; charset=utf-8" } });
     }
