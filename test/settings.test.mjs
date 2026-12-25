@@ -46,6 +46,7 @@ test("a file that would start moving or deleting tasks is asked about first", ()
 
   assert.equal(importRisks(calm, { autoMove: true, repeating: "series" }).length, 2);
   assert.match(importRisks(calm, { ...calm, repeating: "series" })[0], /deletes their earlier copies/);
+  assert.equal(importRisks({ autoMove: false, repeating: "series" }, { autoMove: true, repeating: "series" }).length, 2);
   assert.deepEqual(importRisks({ autoMove: true, repeating: "series" }, { autoMove: true, repeating: "series" }), []);
   assert.deepEqual(importRisks({ autoMove: true, repeating: "series" }, calm), []);
 });

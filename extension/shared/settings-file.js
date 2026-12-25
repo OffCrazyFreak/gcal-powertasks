@@ -31,9 +31,11 @@ function isValidField(field, value) {
 
 // What a file would switch on that moves or deletes tasks, for asking first.
 export function importRisks(current, next) {
+  const startsMoving = next.autoMove && !current.autoMove;
+
   return [
-    next.autoMove && !current.autoMove && "Unfinished tasks will move to today every day.",
-    next.repeating === "series" && current.repeating !== "series"
+    startsMoving && "Unfinished tasks will move to today every day.",
+    next.repeating === "series" && (startsMoving || current.repeating !== "series")
       && "Moving will restart repeating tasks, and Google deletes their earlier copies for good.",
   ].filter(Boolean);
 }

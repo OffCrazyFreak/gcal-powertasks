@@ -83,8 +83,11 @@ export async function connect({ withDrive = false } = {}) {
 
   await chrome.storage.local.remove("moveError");
   await chrome.storage.session.remove(["preview", "lastChange"]);
-  // The terms stand beside every sign-in button.
-  await chrome.storage.local.set({ refreshToken: data.refresh_token, isRevoked: false, isAccessRemoved: false, seenTerms: TERMS });
+
+  const { refreshToken: earlier } = await chrome.storage.local.get("refreshToken");
+
+  // Only signed-out people sign in beside the terms line; the others still get the note.
+  await chrome.storage.local.set({ refreshToken: data.refresh_token, isRevoked: false, isAccessRemoved: false, ...(!earlier && { seenTerms: TERMS }) });
 
   return (data.scope ?? "").split(" ").includes(DRIVE_SCOPE);
 }
