@@ -97,7 +97,7 @@ A developer can instead run `python3 -I scripts/make-config.py <downloaded clien
 
 ## Privacy
 
-Your tasks stay in your browser's extension storage and travel only between your browser and Google. Calendar's page scripts never receive task titles. With one-click sign-in, sign-in requests pass through our server, which adds the app's secret and stores nothing. There are no analytics or ads. See the [privacy policy](https://powertasks.app/privacy) and [terms](https://powertasks.app/terms).
+Your tasks stay in your browser's extension storage and travel only between your browser and Google. Calendar's page scripts never receive task titles. With one-click sign-in, sign-in requests pass through our server, which adds the app's secret and stores nothing. The extension has no analytics or ads; the website counts visits without cookies, outside the EEA, the UK and Switzerland. See the [privacy policy](https://powertasks.app/privacy) and [terms](https://powertasks.app/terms).
 
 ## How it works
 
@@ -142,4 +142,8 @@ Issues and pull requests are welcome; read [contributing](.github/CONTRIBUTING.m
 
 ## Licence
 
-Business Source License 1.1, see [LICENSE](LICENSE): you may use it to organise your own tasks; other production use, such as selling it, needs a commercial licence. Each version turns into GPL-3.0-or-later after four years.
+Business Source License 1.1, see [LICENSE](LICENSE): you may use it to organise your own tasks; the licence does not allow selling it or other production use. Each version turns into GPL-3.0-or-later after four years.
+
+## Disclaimer
+
+PowerTasks is a free hobby project, provided "as is", without warranty. It can change and delete your tasks. As far as the law allows, the author is not liable for loss from using it or its source code; this does not cover intent, gross negligence or anything else the law does not let us exclude. See the [terms](https://powertasks.app/terms).

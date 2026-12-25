@@ -42,6 +42,11 @@ test("the home page loads nothing from other sites", () => {
   assert.doesNotMatch(rest, /<script[^>]+src=|@import|\bfetch\(|\bimport\(/i);
 });
 
+test("the small print is exact about analytics and says the extension comes as is", () => {
+  assert.match(page, /No ads, and no analytics in the extension\./);
+  assert.match(page, /Free and provided as is\./);
+});
+
 test("the tour has a tab list and no pause button", () => {
   assert.match(page, /role="tablist" aria-label="Features"/);
   assert.doesNotMatch(page, /Pause animations|id="play"/);

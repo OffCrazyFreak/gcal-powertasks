@@ -34,7 +34,9 @@ HOW TO START
 Press "Connect Google Tasks", allow access, then reload your Calendar tab. Until Google has verified the app, you will see a "Google hasn't verified this app" screen.
 
 YOUR DATA
-No analytics and no ads. Your task data stays in your browser and goes only between you and Google. Sign-in passes through a small server that adds the app's secret and stores nothing.
+The extension has no analytics and no ads. Your task data stays in your browser and goes only between you and Google. Sign-in passes through a small server that adds the app's secret and stores nothing.
+
+Free and provided as is. It changes your tasks, so check them and do not rely on it as your only reminder. Terms: https://powertasks.app/terms
 
 PowerTasks is an independent project, not made or endorsed by Google. Google Calendar and Google Tasks are trademarks of Google LLC.
 

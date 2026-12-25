@@ -63,8 +63,8 @@ ${SITE_NAME}
 <li><a href="https://github.com/OffCrazyFreak/gcal-powertasks">GitHub</a></li>
 </ul>
 <div class="fine">
-<p>PowerTasks asks for access to your Google Tasks to show each task in its list's colour, to move unfinished tasks to today, and to add, change or delete tasks when you ask. If you switch settings sync on, it also asks to keep one settings file in a hidden folder of your Google Drive. Your task data goes only between your browser and Google. No ads and no analytics.</p>
-<p class="legal"><a href="/privacy">Privacy policy</a> <a href="/terms">Terms of use</a> <span>Contact: ${WHO}. ${CONTACT}</span></p>
+<p>PowerTasks asks for access to your Google Tasks to show each task in its list's colour, to move unfinished tasks to today, and to add, change or delete tasks when you ask. If you switch settings sync on, it also asks to keep one settings file in a hidden folder of your Google Drive. Your task data goes only between your browser and Google. No ads, and no analytics in the extension.</p>
+<p class="legal"><a href="/privacy">Privacy policy</a> <a href="/terms">Terms of use</a> <span>Free and provided as is.</span> <span>Contact: ${WHO}. ${CONTACT}</span></p>
 <p>An independent hobby project, not made, endorsed or supported by Google. Google Calendar, Google Tasks and Google Drive are trademarks of Google LLC.</p>
 </div>
 </div>
