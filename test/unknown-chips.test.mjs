@@ -1,10 +1,26 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { beforeEach, mock, test } from "node:test";
 
 import { createUnknownChips } from "../extension/content/unknown-chips.js";
 
 const chip = (key) => ({ key, kind: "task", element: { closest: () => null, getAttribute: () => null, textContent: key } });
-const pause = (ms = 10) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const settle = () => new Promise((resolve) => { setImmediate(resolve); });
+
+// A clock moved by hand: on the real one a busy computer could outrun the queue.
+beforeEach(() => {
+  mock.timers.reset();
+  mock.timers.enable({ apis: ["setTimeout"] });
+});
+
+async function pass(milliseconds) {
+  for (let passed = 0; passed < milliseconds; passed += 1) {
+    // Lets everything already due finish before time moves on.
+    await settle();
+    mock.timers.tick(1);
+  }
+  await settle();
+}
 
 function fakeBackground(answers) {
   const sent = [];
@@ -14,7 +30,7 @@ function fakeBackground(answers) {
     runtime: {
       sendMessage: async (message) => {
         sent.push(message);
-        await pause(1);
+        await settle();
 
         return answers(message);
       },
@@ -33,7 +49,7 @@ test("chips added during a read are handled one batch at a time", async () => {
   unknown.add([chip("a")]);
   unknown.add([chip("b")]);
   unknown.add([chip("c")]);
-  await pause(50);
+  await pass(50);
 
   assert.equal(reads(sent), 2);
   assert.equal(unknown.lostAmong([chip("a"), chip("b"), chip("c")]).length, 3);
@@ -45,9 +61,11 @@ test("a wait leaves one timer, however many chips arrive", async () => {
   const unknown = createUnknownChips({ onSettled() {} });
 
   unknown.add([chip("a")]);
-  await pause(5);
+  await pass(5);
   unknown.add([chip("b")]);
-  await pause(60);
+  await pass(5);
+  assert.equal(reads(sent), 1);
+  await pass(60);
 
   assert.equal(reads(sent), 2);
 });
@@ -59,7 +77,7 @@ test("queued chips still run after a failed batch", async () => {
 
   unknown.add([chip("a")]);
   unknown.add([chip("b")]);
-  await pause(50);
+  await pass(50);
 
   assert.deepEqual(unknown.lostAmong([chip("a"), chip("b")]).map(({ key }) => key), ["b"]);
 });
@@ -70,7 +88,7 @@ test("a title-only chip is matched again when tasks change", async () => {
   const unknown = createUnknownChips({ onSettled() {} });
 
   unknown.add([chip("a")]);
-  await pause(30);
+  await pass(30);
   found = { a: "task1" };
   await unknown.rematch();
 
@@ -83,7 +101,7 @@ test("the fresh read removes a match the saved tasks got wrong", async () => {
   const unknown = createUnknownChips({ onSettled() {} });
 
   unknown.add([chip("a")]);
-  await pause(30);
+  await pass(30);
 
   assert.equal(unknown.byTitle.has("a"), false);
 });
