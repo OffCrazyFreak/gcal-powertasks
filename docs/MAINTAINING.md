@@ -22,7 +22,7 @@ Each store assigns its own id, and sign-in works only for registered addresses. 
 
 Build it with `python3 -I server/bundle.py <name> <contact address> <folder>/_worker.js` and deploy that folder to the Cloudflare Pages project `powertasks`. The repository does not show which version is live, so deploy after every merged change to `server/`.
 
-When Mozilla approves the Firefox listing, set `FIREFOX_IS_LIVE` in `server/home/store-button.js`: the button and the store list on the home page then link to it. Change `Firefox, in review` in `server/home.js` too, for people without JavaScript. The oldest browser versions in that file follow `extension/manifest.json`. The home page's fonts are cut to Latin letters; their licences are beside them in `server/home/fonts`.
+When Mozilla approves the Firefox listing, set `FIREFOX_IS_LIVE` in `server/home/stores.js`: the button and the Firefox logo on the home page then link to it. The oldest browser versions in `server/home/store-button.js` follow `extension/manifest.json`. The line on the home page about Google Tasks and Drive stays visible, because Google's review asks for it. The browser logos keep their own colours, as their makers ask; their source's licence is beside them in `server/home/logos`. The home page's fonts are cut to Latin letters; their licences are beside them in `server/home/fonts`.
 
 ## Look now and then
 

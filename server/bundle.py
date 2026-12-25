@@ -14,6 +14,7 @@ ASSETS = {
     "/shot.png": HERE / "shot.png",
     "/figtree.woff2": FONTS / "figtree.woff2",
     "/gabarito.woff2": FONTS / "gabarito.woff2",
+    **{f"/logos/{file.name}": file for file in sorted((HERE / "home" / "logos").glob("*.svg"))},
 }
 IMPORT = re.compile(r'^import .* from "(\.[^"]+)";\n', re.M)
 

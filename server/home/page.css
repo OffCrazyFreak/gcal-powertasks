@@ -13,7 +13,6 @@ a:hover{text-decoration-color:currentColor}
 
 .page{min-height:var(--view);display:grid;grid-template-columns:minmax(330px,5fr) minmax(0,7fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(24px,4vw,72px);padding:max(28px,env(safe-area-inset-top)) clamp(20px,4.4vw,72px) max(28px,env(safe-area-inset-bottom))}
 .intro{grid-area:2/1;position:relative;display:flex;flex-direction:column;align-items:flex-start;max-width:33rem}
-.more{grid-area:3/1;position:relative;max-width:33rem}
 .tour,.features{grid-area:1/2/-1/2;align-self:center}
 .brand{display:flex;flex-wrap:wrap;align-items:center;gap:.24em;font:800 clamp(42px,5vw,84px)/1 var(--display);letter-spacing:-.025em}
 .brand svg{width:1.08em;height:1.08em;flex:none}
@@ -24,15 +23,19 @@ a:hover{text-decoration-color:currentColor}
 .get:not([href]):not(button){background:none;color:var(--fg);box-shadow:inset 0 0 0 2px var(--dim);cursor:default;transform:none}
 .get svg{width:20px;height:20px;flex:none}
 .note{margin-top:.7rem;font-size:15px;color:var(--dim);max-width:30em}
-.links{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;margin-top:1.1rem;list-style:none;font-size:16px}
-.links a,.links li{display:inline-block;padding:2px 0}
-#firefox{color:var(--dim)}
-#firefox a{color:var(--fg)}
-.fine{margin-top:clamp(1.6rem,calc(var(--view)*.06),4rem);font-size:13.5px;line-height:1.5;color:var(--dim);max-width:36em}
-.fine p+p{margin-top:.5em}
-.fine a{color:var(--fg);display:inline-block;padding:2px 0}
-.legal{display:flex;flex-wrap:wrap;gap:0 14px}
-.legal span{padding:2px 0;overflow-wrap:anywhere}
+.browsers{display:flex;gap:6px;margin:1.5rem 0 0 -10px;list-style:none}
+.browser{display:flex;flex-direction:column;align-items:center;gap:7px;width:66px;padding:10px 0 8px;border-radius:14px;color:var(--dim);font-size:13px;line-height:1.1;text-decoration:none;transition:background-color .15s}
+a.browser:hover{background:rgba(255,255,255,.09);color:var(--fg)}
+.browser img{width:32px;height:32px}
+.browser small{font-size:11.5px}
+.soon img{opacity:.5}
+.why{margin-top:1rem;font-size:15px;line-height:1.45;color:var(--dim);max-width:27em}
+.github{position:absolute;z-index:1;top:max(22px,env(safe-area-inset-top));right:clamp(20px,4.4vw,72px);display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:16px;text-decoration:none}
+.github:hover span,.foot a:hover{text-decoration:underline}
+.github svg{width:26px;height:26px}
+.foot{grid-area:4/1;align-self:end;position:relative;display:flex;gap:26px;width:fit-content;font-size:15px;color:var(--dim)}
+.foot a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.foot a:hover{color:var(--fg)}
 .features{font-size:19px;line-height:1.9;padding-left:1.2em}
 
 .tour{min-width:0;display:flex;flex-direction:column}
@@ -53,22 +56,26 @@ a:hover{text-decoration-color:currentColor}
 @container (max-width:440px){.tab span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.tab::after,.tab i{bottom:20px;height:4px}.tab[aria-selected=true]::after,.tab[aria-selected=true] i{bottom:19px;height:6px;border-radius:3px}}
 
 /* The backdrop is held back behind words, so its colours never cost contrast. */
-.intro::before,.more::before,.caption::before,.tabs::before,#panel::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--bg);box-shadow:0 0 44px 36px var(--bg);opacity:.93;pointer-events:none}
+.intro::before,.foot::before,.caption::before,.tabs::before,#panel::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--bg);box-shadow:0 0 44px 36px var(--bg);opacity:.93;pointer-events:none}
 #panel{position:relative}
 #panel::before{opacity:.8}
 
 @media (max-width:1240px){.tabs{gap:4px}}
 @media (max-width:860px) and (orientation:portrait),(max-width:680px){
   .page{display:block;padding-top:max(26px,env(safe-area-inset-top))}
-  .brand{font-size:clamp(34px,11.5vw,60px)}
+  .brand{font-size:clamp(32px,10.4vw,60px);padding-right:44px;flex-wrap:nowrap}
   .lead{margin-top:14px;font-size:18px}
   .get{width:100%;margin-top:26px}
   .tour,.features{margin-top:34px}
-  .more{margin-top:20px}
-  .fine{font-size:14px}
+  .browsers{gap:0;width:calc(100% + 16px);margin:1.2rem -8px 0}
+  .browsers li{flex:1;min-width:0}
+  .browser{width:auto}
+  .github{right:16px}
+  .github span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .foot{justify-content:center;width:auto;margin-top:34px}
   .caption h2{font-size:20px}
   .stage{height:356px}
 }
-@media (max-height:520px) and (orientation:landscape) and (min-width:681px){.page{padding-block:16px}.stage{height:330px}.get,.fine{margin-top:1rem}}
+@media (max-height:520px) and (orientation:landscape) and (min-width:681px){.page{padding-block:16px}.stage{height:330px}.get{margin-top:1rem}}
 @media (prefers-reduced-motion:reduce){.get,.get:hover{transition:none;transform:none}}
 @media (forced-colors:active){.get,.chip,.window,.form,.tasks-menu{border:1px solid}.tab::after{background:GrayText}.tab i{background:Highlight}}

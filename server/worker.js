@@ -5,9 +5,9 @@ import { PRIVACY_PAGE, TERMS_PAGE, UNINSTALLED_PAGE } from "./legal.js";
 
 const PAGES = { "/": HOME_PAGE, "/privacy": PRIVACY_PAGE, "/terms": TERMS_PAGE, "/uninstalled": UNINSTALLED_PAGE };
 
-// Filled in by bundle.py with the icon, share picture and fonts, as the server is one file.
+// Filled in by bundle.py with the icon, share picture, browser logos and fonts, as the server is one file.
 const ASSETS = {};
-const TYPES = { png: "image/png", ico: "image/png", woff2: "font/woff2" };
+const TYPES = { png: "image/png", ico: "image/png", woff2: "font/woff2", svg: "image/svg+xml" };
 const HOME = "powertasks.app";
 
 const GOOGLE = "https://oauth2.googleapis.com/token";

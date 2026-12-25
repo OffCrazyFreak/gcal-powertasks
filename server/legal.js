@@ -51,6 +51,7 @@ export const TERMS_PAGE = page("Terms of use", "/terms", `
 <p>These terms apply to the extension, the sign-in server, the optional Google script and these pages. By continuing to sign in, or by using PowerTasks, you accept them; you can view, save and print them first. If you do not agree, do not use it, and uninstall the extension.</p>
 <h2>The service</h2>
 <p>PowerTasks is a free, non-commercial project run by one private person. There is no payment, no advertising and no promise of support.</p>
+<p>PowerTasks is not made, endorsed or supported by Google. Google Calendar, Google Tasks and Google Drive are trademarks of Google LLC. Other names and logos belong to their owners.</p>
 <p>You may use PowerTasks to organise your own tasks. The source code is under the Business Source License 1.1, which says what you may copy, change and share. These terms do not take away those rights.</p>
 <h2>No warranty</h2>
 <p>To the fullest extent the law allows, PowerTasks is provided "as is" and "as available", without any warranty or guarantee of any kind, express or implied, including that it is accurate, secure, uninterrupted, free of errors, fit for a particular purpose, or that it will keep working. It depends on Google Calendar, Google Tasks, Cloudflare and your browser, which can change or stop at any time.</p>

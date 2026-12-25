@@ -1,8 +1,5 @@
-const CHROME = "https://chromewebstore.google.com/detail/bgibfkohcdmbiebpfpmjljkenimbklod";
-const EDGE = "https://microsoftedge.microsoft.com/addons/detail/hnebejfhdmbknnllnhlhfikfhncopilj";
-const FIREFOX = "https://addons.mozilla.org/en-US/firefox/addon/powertasks/";
-// Switch to true once Mozilla has approved the listing.
-const FIREFOX_IS_LIVE = false;
+import { CHROME, EDGE, FIREFOX, FIREFOX_IS_LIVE } from "./stores.js";
+
 // The versions named in extension/manifest.json.
 const OLDEST = { chrome: 140, firefox: 142 };
 const RUNS_IN = `Chrome, Edge, Brave, Opera and Vivaldi${FIREFOX_IS_LIVE ? ", Firefox and Zen" : ""}`;
@@ -74,6 +71,4 @@ export function setUpStoreButton() {
   if (href) link.href = href;
   else link.removeAttribute("href");
   share.addEventListener("click", () => sendLink(note));
-
-  if (FIREFOX_IS_LIVE) document.getElementById("firefox").innerHTML = `<a href="${FIREFOX}">Firefox, Zen</a>`;
 }

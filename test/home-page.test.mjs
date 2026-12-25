@@ -7,10 +7,12 @@ import { before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 
 import { buttonFor, detectBrowser } from "../server/home/store-button.js";
+import { FIREFOX_IS_LIVE } from "../server/home/stores.js";
 
 const WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
 const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
 let page;
+let terms;
 
 before(async () => {
   const folder = mkdtempSync(join(tmpdir(), "home-"));
@@ -19,14 +21,14 @@ before(async () => {
   execFileSync("python3", ["-I", "server/bundle.py", "A Name", "a@example.com", output]);
   const { default: worker } = await import(pathToFileURL(output));
 
-  page = await (await worker.fetch(new Request("https://powertasks.app/"), {})).text();
+  const read = async (path) => (await worker.fetch(new Request(`https://powertasks.app${path}`), {})).text();
+
+  [page, terms] = await Promise.all(["/", "/terms"].map(read));
   rmSync(folder, { recursive: true });
 });
 
 test("the home page says what Google's review looks for", () => {
-  assert.match(page, /asks for access to your Google Tasks to show each task in its list's colour, to move unfinished tasks to today, and to add, change or delete tasks/);
-  assert.match(page, /hidden folder of your Google Drive/);
-  assert.match(page, /not made, endorsed or supported by Google/);
+  assert.match(page, /It asks for your Google Tasks to colour and move them, and for Google Drive only if you sync settings\./);
   assert.match(page, /<a href="\/privacy">Privacy policy<\/a>/);
   assert.match(page, /<a href="\/terms">Terms of use<\/a>/);
 });
@@ -42,9 +44,17 @@ test("the home page loads nothing from other sites", () => {
   assert.doesNotMatch(rest, /<script[^>]+src=|@import|\bfetch\(|\bimport\(/i);
 });
 
-test("the small print is exact about analytics and says the extension comes as is", () => {
-  assert.match(page, /No ads, and no analytics in the extension\./);
-  assert.match(page, /Free and provided as is\./);
+test("the terms say what the home page leaves out", () => {
+  assert.match(terms, /not made, endorsed or supported by Google/);
+  assert.match(terms, /"as is"/);
+  assert.match(terms, /a@example\.com/);
+});
+
+test("every browser is shown with its logo, and only Firefox can wait for review", () => {
+  const names = [...page.matchAll(/src="\/logos\/(\w+)\.svg"/g)].map(([, name]) => name);
+
+  assert.deepEqual(names, ["chrome", "edge", "firefox", "brave", "opera", "vivaldi"]);
+  assert.equal((page.match(/class="browser soon"/g) ?? []).length, FIREFOX_IS_LIVE ? 0 : 1);
 });
 
 test("the tour has a tab list and no pause button", () => {
