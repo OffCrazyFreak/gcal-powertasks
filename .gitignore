@@ -4,3 +4,4 @@ client*.json
 .worktrees/
 dist/
 server/.dev.vars
+__pycache__/
