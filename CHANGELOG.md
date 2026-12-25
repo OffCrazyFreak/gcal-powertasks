@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0
+
+- In Settings under More, use Write a review to open the store you installed PowerTasks from. This works for Chrome Web Store and Microsoft Edge Add-ons installs.
+- The extension links directly to the new privacy policy and terms of use addresses. The store summary now mentions priorities and search.
+
 ## 0.9.0
 
 - Restarting a repeating task keeps its priority and own colour.
