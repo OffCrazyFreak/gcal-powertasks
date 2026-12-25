@@ -1,8 +1,9 @@
 import { askToSendSettings } from "../../shared/data-consent.js";
 import { dayKey, stampLabel } from "../../shared/dates.js";
-import { exportSettings } from "../../shared/settings-file.js";
+import { exportSettings, importRisks, importSettings } from "../../shared/settings-file.js";
 import { switchControl } from "../../ui/controls.js";
 import { element } from "../../ui/dom.js";
+import { termsLine } from "../../ui/terms-line.js";
 import { readCalendarStatus } from "../calendar-status.js";
 import { settingRow } from "./setting-row.js";
 
@@ -11,6 +12,17 @@ function download(settings) {
 
   element("a", { href: url, download: `powertasks-settings-${dayKey(new Date())}.json` }).click();
   URL.revokeObjectURL(url);
+}
+
+// An unreadable file goes on to the background, which says what is wrong with it.
+function mayImport(settings, text) {
+  try {
+    const risks = importRisks(settings, importSettings(text));
+
+    return !risks.length || confirm(`Import these settings? ${risks.join(" ")}`);
+  } catch {
+    return true;
+  }
 }
 
 async function copyDiagnostics(button) {
@@ -29,7 +41,7 @@ function driveStatus({ syncDrive }, { at, error }) {
   return at ? `Synced ${stampLabel(at)}` : ABOUT;
 }
 
-export function backupSection({ settings, driveSync }, actions) {
+export function backupSection({ settings, driveSync, isConnected }, actions) {
   const sync = switchControl({
     id: "syncDrive", label: "Sync through Google Drive", isOn: settings.syncDrive,
     onChange: async (isOn) => {
@@ -42,11 +54,19 @@ export function backupSection({ settings, driveSync }, actions) {
     type: "file",
     accept: "application/json,.json",
     hidden: true,
-    onchange: async () => actions.run("importSettings", { text: await file.files[0].text() }),
+    onchange: async () => {
+      const text = await file.files[0].text();
+
+      // Emptied, so the same file can be picked again.
+      file.value = "";
+      if (mayImport(settings, text)) await actions.run("importSettings", { text });
+    },
   });
   const button = (text, id, onclick) => element("button", { type: "button", class: "tonal", "data-focus": id, text, onclick });
   return [
     settingRow("Sync through Google Drive", driveStatus(settings, driveSync), sync, settings.syncDrive && Boolean(driveSync.error)),
+    // Switching sync on also signs in.
+    !isConnected && termsLine(),
     settingRow("Your settings", "Colours and options, saved as a file", element("span", { class: "buttons" },
       button("Export", "export", () => download(settings)), button("Import", "import", () => file.click()), file)),
   ];

@@ -1,5 +1,6 @@
 import { isColour } from "../shared/colours.js";
 import { importSettings } from "../shared/settings-file.js";
+import { TERMS } from "../shared/terms.js";
 import { connect, disconnect, forgetMovesOfAnotherAccount } from "./auth.js";
 import { describeClient, saveClient } from "./client.js";
 import { sendPageData, showMoveBadge, showWarningBadge } from "./calendar-tabs.js";
@@ -80,6 +81,7 @@ const pageHandlers = {
   connect: connectGoogle,
   disconnect,
   dismissMoveError,
+  dismissTerms: () => chrome.storage.local.set({ seenTerms: TERMS }),
   refreshAll: () => syncTasks({ isFull: true }),
   refresh,
   enableDriveSync,

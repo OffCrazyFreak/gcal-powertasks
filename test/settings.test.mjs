@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { exportSettings, importSettings } from "../extension/shared/settings-file.js";
+import { exportSettings, importRisks, importSettings } from "../extension/shared/settings-file.js";
 import { addNewLists, applyPatch, DEFAULTS, normaliseSettings } from "../extension/shared/settings.js";
 
 const settings = addNewLists(normaliseSettings(), [{ id: "1", title: "Work" }, { id: "2", title: "Other" }]);
@@ -39,6 +39,15 @@ test("a patch changes one list field and removes a task colour with null", () =>
 
 test("an exported file imports unchanged", () => {
   assert.deepEqual(importSettings(exportSettings(settings)), settings);
+});
+
+test("a file that would start moving or deleting tasks is asked about first", () => {
+  const calm = { autoMove: false, repeating: "missed" };
+
+  assert.equal(importRisks(calm, { autoMove: true, repeating: "series" }).length, 2);
+  assert.match(importRisks(calm, { ...calm, repeating: "series" })[0], /deletes their earlier copies/);
+  assert.deepEqual(importRisks({ autoMove: true, repeating: "series" }, { autoMove: true, repeating: "series" }), []);
+  assert.deepEqual(importRisks({ autoMove: true, repeating: "series" }, calm), []);
 });
 
 test("broken files are refused with a reason", () => {

@@ -1,6 +1,7 @@
 import { idForms } from "../shared/calendar-format.js";
 import { dayKey, firstDayOf } from "../shared/dates.js";
 import { summarise } from "../shared/progress.js";
+import { TERMS } from "../shared/terms.js";
 import { addNewLists, applyPatch, LOCAL_ONLY, normaliseSettings } from "../shared/settings.js";
 
 let lastWrite = Promise.resolve();
@@ -102,10 +103,10 @@ export async function readPageData() {
 }
 
 export async function readOverview() {
-  const [{ lists, tasks, sync }, settings, { refreshToken, isAccessRemoved, driveSync = {} }] = await Promise.all([
+  const [{ lists, tasks, sync }, settings, { refreshToken, isAccessRemoved, seenTerms, driveSync = {} }] = await Promise.all([
     readCache(),
     readSettings(),
-    chrome.storage.local.get(["refreshToken", "isAccessRemoved", "driveSync"]),
+    chrome.storage.local.get(["refreshToken", "isAccessRemoved", "seenTerms", "driveSync"]),
   ]);
   const open = Object.values(tasks).filter((task) => !task.done);
 
@@ -115,6 +116,8 @@ export async function readOverview() {
     driveSync,
     isConnected: Boolean(refreshToken),
     isAccessRemoved: Boolean(isAccessRemoved),
+    // Signed-out people meet the terms at the sign-in button.
+    hasNewTerms: Boolean(refreshToken) && seenTerms !== TERMS,
     lists: lists.map(({ id, title }) => ({ id, title, open: open.filter(({ list }) => list === id).length })),
     progress: summarise(Object.values(tasks), dayKey(new Date())),
   };
@@ -124,5 +127,5 @@ export async function readOverview() {
 export async function readTaskViews() {
   const [{ tasks }, settings] = await Promise.all([readCache(), readSettings()]);
 
-  return { settings, tasks: Object.entries(tasks).map(([id, { list, title, due, deadline, done, webId }]) => ({ id, list, title, due, deadline, done, webId })) };
+  return { settings, tasks: Object.entries(tasks).map(([id, { list, title, due, deadline, done, webId, isAssigned }]) => ({ id, list, title, due, deadline, done, webId, isAssigned })) };
 }

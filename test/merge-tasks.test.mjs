@@ -27,6 +27,14 @@ test("a full read drops what is no longer there", () => {
   assert.deepEqual(mergeReads(stored, [{ list: "1", items: [], isFull: true }]), {});
 });
 
+test("a task assigned in Docs or Chat is remembered as such", () => {
+  const items = [{ id: "a", assignmentInfo: { surfaceType: "DOCUMENT" } }, { id: "b" }];
+  const merged = mergeReads({}, [{ list: "1", items, isFull: true }]);
+
+  assert.equal(merged.a.isAssigned, true);
+  assert.equal("isAssigned" in merged.b, false);
+});
+
 test("the planned day and the deadline are kept apart", () => {
   const item = { id: "e", due: "2026-05-01T00:00:00.000Z", deadline: { date: { year: 2026, month: 5, day: 9 } } };
   const { e } = mergeReads({}, [{ list: "1", items: [item], isFull: true }]);

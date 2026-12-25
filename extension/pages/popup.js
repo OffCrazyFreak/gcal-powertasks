@@ -30,6 +30,13 @@ function note(text, label, onclick, kind = "") {
     label && element("button", { type: "button", class: "text", text: label, onclick }));
 }
 
+function termsNote() {
+  const link = element("a", { href: "https://powertasks.app/terms", target: "_blank", rel: "noreferrer", text: "terms of use" });
+
+  return element("div", { class: "note", role: "status" }, element("p", {}, "The ", link, " have changed. By continuing to use PowerTasks you accept them."),
+    element("button", { type: "button", class: "text", "data-focus": "terms", text: "OK", onclick: () => actions.run("dismissTerms") }));
+}
+
 function warningNote(page) {
   const copy = async (event) => {
     await navigator.clipboard.writeText(page.diagnostics);
@@ -115,13 +122,14 @@ function lateListed({ tasks, settings }) {
 }
 
 function show([overview, views, page, isAllowed]) {
-  const { settings, sync, isConnected, isAccessRemoved } = overview;
+  const { settings, sync, isConnected, isAccessRemoved, hasNewTerms } = overview;
   const problem = error || sync.error;
 
   redraw(root,
     element("header", {}, element("h1", { text: "PowerTasks" }),
       element("div", {}, !isPanel && settings.panelButton && panelButton(),
         switchControl({ id: "enabled", label: "Task colours", isOn: settings.enabled, onChange: (enabled) => actions.change({ enabled }) }))),
+    hasNewTerms && termsNote(),
     isConnected && searchBox(),
     isConnected && tabs(tab || settings.startTab),
     ...(isConnected ? body(overview, views) : []),

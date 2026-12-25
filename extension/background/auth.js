@@ -1,3 +1,4 @@
+import { TERMS } from "../shared/terms.js";
 import { readClient, signInRoute } from "./client.js";
 import { buildAuthUrl, challengeFor, DRIVE_SCOPE, randomToken, readAuthCode } from "./oauth-request.js";
 
@@ -82,7 +83,8 @@ export async function connect({ withDrive = false } = {}) {
 
   await chrome.storage.local.remove("moveError");
   await chrome.storage.session.remove(["preview", "lastChange"]);
-  await chrome.storage.local.set({ refreshToken: data.refresh_token, isRevoked: false, isAccessRemoved: false });
+  // The terms stand beside every sign-in button.
+  await chrome.storage.local.set({ refreshToken: data.refresh_token, isRevoked: false, isAccessRemoved: false, seenTerms: TERMS });
 
   return (data.scope ?? "").split(" ").includes(DRIVE_SCOPE);
 }
