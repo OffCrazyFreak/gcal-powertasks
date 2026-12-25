@@ -78,12 +78,14 @@ test("the bundled server serves its pages, pictures and fonts", async () => {
 
   assert.equal((await get("/shot.png")).headers.get("Content-Type"), "image/png");
   assert.equal((await get("/favicon.ico")).headers.get("Content-Type"), "image/png");
+  assert.equal((await get("/logos/edge.svg")).headers.get("Content-Type"), "image/svg+xml");
   for (const font of ["/figtree.woff2", "/gabarito.woff2"]) assert.equal((await get(font)).headers.get("Content-Type"), "font/woff2");
   for (const path of ["/", "/terms", "/privacy", "/uninstalled"]) {
     const answer = await get(path);
 
     assert.equal(answer.headers.get("Content-Type"), "text/html; charset=utf-8");
-    assert.match(await answer.text(), /A Name, Croatia\. a@example\.com/);
+    // The home page leaves the contact to the pages it links to.
+    if (path !== "/") assert.match(await answer.text(), /A Name, Croatia\. a@example\.com/);
   }
   rmSync(folder, { recursive: true });
 });
@@ -95,6 +97,6 @@ test("a name with quotes and backslashes cannot break the bundle", async () => {
   execFileSync("python3", ["-I", "server/bundle.py", 'Ćiro "Q" \\u1 ${x} `y`', "a@example.com", output]);
   const { default: bundled } = await import(pathToFileURL(output));
 
-  assert.ok((await (await bundled.fetch(new Request("https://powertasks.app/"), env)).text()).includes('Ćiro "Q" \\u1 ${x} `y`'));
+  assert.ok((await (await bundled.fetch(new Request("https://powertasks.app/terms"), env)).text()).includes('Ćiro "Q" \\u1 ${x} `y`'));
   rmSync(folder, { recursive: true });
 });
