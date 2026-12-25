@@ -1,7 +1,10 @@
 import { CHOICES, isNumberFor, NUMBERS } from "../../shared/settings.js";
+import { segmented } from "../../ui/controls.js";
 import { element } from "../../ui/dom.js";
 import { chip, sampleColours } from "./preview.js";
-import { choiceRow, settingRow, subRows, toggleRow } from "./setting-row.js";
+import { settingRow, subRows, toggleRow } from "./setting-row.js";
+
+const RESTART_WARNING = "Restart repeating tasks? Google deletes their earlier copies for good, ticked ones too. Undo cannot bring them back.";
 
 const REPEATING = {
   missed: "Only the overdue copy moves; the repeat keeps its days",
@@ -34,8 +37,12 @@ export function movingSection(overview, actions) {
       settingRow("Not before", "The earliest time of day to move", hour),
       toggle("skipWeekends", "Skip weekends", "The daily move waits for Monday")),
     settingRow("Leave tasks older than", "In days. Also counts for “Move to today”.", age),
-    choiceRow(overview, actions, "repeating", "Repeating tasks", REPEATING[settings.repeating], CHOICES.repeating,
-      { missed: "Move the copy", series: "Restart repeat", off: "Leave" }),
+    settingRow("Repeating tasks", REPEATING[settings.repeating], segmented({
+      id: "repeating", label: "Repeating tasks", options: CHOICES.repeating, value: settings.repeating,
+      labels: { missed: "Move the copy", series: "Restart repeat", off: "Leave" },
+      // The one choice that loses tasks for good is asked about first.
+      onChange: (repeating) => (repeating !== "series" || settings.repeating === "series" || confirm(RESTART_WARNING)) && actions.change({ repeating }),
+    })),
     toggle("moveDeadline", "Move deadlines too", "A moved task’s deadline shifts by the same number of days"),
     toggle("moveButton", "Move button in Calendar", "“Move to today” in the top bar while something is late"),
   ];
