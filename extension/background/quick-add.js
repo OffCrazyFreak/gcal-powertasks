@@ -28,6 +28,8 @@ export function setUpQuickAdd() {
     showAsChosen();
   }));
   chrome.storage.onChanged.addListener((changes, area) => area === "local" && changes.settings && showAsChosen());
+  // Again on every start, in case a browser forgets that the entry was hidden.
+  showAsChosen();
   chrome.contextMenus.onClicked.addListener(async (info) => {
     if (info.menuItemId !== MENU) return;
     // A key of its own, so a second right-click cannot fill this window.

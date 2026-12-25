@@ -121,8 +121,7 @@ export function createDetailsPopup({ onPick, onPriority, onDeadline, onClose }) 
       const task = marked && !byKey && dialog.hasAttribute(COPY_MARK) ? { ...marked, isCopy: true } : marked;
       const row = dialog.querySelector(`.${ROW}`);
 
-      // With everything in it switched off, there is no row to add.
-      if (!task || !settings.enabled || !(settings.singleTaskColours || (settings.taskFields && !task.isCopy))) {
+      if (!task || !settings.enabled) {
         row?.remove();
         continue;
       }
@@ -133,6 +132,11 @@ export function createDetailsPopup({ onPick, onPriority, onDeadline, onClose }) 
       count += 1;
       dialog.setAttribute(DETAILS_MARK, task.id);
       dialog.toggleAttribute(COPY_MARK, Boolean(task.isCopy));
+      // With everything in it switched off there is no row, but closing the box still counts.
+      if (!(settings.singleTaskColours || (settings.taskFields && !task.isCopy))) {
+        row?.remove();
+        continue;
+      }
       if (row?.dataset.task === signature) continue;
 
       const focused = row?.contains(document.activeElement) ? document.activeElement.dataset.focus ?? "" : null;
