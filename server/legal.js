@@ -60,10 +60,10 @@ export const TERMS_PAGE = page("Terms of use", "/terms", `
 <h2>Your tasks are your responsibility</h2>
 <ul>
 <li>PowerTasks may move, fail to move or wrongly move tasks, lose or change a task's time, colour a task wrongly or hide it. It cannot put a lost time back.</li>
-<li>You can undo a move until midnight, and your last bulk change until you close the browser, sign in again or make another change. Deleting, adding and setting a deadline have no Undo.</li>
+<li>You can undo a move until midnight, and your last bulk change until the next one or until you close the browser. Disconnecting, signing in again or an update can end Undo sooner. Deleting, adding and setting a deadline have no Undo.</li>
 <li>Deleting a task removes it for good. If someone assigned it to you in Google Docs or Google Chat, it is deleted there too.</li>
 <li>Restarting a repeating task removes its earlier copies for good. Once restarting is switched on, every move can do this without asking again. Synced or imported settings can switch it on.</li>
-<li>Syncing or importing settings replaces the ones you have.</li>
+<li>Importing settings replaces the ones you have. With sync on, newer settings replace older ones, here and in your Google Drive.</li>
 <li>Priorities and task colours are kept only by PowerTasks. You lose them if you remove it without syncing or exporting them first.</li>
 <li>If you switch it on, PowerTasks also changes the end time of a calendar event you are editing.</li>
 <li>The optional Google script runs in your own Google account, under your control, with no preview and no Undo. Removing the extension does not stop it.</li>
