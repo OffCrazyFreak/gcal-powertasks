@@ -9,7 +9,6 @@ export class Carousel {
     this.backdrop = backdrop;
     this.calm = window.matchMedia("(prefers-reduced-motion:reduce)");
     this.isSeen = true;
-    this.holds = new Set();
     for (const id of ["stage", "tabs", "panel", "caption"]) this[id] = document.getElementById(id);
     this.tabs.innerHTML = scenes.map(({ name }, index) => `<button class="tab" type="button" role="tab" id="tab-${index}" aria-controls="panel"><span>${name}</span><i></i></button>`).join("");
     this.buttons = [...this.tabs.children];
@@ -73,6 +72,8 @@ export class Carousel {
   describe(isFlowing) {
     [...this.caption.children].forEach((caption, place) => caption.classList.toggle("shown", place === this.index));
     if (isFlowing) this.caption.children[this.index].animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 360, easing: EASE.out });
+    // Read aloud only when the visitor changes the scene, not when the tour does.
+    this.panel.setAttribute("aria-live", isFlowing ? "off" : "polite");
     this.panel.setAttribute("aria-labelledby", `tab-${this.index}`);
     this.buttons.forEach((button, place) => {
       button.setAttribute("aria-selected", place === this.index);
@@ -93,8 +94,7 @@ export class Carousel {
   }
 
   next() {
-    if (this.holds.size) this.backdrop.run(false);
-    else this.show((this.index + 1) % this.scenes.length, true);
+    this.show((this.index + 1) % this.scenes.length, true);
   }
 
   sync() {
@@ -108,8 +108,6 @@ export class Carousel {
       if (this.progress.playState === "running") this.progress.pause();
     }
     this.backdrop.run(isPlaying);
-    // Read aloud only when the visitor changes the scene, not when the tour does.
-    this.panel.setAttribute("aria-live", this.wantsMotion && !this.holds.size ? "off" : "polite");
     if (isPlaying && this.isOver) this.next();
   }
 
@@ -123,24 +121,11 @@ export class Carousel {
     this.buttons[this.index].focus();
   }
 
-  // While the pointer or the keyboard is on the tabs, the scene finishes and everything waits.
-  hold(reason, isOn) {
-    if (isOn) this.holds.add(reason);
-    else this.holds.delete(reason);
-    this.sync();
-  }
-
   listen() {
     const { tabs } = this;
 
     tabs.addEventListener("click", ({ target }) => { const button = target.closest(".tab"); if (button) this.show(this.buttons.indexOf(button)); });
     tabs.addEventListener("keydown", (event) => this.onKey(event));
-    tabs.addEventListener("focusin", ({ target }) => this.hold("keyboard", target.matches(":focus-visible")));
-    // Asked a moment later: another window takes the focus too, but the tab here still has it on return.
-    tabs.addEventListener("focusout", () => setTimeout(() => { if (!tabs.contains(document.activeElement)) this.hold("keyboard", false); }));
-    // Only over the tabs: a mouse resting on the scene must not end the loop.
-    tabs.addEventListener("pointerenter", ({ pointerType }) => this.hold("pointer", pointerType === "mouse"));
-    tabs.addEventListener("pointerleave", () => this.hold("pointer", false));
     document.addEventListener("visibilitychange", () => this.sync());
     this.calm.addEventListener("change", () => this.show(this.index));
     watchStage(this.stage, {
