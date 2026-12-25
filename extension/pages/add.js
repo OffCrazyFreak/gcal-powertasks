@@ -15,9 +15,10 @@ function fail(message) {
 }
 
 async function fill() {
-  const [{ draft: saved = {} }, { lists, isConnected }] = await Promise.all([chrome.storage.session.get("draft"), ask("readOverview")]);
+  const key = new URLSearchParams(location.search).get("draft");
+  const [saved, { lists, isConnected }] = await Promise.all([key ? chrome.storage.session.get(key) : {}, ask("readOverview")]);
 
-  draft = saved;
+  draft = saved[key] ?? {};
   title.value = draft.title ?? "";
   notes.value = draft.notes ?? "";
   link.closest("label").hidden = !draft.link;
@@ -40,7 +41,13 @@ form.addEventListener("submit", async (event) => {
   try {
     const withLink = (await mayLink) ? [notes.value, draft.link].filter(Boolean).join("\n\n") : notes.value;
 
-    await ask("createTask", { title: title.value, notes: withLink, list: list.value, day: day.value, priority: priority.value });
+    // Google keeps 8192 characters, and cutting would break the link at the end.
+    if (withLink.length > 8192) throw new Error("The notes and the link are too long together. Shorten the notes.");
+
+    const { warning } = await ask("createTask", { title: title.value, notes: withLink, list: list.value, day: day.value, priority: priority.value });
+
+    // The button stays off: the task is there already.
+    if (warning) return fail(warning);
     window.close();
   } catch (error) {
     fail(error.message);

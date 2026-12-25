@@ -14,7 +14,7 @@ export function taskForChip(key, tasksByForm) {
 function titleTask(found, byId) {
   const task = byId.get(found?.id);
 
-  return task && found.isCopy ? { ...task, done: false, deadline: "", since: "" } : task;
+  return task && found.isCopy ? { ...task, done: false, deadline: "", since: "", isCopy: true } : task;
 }
 
 // An id match wins over an earlier title match, which is only a fallback.

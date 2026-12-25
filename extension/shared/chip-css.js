@@ -96,7 +96,8 @@ function groupKeys(matched, settings, today) {
 
       late.set(days, [...(late.get(days) ?? []), key]);
     }
-    const priority = settings.priorities[task.id];
+    // A priority belongs to one occurrence, so a borrowed copy shows none.
+    const priority = !task.isCopy && settings.priorities[task.id];
 
     // Calendar's own "Due:" entry keeps its stripe instead.
     if (priority && parseChipKey(key)?.kind !== "deadline") ranked.set(priority, [...(ranked.get(priority) ?? []), key]);

@@ -16,6 +16,8 @@ export function createSelectView({ draw }) {
   let isDeleting = false;
 
   async function run(type, payload) {
+    // A second press before the redraw would record the new day as the old one.
+    if (isBusy) return;
     isBusy = true;
     draw();
     try {
@@ -103,7 +105,7 @@ export function createSelectView({ draw }) {
       !rows.length && element("p", { class: "empty dim", text: "No open tasks" }),
       isBusy ? element("div", { class: "note", role: "status" }, element("p", { text: "Working…" })) : picked.size > 0 && bar(data.lists),
       !isBusy && note && element("div", { class: `note ${note.isWarning ? "warning" : ""}`, role: "status" }, element("p", { text: note.text }),
-        note.undo.length > 0 && element("button", { type: "button", class: "text", "data-focus": "undo-change", text: "Undo", onclick: () => run("undoChanges") })));
+        note.undo.length > 0 && element("button", { type: "button", class: "text", "data-focus": "undo-change", text: "Undo", onclick: () => run("undoChanges", { batch: note.batch }) })));
   }
 
   return { render };

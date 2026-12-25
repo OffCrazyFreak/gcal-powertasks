@@ -14,8 +14,14 @@ const WORDS = { done: "marked done", reopen: "reopened", date: "moved to another
 const dueOf = (day) => (day ? `${day}T00:00:00.000Z` : null);
 const count = (number) => `${number} ${number === 1 ? "task" : "tasks"}`;
 
+// Clearing a day would also drop a time added to it since.
+async function checkUntimed(task) {
+  if ((await findToolTask(task)).scheduledTime) throw new Error("It has a time now, so it kept its day.");
+}
+
 // Writing a day through the public API drops the time, so a dated task goes through the tool server.
 async function changeDay(task, day, onWritten) {
+  if (task.due && !day) await checkUntimed(task);
   if (!task.due || !day) {
     await patchTask(task.list, task.id, { due: dueOf(day) }, await getAccessToken());
 
@@ -67,7 +73,7 @@ function isStillThere(task, { action, expect }) {
 }
 
 async function refreshViews() {
-  await forgetPreview();
+  await forgetPreview().catch(() => {});
   await syncTasks({ isForced: true }).catch(() => {});
 }
 
@@ -85,6 +91,7 @@ function inTurn(work) {
 async function apply(steps, isUndo) {
   const undo = [];
   const left = [];
+  const batch = crypto.randomUUID();
   const failed = [];
   let changed = 0;
 
@@ -94,7 +101,7 @@ async function apply(steps, isUndo) {
   if (isUndo && !(await syncTasks({ isForced: true }).then(() => true, () => false))) {
     const note = { text: "Google could not be reached, so nothing was put back yet.", undo: steps, isWarning: true };
 
-    return chrome.storage.session.set({ lastChange: note });
+    return chrome.storage.session.set({ lastChange: { ...note, batch } });
   }
   for (const [index, step] of steps.entries()) {
     const { id, action, value } = step;
@@ -106,6 +113,8 @@ async function apply(steps, isUndo) {
     try {
       await CHANGES[action]({ ...task, id }, value, (back) => undo.push({ id, ...back }));
       changed += 1;
+      // Saved as it goes, so a stopped worker loses no way back.
+      await chrome.storage.session.set({ lastChange: { batch, text: `${count(changed)} changed`, undo: isUndo ? steps.slice(index + 1) : undo } });
     } catch (error) {
       failed.push(`${task.title}: ${error.message}`);
       if (isUndo) left.push(step);
@@ -124,7 +133,7 @@ async function apply(steps, isUndo) {
   const done = isUndo ? `${count(changed)} put back` : `${count(changed)} ${WORDS[steps[0]?.action]}`;
   const note = { text: failed.length ? failed.join("; ") : done, undo: isUndo ? left : undo, isWarning: failed.length > 0 };
 
-  await chrome.storage.session.set({ lastChange: note });
+  await chrome.storage.session.set({ lastChange: { ...note, batch } });
 }
 
 export function changeTasks({ ids, action, value }) {
@@ -133,11 +142,12 @@ export function changeTasks({ ids, action, value }) {
   return inTurn(() => apply(ids.map((id) => ({ id, action, value })), false));
 }
 
-export function undoChanges() {
+// Only the batch that was shown is undone, not one another view has made since.
+export function undoChanges({ batch } = {}) {
   return inTurn(async () => {
     const { lastChange } = await chrome.storage.session.get("lastChange");
 
-    if (lastChange?.undo.length) await apply(lastChange.undo, true);
+    if (lastChange?.batch === batch && lastChange.undo.length) await apply(lastChange.undo, true);
   });
 }
 
@@ -175,6 +185,10 @@ export async function createTask({ title, notes, list, day, priority }) {
 
   const { id } = await insertTask(list, body, await getAccessToken());
 
-  if (isPriority(priority)) await updateSettings({ priorities: { [id]: priority } });
+  // The task exists by now, so a later failure must not invite adding it again.
+  const isSaved = !isPriority(priority) || (await updateSettings({ priorities: { [id]: priority } }).then(() => true, () => false));
+
   await refreshViews();
+
+  return { warning: isSaved ? "" : "The task was added, but its priority was not saved." };
 }

@@ -49,7 +49,7 @@ export function createMoveNotes({ draw, actions }) {
   };
 
   // True when everything that would move is in the list shown, so its own button is enough.
-  const isAllListed = (listed) => Boolean(state?.preview?.moves.length) && state.preview.moves.every(({ list, title }) => listed.has(`${list} ${title}`));
+  const isAllListed = (listed) => Boolean(state?.preview?.moves.length) && state.preview.moves.every(({ webId }) => listed.has(webId));
 
   function render({ listed = new Set() } = {}) {
     if (isBusy) return [note("Working…", [])];

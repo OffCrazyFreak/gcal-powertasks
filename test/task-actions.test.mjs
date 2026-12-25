@@ -17,7 +17,15 @@ globalThis.chrome = { storage: { local: area(local), session: area(session) } };
 let remote = [];
 let isOffline = false;
 
+// Times the tool server holds, by task.
+let times = {};
+
 globalThis.fetch = async (url, { method = "GET", body } = {}) => {
+  if (url.includes("tasksmcp")) {
+    const found = remote.map(({ id }) => ({ id, link: `https://tasks.google.com/task/w${id}`, ...(times[id] && { scheduledTime: times[id] }) }));
+
+    return { ok: true, status: 200, text: async () => JSON.stringify({ result: { structuredContent: { tasks: found } } }) };
+  }
   if (method === "GET") {
     const items = url.includes("/users/@me/lists") ? [{ id: "1", title: "Work" }] : remote;
 
@@ -42,13 +50,15 @@ test("giving an undated task a day can be undone, unless it was changed again", 
 
   isOffline = true;
   local.sync = {};
-  await undoChanges();
+  await undoChanges(session.lastChange);
   assert.equal(session.lastChange.undo.length, 2);
 
   isOffline = false;
   remote = onGoogle({ a: "2026-12-26", b: "2026-12-30" });
   local.sync = {};
-  await undoChanges();
+  await undoChanges({ batch: "another view's" });
+  assert.deepEqual(writes, []);
+  await undoChanges(session.lastChange);
 
   assert.deepEqual(writes, [["PATCH", "a", { due: null }]]);
 });
@@ -58,4 +68,17 @@ test("a deleted task leaves nothing to undo", async () => {
   await changeTasks({ ids: ["a"], action: "delete" });
 
   assert.deepEqual(session.lastChange.undo, []);
+});
+
+test("a task given a time since keeps its day when the change is undone", async () => {
+  local.tasks = { ...tasks };
+  await changeTasks({ ids: ["a"], action: "date", value: "2026-12-26" });
+  remote = onGoogle({ a: "2026-12-26" });
+  times = { a: "09:00:00" };
+  local.sync = {};
+  writes.length = 0;
+  await undoChanges(session.lastChange);
+
+  assert.deepEqual(writes, []);
+  assert.match(session.lastChange.text, /has a time now/);
 });

@@ -21,11 +21,17 @@ function priorityButtons(current, onPick) {
 export function taskFields(task, priority, { onPriority, onDeadline }) {
   const problem = element("p", { role: "alert" });
   let timer = 0;
+  // What was last sent, as the task shown can lag behind a save under way.
+  let sent = task.deadline;
 
   function save(day) {
-    if (day === task.deadline || !isTypedOut(day)) return;
+    if (day === sent || !isTypedOut(day)) return;
+    sent = day;
     problem.textContent = "";
-    onDeadline(task.id, day).catch((error) => { problem.textContent = error.message; });
+    onDeadline(task.id, day).catch((error) => {
+      sent = task.deadline;
+      problem.textContent = error.message;
+    });
   }
 
   const input = element("input", {

@@ -53,7 +53,7 @@ const updatePopup = createDetailsPopup({
 const moveButton = createMoveButton({
   // A second account beside the first may not be the connected one.
   countLate: () => (data?.settings.enabled && !isFurtherAccount(location.pathname) ? ask("readLate") : Promise.resolve(0)),
-  move: () => ask("moveFromCalendar"),
+  move: () => ask("moveNow"),
 });
 
 function render(isForced = false) {
@@ -177,8 +177,12 @@ async function start() {
   refresh();
   const refreshing = setInterval(() => document.visibilityState === "visible" && refresh(), REFRESH_EVERY);
   // An event ends without the page changing.
+  let countedDay = dayKey(new Date());
   const ticking = setInterval(() => {
     if (!data) return;
+    // A new day makes new tasks late without anything else changing.
+    if (countedDay !== dayKey(new Date())) moveButton.update();
+    countedDay = dayKey(new Date());
     markPastEvents(data.settings);
     rearrange();
   }, 60 * 1000);

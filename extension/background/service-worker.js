@@ -1,12 +1,12 @@
 import { isColour } from "../shared/colours.js";
-import { dayKey } from "../shared/dates.js";
 import { importSettings } from "../shared/settings-file.js";
 import { connect, disconnect, forgetMovesOfAnotherAccount } from "./auth.js";
 import { describeClient, saveClient } from "./client.js";
 import { sendPageData, showMoveBadge, showWarningBadge } from "./calendar-tabs.js";
-import { readCache, readLate, readOverview, readPageData, readSettings, readTaskViews, replaceSettings, updateSettings } from "./store.js";
+import { readCache, readOverview, readPageData, readSettings, readTaskViews, replaceSettings, updateSettings } from "./store.js";
 import { changeTasks, createTask, setDeadline, setPriority, undoChanges } from "./task-actions.js";
 import { setUpQuickAdd } from "./quick-add.js";
+import { readLate } from "./late-count.js";
 import { syncSettings } from "./drive-sync.js";
 import { syncTasks } from "./sync.js";
 import { matchByTitle } from "./title-match.js";
@@ -37,17 +37,6 @@ async function enableDriveSync() {
   await syncSettings({ isFirst: true });
 }
 
-// Remembered even when nothing could move, so Calendar's button does not come straight back.
-async function moveFromCalendar() {
-  await moveNow();
-  await chrome.storage.session.set({ movedDay: dayKey(new Date()) });
-}
-
-async function undoAndOfferAgain() {
-  await undoMove();
-  await chrome.storage.session.remove("movedDay");
-}
-
 async function refresh() {
   await Promise.all([syncTasks(), syncSettings()]);
 }
@@ -72,7 +61,7 @@ const calendarHandlers = {
   setPriority,
   setDeadline,
   readLate,
-  moveFromCalendar,
+  moveNow,
   reportWarning: ({ hasWarning }, sender) => showWarningBadge(sender.tab.id, hasWarning),
 };
 
@@ -87,7 +76,7 @@ const pageHandlers = {
   saveClient: (message) => saveClient(message),
   readMoveState,
   moveNow,
-  undoMove: undoAndOfferAgain,
+  undoMove,
   connect: connectGoogle,
   disconnect,
   dismissMoveError,

@@ -17,7 +17,10 @@ export function setUpQuickAdd() {
   }, () => chrome.runtime.lastError));
   chrome.contextMenus.onClicked.addListener(async (info) => {
     if (info.menuItemId !== MENU) return;
-    await chrome.storage.session.set({ draft: draftFrom(info) });
-    await chrome.windows.create({ url: chrome.runtime.getURL("pages/add.html"), type: "popup", width: 400, height: 600 });
+    // A key of its own, so a second right-click cannot fill this window.
+    const key = `draft-${crypto.randomUUID()}`;
+
+    await chrome.storage.session.set({ [key]: draftFrom(info) });
+    await chrome.windows.create({ url: chrome.runtime.getURL(`pages/add.html?draft=${key}`), type: "popup", width: 400, height: 600 });
   });
 }

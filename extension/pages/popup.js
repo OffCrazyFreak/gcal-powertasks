@@ -90,7 +90,6 @@ function tabs() {
 }
 
 async function addTask() {
-  await chrome.storage.session.remove("draft");
   await chrome.windows.create({ url: chrome.runtime.getURL("pages/add.html"), type: "popup", width: 400, height: 600 });
 }
 
@@ -109,7 +108,7 @@ function body(overview, views) {
 function lateListed({ tasks, settings }) {
   const late = tab === "today" && !query.trim() ? todayGroups(tasks, settings, dayKey(new Date())).late : [];
 
-  return new Set(late.map(({ list, title }) => `${list} ${title}`));
+  return new Set(late.map(({ webId }) => webId).filter(Boolean));
 }
 
 function show([overview, views, page, isAllowed]) {
@@ -153,5 +152,7 @@ const redrawLatest = latestOnly(read, show);
 document.documentElement.classList.toggle("panel", isPanel);
 draw();
 moveNotes.load();
+// A change to several tasks alters what is left to move.
+chrome.storage.session.onChanged?.addListener((changes) => "lastChange" in changes && moveNotes.load());
 // Tasks ticked off elsewhere since the last read should count too.
 ask("refresh").catch(() => {});
