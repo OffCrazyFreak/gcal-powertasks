@@ -13,6 +13,7 @@ const WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (K
 const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
 let page;
 let terms;
+let privacy;
 
 before(async () => {
   const folder = mkdtempSync(join(tmpdir(), "home-"));
@@ -23,7 +24,7 @@ before(async () => {
 
   const read = async (path) => (await worker.fetch(new Request(`https://powertasks.app${path}`), {})).text();
 
-  [page, terms] = await Promise.all(["/", "/terms"].map(read));
+  [page, terms, privacy] = await Promise.all(["/", "/terms", "/privacy"].map(read));
   rmSync(folder, { recursive: true });
 });
 
@@ -111,5 +112,16 @@ test("every button either opens a store, sends the link or says why not", () => 
 
     assert.ok(text);
     assert.ok(href || isShare || note, id);
+  }
+});
+
+test("the legal pages share the home page fonts and link back without scripts", () => {
+  for (const [path, html] of [["/privacy", privacy], ["/terms", terms]]) {
+    assert.ok(html.includes(`href="${path}" aria-current="page"`));
+    assert.match(html, /href="\/">[\s\S]*?<svg[\s\S]*?<\/svg>PowerTasks<\/a>/);
+    assert.doesNotMatch(html, /<script/);
+    for (const font of ["figtree", "gabarito"]) {
+      assert.ok(html.includes(`url(/${font}.woff2)`));
+    }
   }
 });

@@ -45,8 +45,9 @@ def inside(value):
 
 
 def main(name, contact, output):
+    base = (HERE / "base.css").read_text()
     parts = {
-        "style": "".join((HERE / "home" / file).read_text() for file in ("page.css", "stage.css")),
+        "style": base + "".join((HERE / "home" / file).read_text() for file in ("page.css", "stage.css")),
         "script": joined(HERE / "home" / "main.js", set()),
     }
     assert "</" + "script" not in parts["script"].lower()
@@ -55,6 +56,7 @@ def main(name, contact, output):
     # The name and address are filled in only here, so they never enter the repository.
     worker = fill(fill(worker, "CONTROLLER-NAME-TO-BE-SET", inside(name)), "CONTACT-ADDRESS-TO-BE-SET", inside(contact))
     worker = fill(worker, 'const PARTS = { style: "", script: "" };', f"const PARTS = {json.dumps(parts)};")
+    worker = fill(worker, 'const LEGAL_STYLE = "";', f"const LEGAL_STYLE = {json.dumps(base + (HERE / 'legal.css').read_text())};")
     worker = fill(worker, "const ASSETS = {};", f"const ASSETS = {json.dumps(assets)};")
     pathlib.Path(output).write_text(worker)
 
