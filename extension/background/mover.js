@@ -4,15 +4,13 @@ import { checkInterrupted, checkTime, expectTime, forgetCheck, isOutage, readTas
 import { readMoves } from "./move-read.js";
 import { forgetPreview } from "./move-state.js";
 import { undo } from "./move-undo.js";
+import { paceWrite } from "./write-pace.js";
 import { readCache, readSettings } from "./store.js";
 import { syncTasks } from "./sync.js";
 
 // This many refusals and no success means Google or the connection is down, not one odd task.
 const GIVE_UP_AFTER = 3;
 const TRIES_A_DAY = 3;
-// Google allows 30 changes a minute, so a long run slows down before it gets there.
-const BURST = 25;
-const WRITE_GAP_MS = 2100;
 
 // A second run on the same day adds to the first, so Undo still covers both.
 async function startBatch(today, older) {
@@ -97,8 +95,8 @@ async function moveEach(batch, tasks) {
   const errors = [];
   let moved = 0;
 
-  for (const [index, task] of tasks.entries()) {
-    if (index >= BURST) await new Promise((resolve) => setTimeout(resolve, WRITE_GAP_MS));
+  for (const task of tasks) {
+    await paceWrite();
     try {
       await moveOne(batch, task);
       moved += 1;

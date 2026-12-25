@@ -11,6 +11,9 @@ export function stampLabel(time) {
   return `${dayKey(date)} ${date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
 }
 
+// A date field reports every digit typed into its year, so 2026 first arrives as 0002.
+export const isTypedOut = (day) => day === "" || day >= "2000";
+
 export function shiftDay(day, by) {
   const date = new Date(`${day}T00:00:00Z`);
 

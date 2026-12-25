@@ -29,6 +29,8 @@ async function markRevoked(refused) {
   if (refreshToken !== refused) return;
   await chrome.storage.local.set({ isRevoked: true, isAccessRemoved: true });
   await chrome.storage.local.remove("refreshToken");
+  // It can name tasks of the account that was taken away.
+  await chrome.storage.session.remove("lastChange");
   await forgetIfRevoked();
 }
 
@@ -79,7 +81,7 @@ export async function connect({ withDrive = false } = {}) {
   });
 
   await chrome.storage.local.remove("moveError");
-  await chrome.storage.session.remove("preview");
+  await chrome.storage.session.remove(["preview", "lastChange"]);
   await chrome.storage.local.set({ refreshToken: data.refresh_token, isRevoked: false, isAccessRemoved: false });
 
   return (data.scope ?? "").split(" ").includes(DRIVE_SCOPE);
@@ -109,7 +111,7 @@ export async function disconnect() {
 
   await chrome.storage.local.set({ isRevoked: true, isAccessRemoved: false });
   await chrome.storage.local.remove("refreshToken");
-  await chrome.storage.session.remove(["accessToken", "expiresAt", "preview"]);
+  await chrome.storage.session.remove(["accessToken", "expiresAt", "preview", "lastChange"]);
   await forgetIfRevoked();
 
   if (!revoked) throw new Error("Disconnected here, but Google could not be reached. Remove PowerTasks at myaccount.google.com/connections.");

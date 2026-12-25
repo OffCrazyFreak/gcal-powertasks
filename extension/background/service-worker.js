@@ -3,7 +3,10 @@ import { importSettings } from "../shared/settings-file.js";
 import { connect, disconnect, forgetMovesOfAnotherAccount } from "./auth.js";
 import { describeClient, saveClient } from "./client.js";
 import { sendPageData, showMoveBadge, showWarningBadge } from "./calendar-tabs.js";
-import { readCache, readOverview, readPageData, readSettings, replaceSettings, updateSettings } from "./store.js";
+import { readCache, readOverview, readPageData, readSettings, readTaskViews, replaceSettings, updateSettings } from "./store.js";
+import { changeTasks, createTask, setDeadline, setPriority, undoChanges } from "./task-actions.js";
+import { setUpQuickAdd } from "./quick-add.js";
+import { readLate } from "./late-count.js";
 import { syncSettings } from "./drive-sync.js";
 import { syncTasks } from "./sync.js";
 import { matchByTitle } from "./title-match.js";
@@ -55,11 +58,20 @@ const calendarHandlers = {
   refresh: () => syncTasks(),
   matchChips,
   setTaskColour,
+  setPriority,
+  setDeadline,
+  readLate,
+  moveNow,
   reportWarning: ({ hasWarning }, sender) => showWarningBadge(sender.tab.id, hasWarning),
 };
 
 const pageHandlers = {
   readOverview,
+  readTaskViews,
+  changeTasks,
+  undoChanges,
+  createTask,
+  setPriority,
   describeClient,
   saveClient: (message) => saveClient(message),
   readMoveState,
@@ -100,6 +112,8 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
 
   return true;
 });
+
+setUpQuickAdd();
 
 let syncTimer = 0;
 

@@ -23,14 +23,18 @@ export function createMoveNotes({ draw, actions }) {
   let failure = "";
   let opened = "";
   let isBusy = false;
+  let loads = 0;
 
   async function load() {
-    try {
-      state = await ask("readMoveState");
-      failure = state.moveError;
-    } catch (error) {
-      failure = error.message;
-    }
+    loads += 1;
+
+    const mine = loads;
+    const [next, problem] = await ask("readMoveState").then((read) => [read, read.moveError], (error) => [state, error.message]);
+
+    // A slower, older answer must not replace a newer one.
+    if (mine !== loads) return;
+    state = next;
+    failure = problem;
     draw();
   }
 
@@ -48,7 +52,10 @@ export function createMoveNotes({ draw, actions }) {
     draw();
   };
 
-  function render() {
+  // True when everything that would move is in the list shown, so its own button is enough.
+  const isAllListed = (listed) => Boolean(state?.preview?.moves.length) && state.preview.moves.every(({ webId }) => listed.has(webId));
+
+  function render({ listed = new Set() } = {}) {
     if (isBusy) return [note("Working…", [])];
 
     const { lastMove, preview } = state ?? {};
@@ -60,7 +67,8 @@ export function createMoveNotes({ draw, actions }) {
 
       notes.push(note(`Moved ${count(lastMove.moves.length)} to today at ${time}`, [["Undo", () => run("undoMove")]]));
     }
-    if (preview?.moves.length) {
+    // Left out only when the list above shows all of it; hidden lists move too.
+    if (preview?.moves.length && !isAllListed(listed)) {
       const isOpen = opened === "moves";
 
       notes.push(note(`${count(preview.moves.length)} unfinished from earlier days`,
@@ -77,5 +85,5 @@ export function createMoveNotes({ draw, actions }) {
     return notes;
   }
 
-  return { load, render };
+  return { load, render, isAllListed };
 }

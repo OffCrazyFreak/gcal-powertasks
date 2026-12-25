@@ -11,3 +11,8 @@ export async function maySendSettings() {
 
   return !allowed || allowed.includes(SENT);
 }
+
+// A page's address saved into a task counts for Mozilla as browsing activity. Call straight from the click.
+export function askToSendLink() {
+  return chrome.runtime.getBrowserInfo ? chrome.permissions.request({ data_collection: ["browsingActivity"] }) : Promise.resolve(true);
+}

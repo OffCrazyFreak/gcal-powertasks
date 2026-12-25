@@ -1,0 +1,12 @@
+body{min-width:320px;padding:16px}
+form,fieldset{display:grid;gap:12px}
+fieldset{border:0;min-width:0}
+h1{font-size:16px}
+label{display:grid;gap:4px;font-weight:500;font-size:13px;min-width:0}
+label.check{display:flex;align-items:center;gap:8px;font-weight:400}
+label[hidden]{display:none}
+input:not([type=checkbox]),textarea,select{font:inherit;font-weight:400;color:inherit;background:var(--sub);border:0;border-radius:8px;padding:6px 10px;width:100%;min-width:0}
+textarea{resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.problem{color:#d1242f}
+button{justify-self:end}

@@ -113,6 +113,9 @@ export const EVERY_EVENT = `${EVENT_CHIP}[${CHIP_KEY_ATTRIBUTE}]:not([${CHIP_KEY
 // Timed blocks, which have a height, are left out: their titles wrap and must not be held to one line.
 export const EVENT_ONLY = `${EVERY_EVENT}:not([style*="height"])`;
 export const isBirthdayKey = (key) => key.startsWith("bday");
+// Calendar's top bar, and the date heading in it.
+export const BANNER = 'header[role="banner"]';
+export const BANNER_HEADING = '[role="heading"]';
 // The box around a task's name, inside the chip's button. Icons are spans too, but hold no span.
 // Month view puts the tick in this box as well, so the name is always its last child.
 export const TITLE_BOX = '[role="button"] > span:has(> span)';

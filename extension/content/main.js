@@ -7,6 +7,7 @@ import { retry } from "../shared/retry.js";
 import { indexTasks, resolveChips, taskForChip } from "../shared/task-index.js";
 import { warningFor } from "../shared/warning.js";
 import { createDetailsPopup } from "./details-popup.js";
+import { createMoveButton } from "./move-button.js";
 import { keepEventEnd } from "./keep-end.js";
 import { createNameScroll } from "./name-scroll.js";
 import { createNameTooltip } from "./name-tooltip.js";
@@ -44,7 +45,15 @@ const refresh = () => ask("refresh").catch(() => {});
 
 const updatePopup = createDetailsPopup({
   onPick: (taskId, colour) => ask("setTaskColour", { taskId, colour }).catch(() => {}),
+  onPriority: (id, priority) => ask("setPriority", { id, priority }).catch(() => {}),
+  onDeadline: (id, day) => ask("setDeadline", { id, day }),
   onClose: refresh,
+});
+
+const moveButton = createMoveButton({
+  // A second account beside the first may not be the connected one.
+  countLate: () => (data?.settings.enabled && !isFurtherAccount(location.pathname) ? ask("readLate") : Promise.resolve(0)),
+  move: () => ask("moveNow"),
 });
 
 function render(isForced = false) {
@@ -52,13 +61,23 @@ function render(isForced = false) {
 
   // Events come and go without changing the tasks on the page, so this runs on every change.
   markPastEvents(data.settings);
+  moveButton.draw();
 
   const chips = readChips();
   const { pathname } = location;
   const surface = surfaceColour();
   const signature = [pathname, dayKey(new Date()), surface, ...chips.map(({ key }) => key)].join(" ");
 
-  updatePopup({ settings: data.settings, findTask: (key, id) => (id ? byId.get(id) : taskForChip(key, byForm) ?? byId.get(unknown.byTitle.get(key)?.id)) });
+  updatePopup({ settings: data.settings, findTask: (key, id) => {
+    if (id) return byId.get(id);
+
+    const found = unknown.byTitle.get(key);
+    const own = taskForChip(key, byForm);
+    const task = own ?? byId.get(found?.id);
+
+    // A borrowed copy stands for another day, so nothing of its own may be written through it.
+    return task && !own && found.isCopy ? { ...task, isCopy: true } : task;
+  } });
   // Calendar can redraw a task without changing what is on the page.
   names.update(namedChips(chips, page.matched));
   if (!isForced && signature === drawn) return rearrange();
@@ -112,6 +131,7 @@ function use(next) {
   byId = new Map(next.tasks.map((task) => [task.id, task]));
   tooltips.update();
   render(true);
+  moveButton.update();
   unknown.rematch();
 }
 
@@ -157,8 +177,12 @@ async function start() {
   refresh();
   const refreshing = setInterval(() => document.visibilityState === "visible" && refresh(), REFRESH_EVERY);
   // An event ends without the page changing.
+  let countedDay = dayKey(new Date());
   const ticking = setInterval(() => {
     if (!data) return;
+    // A new day makes new tasks late without anything else changing.
+    if (countedDay !== dayKey(new Date())) moveButton.update();
+    countedDay = dayKey(new Date());
     markPastEvents(data.settings);
     rearrange();
   }, 60 * 1000);

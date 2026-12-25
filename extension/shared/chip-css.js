@@ -1,6 +1,7 @@
 import { chipSelector, EVENT_ONLY, FILL, LINE, parseChipKey, TITLE_BOX } from "./calendar-format.js";
 import { dimTextOn, mix, strongestTextOn, textOn } from "./colours.js";
 import { daysBetween, sinceLabel } from "./dates.js";
+import { priorityMarkUrl } from "./priority.js";
 import { colourFor } from "./settings.js";
 
 // The reds of Calendar's own "Due:" entry, and its target icon.
@@ -65,12 +66,19 @@ function sinceRule(selector, label) {
   return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${label}";margin-left:auto;padding:0 6px;font-size:11px;white-space:nowrap}}`;
 }
 
+// A picture behind the right edge, as the tags for late and moved tasks already use ::after.
+function priorityRule(selector, priority) {
+  return `${selector}{&${FILL},& ${FILL}{background-image:${priorityMarkUrl(priority)}!important;background-repeat:no-repeat!important;`
+    + `background-position:right 2px center!important;padding-right:24px!important;box-sizing:border-box!important}}`;
+}
+
 function groupKeys(matched, settings, today) {
   const hidden = [];
   const late = new Map();
   const due = new Map();
   const coloured = new Map();
   const moved = new Map();
+  const ranked = new Map();
 
   for (const [key, task] of matched) {
     const colour = colourFor(task, settings);
@@ -88,6 +96,11 @@ function groupKeys(matched, settings, today) {
 
       late.set(days, [...(late.get(days) ?? []), key]);
     }
+    // A priority belongs to one occurrence, so a borrowed copy shows none.
+    const priority = !task.isCopy && settings.priorities[task.id];
+
+    // Calendar's own "Due:" entry keeps its stripe instead.
+    if (priority && parseChipKey(key)?.kind !== "deadline") ranked.set(priority, [...(ranked.get(priority) ?? []), key]);
     if (task.since) moved.set(task.since, [...(moved.get(task.since) ?? []), key]);
     if (!colour) continue;
 
@@ -99,7 +112,7 @@ function groupKeys(matched, settings, today) {
     coloured.get(group).keys.push(key);
   }
 
-  return { hidden, late: [...late], due: [...due], moved: [...moved], coloured: [...coloured.values()] };
+  return { hidden, late: [...late], due: [...due], moved: [...moved], ranked: [...ranked], coloured: [...coloured.values()] };
 }
 
 // A name that does not fit fades out, in a box that reaches to whatever follows it.
@@ -113,7 +126,7 @@ function titleRule(selector) {
 export function buildCss({ matched, settings, today, surface, isSchedule = false }) {
   if (!settings.enabled) return "";
 
-  const { hidden, late, due, moved, coloured } = groupKeys(matched, settings, today);
+  const { hidden, late, due, moved, ranked, coloured } = groupKeys(matched, settings, today);
   const rules = coloured.map(({ colour, done, faded, keys }) => {
     const options = { colour, done, faded, struck: settings.strikeFinished, style: settings.style, surface };
 
@@ -124,6 +137,7 @@ export function buildCss({ matched, settings, today, surface, isSchedule = false
   if (!isSchedule) rules.push(titleRule(EVENT_ONLY));
   if (!isSchedule) rules.push(...moved.map(([day, keys]) => sinceRule(chipSelector(keys), sinceLabel(day, today, "↩"))));
   rules.push(...late.map(([days, keys]) => lateRule(chipSelector(keys), { days, look: settings.lateStyle, surface, isSchedule })));
+  if (!isSchedule) rules.push(...ranked.map(([priority, keys]) => priorityRule(chipSelector(keys), priority)));
   if (!isSchedule) rules.push(...due.map(([colour, keys]) => dueRule(chipSelector(keys), colour)));
   if (hidden.length) rules.push(`${chipSelector(hidden)}{display:none!important}`);
 

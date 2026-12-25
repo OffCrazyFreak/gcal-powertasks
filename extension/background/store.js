@@ -57,7 +57,10 @@ export async function adoptSettings({ settings: remote, fields }, { savedAt, sin
     const next = { ...settings, ...Object.fromEntries(taken), lists: { ...settings.lists, ...remote.lists } };
 
     // Turning sync on must not lose colours picked on this computer.
-    if (keepColours) next.taskColours = { ...settings.taskColours, ...remote.taskColours };
+    if (keepColours) {
+      next.taskColours = { ...settings.taskColours, ...remote.taskColours };
+      next.priorities = { ...settings.priorities, ...remote.priorities };
+    }
 
     return normaliseSettings(next);
   });
@@ -115,4 +118,11 @@ export async function readOverview() {
     lists: lists.map(({ id, title }) => ({ id, title, open: open.filter(({ list }) => list === id).length })),
     progress: summarise(Object.values(tasks), dayKey(new Date())),
   };
+}
+
+// Titles go only to the extension's own pages.
+export async function readTaskViews() {
+  const [{ tasks }, settings] = await Promise.all([readCache(), readSettings()]);
+
+  return { settings, tasks: Object.entries(tasks).map(([id, { list, title, due, deadline, done, webId }]) => ({ id, list, title, due, deadline, done, webId })) };
 }

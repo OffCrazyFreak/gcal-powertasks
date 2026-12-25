@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Four priority levels on tasks, shown as bars in Calendar, and deadlines set from a task's details.
+- The toolbar menu opens on late and due tasks, searches all lists and changes several tasks at once, also as a side panel.
+- Right-click "Add to Google Tasks", and a "Move to today" button in Calendar's top bar.
+
 ## 0.7.0
 
 - Overdue repeating tasks now move to today too: by default only the missed copy. Settings can restart the repeat from today (Google removes its earlier copies) or leave them.

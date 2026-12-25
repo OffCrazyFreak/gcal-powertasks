@@ -3,6 +3,7 @@ import { forgetIfRevoked } from "./auth.js";
 import { checkTime, expectTime, forgetCheck, isOutage, readTask, setDay } from "./move-checks.js";
 import { forgetPreview } from "./move-state.js";
 import { syncTasks } from "./sync.js";
+import { paceWrite } from "./write-pace.js";
 
 // Returns what to tell the user when the task went back but lost its time.
 async function undoOne(task, today, firstDays) {
@@ -39,6 +40,7 @@ export async function undo() {
   let failure = "";
 
   for (const [index, task] of lastMove.moves.entries()) {
+    await paceWrite();
     try {
       const lost = await undoOne(task, lastMove.today, firstDays);
 

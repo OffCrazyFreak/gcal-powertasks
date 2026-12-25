@@ -2,8 +2,10 @@ import { CHIP_KEY_ATTRIBUTE, DETAILS_MARK, parseChipKey, EVENT_CHIP, QUESTION_FI
 import { colourFor } from "../shared/settings.js";
 import { createColourMenu } from "../ui/colour-menu.js";
 import { element } from "../ui/dom.js";
+import { taskFields } from "./task-fields.js";
 
 const ROW = "powertasks-row";
+const COPY_MARK = "data-powertasks-copy";
 const CLICK_AGE = 5000;
 
 const isQuestion = (dialog) => Boolean(dialog.querySelector(QUESTION_FIELD));
@@ -31,6 +33,7 @@ function insertIntoCard(dialog, row) {
 // Calendar reuses popup nodes, so a mark must not outlive the task it was made for.
 function forget(dialog) {
   dialog.removeAttribute(DETAILS_MARK);
+  dialog.removeAttribute(COPY_MARK);
   dialog.querySelector(`.${ROW}`)?.remove();
 }
 
@@ -38,7 +41,7 @@ function forgetAll() {
   document.querySelectorAll(`[${DETAILS_MARK}]`).forEach(forget);
 }
 
-function buildRow(task, colour, onPick) {
+function colourPicker(task, colour, onPick) {
   const dot = element("i");
   const menu = createColourMenu({ id: "details", value: colour, resetLabel: "Use the list colour", onPick: (next) => onPick(task.id, next) });
   const toggle = element("button", {
@@ -53,10 +56,22 @@ function buildRow(task, colour, onPick) {
   dot.style.background = colour ?? "";
   menu.hidden = true;
 
-  return element("div", { class: ROW, "data-task": `${task.id} ${colour}` }, toggle, menu);
+  return [toggle, menu];
 }
 
-export function createDetailsPopup({ onPick, onClose }) {
+function buildRow(task, settings, handlers, signature) {
+  const colour = colourFor(task, settings);
+  const row = element("div", { class: ROW, "data-task": signature },
+    !task.isCopy && taskFields(task, settings.priorities[task.id], handlers),
+    ...(settings.singleTaskColours ? colourPicker(task, colour, handlers.onPick) : []));
+
+  // Calendar's own shortcuts must not take what is typed here; Escape still closes the box.
+  row.onkeydown = (event) => event.key !== "Escape" && event.stopPropagation();
+
+  return row;
+}
+
+export function createDetailsPopup({ onPick, onPriority, onDeadline, onClose }) {
   let clicked = null;
   let openCount = 0;
 
@@ -100,27 +115,32 @@ export function createDetailsPopup({ onPick, onClose }) {
       }
 
       const key = keyFor(dialog);
-      const task = findTask(key) ?? findTask(null, dialog.getAttribute(DETAILS_MARK));
+      const byKey = findTask(key);
+      const marked = byKey ?? findTask(null, dialog.getAttribute(DETAILS_MARK));
+      // Once the click is forgotten, the box itself remembers that it shows a copy.
+      const task = marked && !byKey && dialog.hasAttribute(COPY_MARK) ? { ...marked, isCopy: true } : marked;
       const row = dialog.querySelector(`.${ROW}`);
 
-      if (!task || !settings.enabled || !settings.singleTaskColours) {
+      if (!task || !settings.enabled) {
         row?.remove();
         continue;
       }
 
-      const colour = colourFor(task, settings);
+      const colour = settings.singleTaskColours ? colourFor(task, settings) : "";
+      const signature = [task.id, task.isCopy, colour, settings.priorities[task.id], task.deadline].join(" ");
 
       count += 1;
       dialog.setAttribute(DETAILS_MARK, task.id);
-      if (row?.dataset.task === `${task.id} ${colour}`) continue;
+      dialog.toggleAttribute(COPY_MARK, Boolean(task.isCopy));
+      if (row?.dataset.task === signature) continue;
 
-      const focused = row?.contains(document.activeElement);
-      const next = buildRow(task, colour, onPick);
+      const focused = row?.contains(document.activeElement) ? document.activeElement.dataset.focus ?? "" : null;
+      const next = buildRow(task, settings, { onPick, onPriority, onDeadline }, signature);
 
       row?.remove();
       insertIntoCard(dialog, next);
       // Keeps focus inside the box, so Escape still closes it.
-      if (focused) next.querySelector("button").focus();
+      if (focused !== null) (next.querySelector(`[data-focus="${focused}"]`) ?? next.querySelector("button"))?.focus();
     }
 
     if (count < openCount) onClose();
