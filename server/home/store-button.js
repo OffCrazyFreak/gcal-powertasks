@@ -46,6 +46,11 @@ export function buttonFor({ id, isOld }) {
   return { ...look, note: id === "firefox" ? `Update Firefox first: PowerTasks needs version ${OLDEST.firefox} or newer.` : "Update your browser first. This version is too old for PowerTasks." };
 }
 
+// Any other visitor keeps the puzzle piece.
+export function logoFor({ id }) {
+  return ["chrome", "brave", "opera", "edge", "firefox"].includes(id) ? `/logos/${id}.svg` : null;
+}
+
 async function sendLink(note) {
   const url = "https://powertasks.app/";
 
@@ -63,8 +68,10 @@ export function setUpStoreButton() {
   const [link, share, note] = ["get", "share", "note"].map((id) => document.getElementById(id));
   const found = detectBrowser(navigator.userAgent, { touchPoints: navigator.maxTouchPoints, isBrave: Boolean(navigator.brave) });
   const { text, href, isShare, note: words = "" } = buttonFor(found);
+  const logo = logoFor(found);
 
   link.querySelector("span").textContent = text;
+  if (logo) link.querySelector("svg").replaceWith(Object.assign(document.createElement("img"), { src: logo, alt: "", width: 28, height: 28 }));
   note.textContent = words;
   link.hidden = Boolean(isShare);
   share.hidden = !isShare;
