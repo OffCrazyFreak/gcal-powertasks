@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { before, test } from "node:test";
+import { pathToFileURL } from "node:url";
+
+import { buttonFor, detectBrowser } from "../server/home/store-button.js";
+
+const WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
+const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
+let page;
+
+before(async () => {
+  const folder = mkdtempSync(join(tmpdir(), "home-"));
+  const output = join(folder, "worker.mjs");
+
+  execFileSync("python3", ["-I", "server/bundle.py", "A Name", "a@example.com", output]);
+  const { default: worker } = await import(pathToFileURL(output));
+
+  page = await (await worker.fetch(new Request("https://powertasks.app/"), {})).text();
+  rmSync(folder, { recursive: true });
+});
+
+test("the home page says what Google's review looks for", () => {
+  assert.match(page, /asks for access to your Google Tasks to show each task in its list's colour, to move unfinished tasks to today, and to add, change or delete tasks/);
+  assert.match(page, /hidden folder of your Google Drive/);
+  assert.match(page, /not made, endorsed or supported by Google/);
+  assert.match(page, /<a href="\/privacy">Privacy policy<\/a>/);
+  assert.match(page, /<a href="\/terms">Terms of use<\/a>/);
+});
+
+test("the home page loads nothing from other sites", () => {
+  // Links open only when pressed, and the script holds the store links. Any other address would be a load.
+  const rest = page.replaceAll("\\/", "/").replace(/<a [^>]*href="[^"]*"|<link rel="canonical"[^>]*>|<meta [^>]*>/g, "");
+  const addresses = [...rest.matchAll(/(?:https?:)?\/\/(?=[\w[])[^\s"'`()<>]+/gi)].map(([address]) => new URL(address, "https://x.example").hostname);
+  const linked = ["chromewebstore.google.com", "microsoftedge.microsoft.com", "addons.mozilla.org", "powertasks.app", "schema.org"];
+
+  assert.deepEqual([...new Set(addresses)].filter((host) => !linked.includes(host)), []);
+  assert.doesNotMatch(rest, /(?:src(?:set)?\s*=\s*|url\()["']?(?:https?:)?\/\//i);
+  assert.doesNotMatch(rest, /<script[^>]+src=|@import|\bfetch\(|\bimport\(/i);
+});
+
+test("the small print is exact about analytics and says the extension comes as is", () => {
+  assert.match(page, /No ads, and no analytics in the extension\./);
+  assert.match(page, /Free and provided as is\./);
+});
+
+test("the tour has a tab list and no pause button", () => {
+  assert.match(page, /role="tablist" aria-label="Features"/);
+  assert.doesNotMatch(page, /Pause animations|id="play"/);
+});
+
+test("the styles and the script are filled in, and the script is one valid module", () => {
+  const [, script] = page.match(/<script type="module">([\s\S]*)<\/script>\n<\/body>/);
+
+  assert.match(page, /<style>@font-face/);
+  assert.doesNotMatch(script, /^(?:import|export) /m);
+  // Two files with the same top-level name would only fail in the browser.
+  execFileSync("node", ["--check", "--input-type=module", "-"], { input: script });
+});
+
+test("the button fits the browser", () => {
+  const cases = [
+    [WINDOWS, {}, "chrome"],
+    [WINDOWS, { isBrave: true }, "brave"],
+    [`${WINDOWS} Edg/145.0.0.0`, {}, "edge"],
+    [`${WINDOWS} OPR/129.0.0.0`, {}, "opera"],
+    ["Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0", {}, "firefox"],
+    [MAC, {}, "safari"],
+    // An iPad calls itself a Mac.
+    [MAC, { touchPoints: 5 }, "mobile"],
+    ["Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Mobile Safari/537.36", {}, "mobile"],
+    ["Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/30.0 Chrome/143.0.0.0 Safari/537.36", {}, "unknown"],
+    ["", {}, "unknown"],
+  ];
+
+  for (const [agent, signs, id] of cases) assert.equal(detectBrowser(agent, signs).id, id, agent);
+});
+
+test("an old browser is told to update, by the versions in the manifest", () => {
+  const manifest = JSON.parse(readFileSync("extension/manifest.json", "utf8"));
+  const chrome = Number(manifest.minimum_chrome_version);
+  const firefox = Number.parseInt(manifest.browser_specific_settings.gecko.strict_min_version, 10);
+  const isOld = (agent) => detectBrowser(agent).isOld;
+
+  assert.deepEqual([chrome - 1, chrome].map((version) => isOld(`Chrome/${version}.0`)), [true, false]);
+  assert.deepEqual([firefox - 1, firefox].map((version) => isOld(`Firefox/${version}.0`)), [true, false]);
+  assert.match(buttonFor({ id: "chrome", isOld: true }).note, /Update your browser/);
+});
+
+test("every button either opens a store, sends the link or says why not", () => {
+  for (const id of ["chrome", "brave", "opera", "edge", "firefox", "safari", "mobile", "unknown"]) {
+    const { text, href, isShare, note } = buttonFor({ id });
+
+    assert.ok(text);
+    assert.ok(href || isShare || note, id);
+  }
+});

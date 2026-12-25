@@ -1,5 +1,10 @@
 <p align="center">
-  <img src="docs/screenshots/1-list-colours.png" alt="A week in Google Calendar before and after PowerTasks: tasks take the colour of their list" width="100%">
+  <a href="https://powertasks.app">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/demo/powertasks-dark.svg">
+      <img src="docs/demo/powertasks-light.svg" alt="PowerTasks in Google Calendar: tasks take the colour of their list, unfinished ones move to today, priorities and late flags appear, and a task is added from a web page" width="100%">
+    </picture>
+  </a>
 </p>
 
 # PowerTasks
@@ -19,6 +24,8 @@ It is a browser extension with no dependencies and no build step, plus a small s
 ### List colours
 
 Each Google Tasks list gets its own colour, so work, studies and home are told apart at a glance. A list can also be hidden from Calendar.
+
+<img src="docs/screenshots/1-list-colours.png" alt="A week in Google Calendar before and after PowerTasks: tasks take the colour of their list" width="100%">
 
 ### Move to today
 
@@ -46,7 +53,7 @@ Right-click a page, a link or selected text and choose **Add to Google Tasks**.
 
 Open a task in Calendar to give it a priority (Low, Medium, High, Urgent, shown as bars) or a deadline. Google Tasks has no priorities, so they are kept by PowerTasks and do not show in Google's own apps. A repeating task cannot have a deadline.
 
-Settings change how a priority shows (bars, a left edge or not at all) and switch off the fields on a task, the Calendar move button, right-click add or the side panel button, and pick the tab the menu opens on. A task with bars leaves out the "↩" day it started unless you ask for both.
+**Priority mark** in settings shows a priority as bars, as a coloured left edge or not at all. A task with bars leaves out the "↩" day it started unless you ask for both.
 
 ### Long names
 
@@ -63,7 +70,8 @@ A name that does not fit scrolls under the pointer (or always, or never), and a 
 - **Hiding**: hide finished tasks or past events.
 - **Progress**: finished tasks counted over 12 weeks, with an optional daily goal.
 - **Sync and backup**: settings synced through a hidden folder in your Google Drive if you switch it on, or exported to a file.
-- **Move button**: when something is late, Calendar's top bar offers "Move to today".
+- **Move button**: when something is late, Calendar's top bar offers to move it to today.
+- **Only what you use**: the move button, the priority and deadline fields on a task, right-click add and the side panel button can each be switched off, and the toolbar menu can open on Lists instead of Today.
 - **Shortcuts**: Alt+Shift+C turns the colours off and on.
 - If switched on, a moved task's deadline shifts by the same days, and an event keeps its end when you change its start.
 
@@ -103,14 +111,14 @@ Moving uses Google's Tasks MCP server (`tasksmcp.googleapis.com`), because the T
 | `extension/content` | everything that runs on the Calendar page |
 | `extension/shared` | logic without browser state, covered by tests |
 | `extension/ui`, `extension/pages` | toolbar menu, settings page and their parts |
-| `server` | the sign-in server and privacy policy |
+| `server` | the sign-in server, home page and privacy policy |
 | `apps-script` | the optional Google script that moves tasks nightly with the computer off |
 
 Everything that depends on how Calendar labels its page is in `extension/shared/calendar-format.js`, apart from the `[role="dialog"]` checks in `extension/content/details-popup.js`, and the `/agenda` address and watched attribute in `extension/content/main.js`.
 
 ## Sign-in server
 
-`server/worker.js` is a Cloudflare Pages worker at `powertasks.app`. It serves the home page, its pictures, the terms of use, the privacy policy and the page shown after removal, forwards those pages from `powertasks.pages.dev`, hands Chrome's and Edge's sign-in answer back to the extension (`/oauth/callback`) and adds the app's Google secret to token requests, for people without their own client. It reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ALLOWED_REDIRECTS` (comma separated redirect addresses) and stores nothing. `python3 -I server/bundle.py <name> <contact address> <output folder>/_worker.js` builds the single file to deploy. Anyone can start their own Google sign-in through it under the PowerTasks name, and the user still has to allow it on Google's screen; a flood of requests can use up Cloudflare's free daily limit. `extension/shared/broker.js` points the extension at it; it answers any origin, so the manifest needs no permission for it. A client of your own takes precedence.
+`server/worker.js` is a Cloudflare Pages worker at `powertasks.app`. It serves the home page with its fonts, the terms of use, the privacy policy and the page shown after removal, forwards those pages from `powertasks.pages.dev`, hands Chrome's and Edge's sign-in answer back to the extension (`/oauth/callback`) and adds the app's Google secret to token requests, for people without their own client. It reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ALLOWED_REDIRECTS` (comma separated redirect addresses) and stores nothing. `python3 -I server/bundle.py <name> <contact address> <output folder>/_worker.js` builds the single file to deploy; the home page's animated tour is in `server/home`, one file per scene, and needs no build of its own. Anyone can start their own Google sign-in through it under the PowerTasks name, and the user still has to allow it on Google's screen; a flood of requests can use up Cloudflare's free daily limit. `extension/shared/broker.js` points the extension at it; it answers any origin, so the manifest needs no permission for it. A client of your own takes precedence.
 
 ## Development
 
@@ -119,6 +127,7 @@ npm test                                  # all tests
 npx web-ext lint --source-dir extension   # Firefox checks
 python3 -I scripts/package.py             # store zips in dist/, from the last commit
 python3 -I design/icon.py                 # redraw the icons (needs Pillow)
+python3 design/demo.py                    # redraw the animation above (needs fonttools and brotli)
 ```
 
 A local Google client can also be set with `python3 -I scripts/make-config.py <downloaded client file>`. Releases and upkeep are in [docs/MAINTAINING.md](docs/MAINTAINING.md), changes in [CHANGELOG.md](CHANGELOG.md).
