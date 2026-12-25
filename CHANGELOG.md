@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
 
 - Four priority levels on tasks, shown as bars in Calendar, and deadlines set from a task's details.
 - The toolbar menu opens on late and due tasks, searches all lists and changes several tasks at once, also as a side panel.
