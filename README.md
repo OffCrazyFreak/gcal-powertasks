@@ -25,13 +25,13 @@ It is a browser extension with no dependencies and no build step, plus a small s
 
 Each Google Tasks list gets its own colour, so work, studies and home are told apart at a glance. A list can also be hidden from Calendar.
 
-<img src="docs/screenshots/1-list-colours.png" alt="A week in Google Calendar before and after PowerTasks: tasks take the colour of their list" width="100%">
+<img src="docs/screenshots/1-list-colours.png" alt="A week of tasks, each in the colour of its list: Work, Studies, Home and Hobbies" width="100%">
 
 ### Move to today
 
 Unfinished tasks move to today from the toolbar menu, with a preview and Undo, or with Alt+Shift+M. Tasks keep their times, and a moved one can show the day it came from.
 
-<img src="docs/screenshots/2-move-to-today.png" alt="The toolbar menu listing four unfinished tasks with a Move to today button" width="100%">
+<img src="docs/screenshots/2-move-to-today.png" alt="Five unfinished tasks moved to today, with an Undo button" width="100%">
 <img src="docs/screenshots/move-to-today.gif" alt="A week before and after unfinished tasks move to today" width="100%">
 
 - **Daily move**: does it once a day while the browser is running, optionally not on weekends or before an hour you pick. Lists can opt out, and tasks older than 30 days (your choice) stay.
@@ -41,19 +41,26 @@ Unfinished tasks move to today from the toolbar menu, with a preview and Undo, o
 
 A task past its deadline is flagged, by default with how many days late it is, and Calendar's "Due:" entry takes the list colour.
 
-<img src="docs/screenshots/3-deadlines.png" alt="A task flagged one day late beside a Due entry in its list colour" width="100%">
+<img src="docs/screenshots/4-deadlines.png" alt="Two tasks with red tags saying they are three days and one day past their deadline" width="100%">
 
 ### Today, search and several at once
 
 The toolbar menu opens on **Today**: late and due tasks from every list, search, and a button to add one. **Select** marks several tasks done, gives them another day or list, or deletes them, with Undo for all but deleting. **Side panel** keeps the same view beside any website.
 
+<img src="docs/screenshots/5-today-and-search.png" alt="The toolbar menu finding two tasks for the word plan" width="100%">
+<img src="docs/screenshots/7-side-panel.png" alt="The side panel listing today's tasks beside a recipe" width="100%">
+
 Right-click a page, a link or selected text and choose **Add to Google Tasks**.
+
+<img src="docs/screenshots/6-add-from-any-page.png" alt="Selected text on a page added as a task for today" width="100%">
 
 ### Priorities and deadlines
 
 Open a task in Calendar to give it a priority (Low, Medium, High, Urgent, shown as bars) or a deadline. Google Tasks has no priorities, so they are kept by PowerTasks and do not show in Google's own apps. A repeating task cannot have a deadline.
 
 **Priority mark** in settings shows a priority as bars, as a coloured left edge or not at all. A task with bars leaves out the "↩" day it started unless you ask for both.
+
+<img src="docs/screenshots/3-priorities.png" alt="Today's tasks sorted from Urgent to Low, each with its priority bars" width="100%">
 
 ### Long names
 
@@ -63,7 +70,7 @@ A name that does not fit scrolls under the pointer (or always, or never), and a 
 
 ### Make it yours
 
-<img src="docs/screenshots/4-make-it-yours.png" alt="The Task look settings with live examples" width="100%">
+<img src="docs/screenshots/8-task-looks.png" alt="The task style setting on Outline, beside outlined tasks" width="100%">
 
 - **Task style**: solid, faded or outlined, with finished tasks faded and struck through.
 - **Task colour**: give a single task its own colour from its details in Calendar.
@@ -134,7 +141,7 @@ A local Google client can also be set with `python3 -I scripts/make-config.py <d
 
 ## Contributing
 
-Issues and pull requests are welcome; read [contributing](.github/CONTRIBUTING.md) first. Report security problems [privately](.github/SECURITY.md).
+Issues and pull requests are welcome; read [contributing](.github/CONTRIBUTING.md) first. Report security problems [privately](.github/SECURITY.md). For anything else, write to contact@powertasks.app.
 
 ## Attribution
 

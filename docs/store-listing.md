@@ -1,6 +1,6 @@
 # Store listing texts
 
-Pasted into the stores' dashboards; the pictures are in `screenshots/`, numbered in the order shown. The short description comes from `manifest.json`.
+Pasted into the stores' dashboards; the pictures are in `screenshots/`: all eight on Firefox, numbers 1, 2, 4, 7 and 6 on Chrome (five at most), and 8 as well on Edge (six at most). The website is https://powertasks.app, the contact address contact@powertasks.app and the support page this repository's issues. The short description comes from `manifest.json`.
 
 ## Description (Chrome, Edge and Firefox)
 
