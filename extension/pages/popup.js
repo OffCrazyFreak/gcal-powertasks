@@ -17,7 +17,8 @@ const TABS = { today: "Today", lists: "Lists", select: "Select" };
 const isPanel = new URLSearchParams(location.search).has("panel");
 const root = document.getElementById("popup");
 let error = "";
-let tab = "today";
+// Chosen in settings until a tab is pressed.
+let tab = "";
 let query = "";
 
 const actions = createActions({ draw, showError: (message) => { error = message; } });
@@ -79,9 +80,9 @@ function searchBox() {
   });
 }
 
-function tabs() {
+function tabs(current) {
   return element("nav", {}, ...Object.entries(TABS).map(([name, label]) => element("button", {
-    type: "button", "data-focus": `tab-${name}`, "aria-current": String(tab === name), text: label,
+    type: "button", "data-focus": `tab-${name}`, "aria-current": String(current === name), text: label,
     onclick: () => {
       tab = name;
       draw();
@@ -96,9 +97,11 @@ async function addTask() {
 function body(overview, views) {
   const data = { ...views, lists: overview.lists, today: dayKey(new Date()) };
 
-  if (tab === "select") return [select.render(data, query)];
+  const current = tab || overview.settings.startTab;
+
+  if (current === "select") return [select.render(data, query)];
   if (query.trim()) return [searchView(data, query)];
-  if (tab === "today") return [todayView(data, { onMoveAll: moveNotes.isAllListed(lateListed(views)) && (() => actions.run("moveNow").then(moveNotes.load)), onAdd: addTask })];
+  if (current === "today") return [todayView(data, { onMoveAll: moveNotes.isAllListed(lateListed(views)) && (() => actions.run("moveNow").then(moveNotes.load)), onAdd: addTask })];
 
   return [listsView(overview.lists, overview.settings, actions),
     !overview.lists.length && !overview.sync.error && element("p", { class: "empty dim", text: "No task lists yet" }),
@@ -106,7 +109,7 @@ function body(overview, views) {
 }
 
 function lateListed({ tasks, settings }) {
-  const late = tab === "today" && !query.trim() ? todayGroups(tasks, settings, dayKey(new Date())).late : [];
+  const late = (tab || settings.startTab) === "today" && !query.trim() ? todayGroups(tasks, settings, dayKey(new Date())).late : [];
 
   return new Set(late.map(({ webId }) => webId).filter(Boolean));
 }
@@ -117,10 +120,10 @@ function show([overview, views, page, isAllowed]) {
 
   redraw(root,
     element("header", {}, element("h1", { text: "PowerTasks" }),
-      element("div", {}, !isPanel && panelButton(),
+      element("div", {}, !isPanel && settings.panelButton && panelButton(),
         switchControl({ id: "enabled", label: "Task colours", isOn: settings.enabled, onChange: (enabled) => actions.change({ enabled }) }))),
     isConnected && searchBox(),
-    isConnected && tabs(),
+    isConnected && tabs(tab || settings.startTab),
     ...(isConnected ? body(overview, views) : []),
     peek(settings),
     !isAllowed && note("Allow PowerTasks to work on Google Calendar.", "Allow", async () => {

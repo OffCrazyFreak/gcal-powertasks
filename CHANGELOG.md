@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Settings for the new features: how a priority shows (bars, edge or off), priority and deadline on a task, the Calendar move button, right-click add, the side panel button and the tab the menu opens on.
+- A task with priority bars no longer also shows where it started, unless you switch that on.
+
 ## 0.8.0
 
 - Four priority levels on tasks, shown as bars in Calendar, and deadlines set from a task's details.

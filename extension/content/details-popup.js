@@ -62,7 +62,7 @@ function colourPicker(task, colour, onPick) {
 function buildRow(task, settings, handlers, signature) {
   const colour = colourFor(task, settings);
   const row = element("div", { class: ROW, "data-task": signature },
-    !task.isCopy && taskFields(task, settings.priorities[task.id], handlers),
+    settings.taskFields && !task.isCopy && taskFields(task, settings.priorities[task.id], handlers),
     ...(settings.singleTaskColours ? colourPicker(task, colour, handlers.onPick) : []));
 
   // Calendar's own shortcuts must not take what is typed here; Escape still closes the box.
@@ -121,13 +121,14 @@ export function createDetailsPopup({ onPick, onPriority, onDeadline, onClose }) 
       const task = marked && !byKey && dialog.hasAttribute(COPY_MARK) ? { ...marked, isCopy: true } : marked;
       const row = dialog.querySelector(`.${ROW}`);
 
-      if (!task || !settings.enabled) {
+      // With everything in it switched off, there is no row to add.
+      if (!task || !settings.enabled || !(settings.singleTaskColours || (settings.taskFields && !task.isCopy))) {
         row?.remove();
         continue;
       }
 
       const colour = settings.singleTaskColours ? colourFor(task, settings) : "";
-      const signature = [task.id, task.isCopy, colour, settings.priorities[task.id], task.deadline].join(" ");
+      const signature = [task.id, task.isCopy, settings.taskFields, colour, settings.priorities[task.id], task.deadline].join(" ");
 
       count += 1;
       dialog.setAttribute(DETAILS_MARK, task.id);

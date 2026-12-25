@@ -1,7 +1,7 @@
 import { chipSelector, EVENT_ONLY, FILL, LINE, parseChipKey, TITLE_BOX } from "./calendar-format.js";
 import { dimTextOn, mix, strongestTextOn, textOn } from "./colours.js";
 import { daysBetween, sinceLabel } from "./dates.js";
-import { priorityMarkUrl } from "./priority.js";
+import { PRIORITIES, priorityMarkUrl } from "./priority.js";
 import { colourFor } from "./settings.js";
 
 // The reds of Calendar's own "Due:" entry, and its target icon.
@@ -66,10 +66,14 @@ function sinceRule(selector, label) {
   return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${label}";margin-left:auto;padding:0 6px;font-size:11px;white-space:nowrap}}`;
 }
 
-// A picture behind the right edge, as the tags for late and moved tasks already use ::after.
-function priorityRule(selector, priority) {
-  return `${selector}{&${FILL},& ${FILL}{background-image:${priorityMarkUrl(priority)}!important;background-repeat:no-repeat!important;`
-    + `background-position:right 2px center!important;padding-right:24px!important;box-sizing:border-box!important}}`;
+// A picture behind the chip, as the tags for late and moved tasks already use ::after.
+function priorityRule(selector, priority, mark) {
+  const look = mark === "edge"
+    // A white line keeps the stripe apart from a list of the same colour, and it takes no room from the name.
+    ? `background-image:linear-gradient(90deg,${PRIORITIES[priority].colour} 5px,#fff 5px,#fff 6px,transparent 6px)!important;padding-left:10px!important;`
+    : `background-image:${priorityMarkUrl(priority)}!important;background-repeat:no-repeat!important;background-position:right 2px center!important;padding-right:24px!important;`;
+
+  return `${selector}{&${FILL},& ${FILL}{${look}box-sizing:border-box!important}}`;
 }
 
 function groupKeys(matched, settings, today) {
@@ -97,11 +101,12 @@ function groupKeys(matched, settings, today) {
       late.set(days, [...(late.get(days) ?? []), key]);
     }
     // A priority belongs to one occurrence, so a borrowed copy shows none.
-    const priority = !task.isCopy && settings.priorities[task.id];
+    const priority = settings.priorityMark !== "off" && !task.isCopy && parseChipKey(key)?.kind !== "deadline" && settings.priorities[task.id];
 
     // Calendar's own "Due:" entry keeps its stripe instead.
-    if (priority && parseChipKey(key)?.kind !== "deadline") ranked.set(priority, [...(ranked.get(priority) ?? []), key]);
-    if (task.since) moved.set(task.since, [...(moved.get(task.since) ?? []), key]);
+    if (priority) ranked.set(priority, [...(ranked.get(priority) ?? []), key]);
+    // Bars sit where the tag would, so only one of them shows unless asked for.
+    if (task.since && !(priority && settings.priorityMark === "bars" && !settings.tagBesidePriority)) moved.set(task.since, [...(moved.get(task.since) ?? []), key]);
     if (!colour) continue;
 
     const done = Boolean(task.done);
@@ -137,7 +142,7 @@ export function buildCss({ matched, settings, today, surface, isSchedule = false
   if (!isSchedule) rules.push(titleRule(EVENT_ONLY));
   if (!isSchedule) rules.push(...moved.map(([day, keys]) => sinceRule(chipSelector(keys), sinceLabel(day, today, "↩"))));
   rules.push(...late.map(([days, keys]) => lateRule(chipSelector(keys), { days, look: settings.lateStyle, surface, isSchedule })));
-  if (!isSchedule) rules.push(...ranked.map(([priority, keys]) => priorityRule(chipSelector(keys), priority)));
+  if (!isSchedule) rules.push(...ranked.map(([priority, keys]) => priorityRule(chipSelector(keys), priority, settings.priorityMark)));
   if (!isSchedule) rules.push(...due.map(([colour, keys]) => dueRule(chipSelector(keys), colour)));
   if (hidden.length) rules.push(`${chipSelector(hidden)}{display:none!important}`);
 
