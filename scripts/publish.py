@@ -90,6 +90,8 @@ def main(version, selected):
     for store in [selected] if selected else STORES:
         send, needed = STORES[store]
         if not all(os.environ.get(name) for name in needed):
+            if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+                sys.exit(f"{store}: missing store keys")
             print(f"{store}: skipped, its keys are not set")
             continue
         try:

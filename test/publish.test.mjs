@@ -20,3 +20,9 @@ test("a retry only attempts the requested store", () => {
 test("an unknown store cannot trigger a full retry", () => {
   assert.throws(() => execFileSync("python3", ["-I", "scripts/publish.py", "9.9.9", "Other"], { env: { PATH: process.env.PATH }, stdio: "pipe" }));
 });
+
+test("a manual retry fails when the selected store has no keys", () => {
+  const env = { PATH: process.env.PATH, GITHUB_EVENT_NAME: "workflow_dispatch" };
+
+  assert.throws(() => execFileSync("python3", ["-I", "scripts/publish.py", "9.9.9", "Edge"], { env, stdio: "pipe" }), /Edge: missing store keys/);
+});

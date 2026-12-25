@@ -38,19 +38,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         # A re-run after a store's refusal finds the release already there.
         run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --generate-notes
+
   submit:
     needs: release
     if: >-
-      ( !cancelled() ) && (needs.release.result == 'success' ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+      ${{ !cancelled() && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         store: ${{ github.event_name == 'push' && fromJSON('["Edge","Chrome","Firefox"]') || fromJSON(format('[{0}]', toJSON(inputs.store))) }}
+    concurrency: publish-${{ matrix.store }}
     name: Submit to ${{ matrix.store }}
     steps:
+      - name: Require main for manual retries
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        run: echo "::error::Select main to retry a store submission." && exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -96,6 +100,13 @@ jobs:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
-          if [ -z "$WEB_EXT_API_KEY" ]; then echo "Firefox: skipped, its keys are not set"; exit 0; fi
+          if [[ -z "$WEB_EXT_API_KEY" || -z "$WEB_EXT_API_SECRET" ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+              echo "::error::Firefox: missing store keys"
+              exit 1
+            fi
+            echo "Firefox: skipped, its keys are not set"
+            exit 0
+          fi
           unzip -q "dist/powertasks-${{ steps.package.outputs.version }}-firefox.zip" -d firefox
           npx --yes web-ext@10.10.0 sign --channel=listed --approval-timeout=0 --source-dir firefox
