@@ -1,0 +1,17 @@
+html{background:radial-gradient(ellipse at top right,#15294d,transparent 65%) no-repeat var(--bg);background-size:100% 52rem}
+body{max-width:45rem;margin:auto;padding:24px clamp(18px,4vw,24px) 64px;line-height:1.6;overflow-wrap:anywhere}
+nav,nav div,.brand{display:flex;align-items:center;flex-wrap:wrap}
+nav{justify-content:space-between;font-size:15px;gap:6px}
+nav div{gap:20px}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+nav a:hover,nav a[aria-current]{text-decoration:underline}
+.brand{font:800 24px/1 var(--display);letter-spacing:-.025em;gap:7px}
+.brand svg{width:28px;height:28px}
+h1,h2{font-family:var(--display);text-wrap:balance}
+h1{font-size:clamp(38px,7vw,54px);font-weight:800;line-height:1.07;letter-spacing:-.025em;margin:40px 0 4px}
+h2{font-size:26px;line-height:1.2;margin:30px 0 6px}
+h1+p{color:var(--dim);font-size:15px}
+h1+p+p{border-left:3px solid var(--accent);padding-left:17px;margin-top:24px}
+h1+p+p strong,main a,nav a[aria-current]{color:var(--accent)}
+p+p,ul,ul+p,li+li{margin-top:12px}
+ul{padding-left:1.25em}

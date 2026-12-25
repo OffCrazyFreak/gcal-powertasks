@@ -1,0 +1,11 @@
+@font-face{font-family:Figtree;font-weight:400 800;font-display:swap;src:url(/figtree.woff2) format("woff2")}
+@font-face{font-family:Gabarito;font-weight:400 800;font-display:swap;src:url(/gabarito.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark;--view:100vh;--bg:#0b1428;--fg:#eef3ff;--dim:#a9b7d3;--accent:#7fb0ff;--font:Figtree,system-ui,sans-serif;--display:Gabarito,Figtree,system-ui,sans-serif}
+@supports (height:100svh){:root{--view:100svh}}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{min-height:var(--view);color:var(--fg);font:400 17px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}

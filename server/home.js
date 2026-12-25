@@ -1,20 +1,12 @@
 // The home page: one screen with the store button on the left and an animated tour on the right.
 import { CHROME, EDGE, FIREFOX, FIREFOX_IS_LIVE } from "./home/stores.js";
+import { FONTS, LOGO } from "./brand.js";
 import { head, SITE } from "./legal.js";
 
 // Filled in by bundle.py from the home folder.
 const PARTS = { style: "", script: "" };
 
 const SITE_NAME = `<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"PowerTasks","url":"${SITE}/"}</script>`;
-
-// Asked for early, so the words do not jump when the fonts arrive.
-const FONTS = ["figtree", "gabarito"].map((font) => `<link rel="preload" href="/${font}.woff2" as="font" type="font/woff2" crossorigin>`).join("\n");
-
-// The shapes of design/icon.py.
-const LOGO = `<svg viewBox="5 5 118 118" fill="none" stroke-width="18" stroke-linecap="round" aria-hidden="true">
-<path stroke="#4285f4" d="M76.94 15.7A50 50 0 0 1 112.3 51.06"/><path stroke="#34a853" d="M112.3 76.94A50 50 0 0 1 76.94 112.3"/>
-<path stroke="#fbbc04" d="M51.06 112.3A50 50 0 0 1 15.7 76.94"/><path stroke="#ea4335" d="M15.7 51.06A50 50 0 0 1 51.06 15.7"/>
-<path stroke="#4285f4" stroke-width="16" stroke-linejoin="round" d="M40 66 57 83 89 47"/></svg>`;
 
 const PUZZLE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11h-1V7a2 2 0 0 0-2-2h-4V4a2.5 2.5 0 0 0-5 0v1H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1a2.5 2.5 0 0 0 0-5z"/></svg>';
 

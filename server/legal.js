@@ -1,4 +1,7 @@
 // The public terms and privacy pages, and what every page shares. WHO and CONTACT are filled in when the server is bundled.
+import { FONTS, LOGO } from "./brand.js";
+
+const LEGAL_STYLE = "";
 const UPDATED = "2026-12-25";
 export const WHO = "CONTROLLER-NAME-TO-BE-SET, Croatia";
 export const CONTACT = "CONTACT-ADDRESS-TO-BE-SET";
@@ -27,16 +30,25 @@ export function head(title, path, style = STYLE) {
 }
 
 function shell(title, path, body) {
+  const legal = path === "/terms" || path === "/privacy";
+  const navigation = legal
+    ? `<nav><a class="brand" href="/">${LOGO}PowerTasks</a>
+<div><a href="/privacy"${path === "/privacy" ? ' aria-current="page"' : ""}>Privacy policy</a>
+<a href="/terms"${path === "/terms" ? ' aria-current="page"' : ""}>Terms of use</a></div></nav>`
+    : `<p><a href="/">PowerTasks</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy policy</a></p>`;
+
   return `<!doctype html>
 <html lang="en">
 <head>
-${head(title, path)}
+${head(title, path, legal ? LEGAL_STYLE : STYLE)}${legal ? FONTS : ""}
 </head>
 <body>
-<p><a href="/">PowerTasks</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy policy</a></p>
+${navigation}
+${legal ? "<main>" : ""}
 ${body}
 <h2>Contact</h2>
 <p>${WHO}. ${CONTACT}</p>
+${legal ? "</main>" : ""}
 </body>
 </html>`;
 }
