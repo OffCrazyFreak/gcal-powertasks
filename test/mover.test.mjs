@@ -14,6 +14,8 @@ let failing;
 let isAnswerLost;
 let isRevokedMidRun;
 let session;
+// Google's public API answers only when a test needs the read after a move.
+let publicTasks;
 
 function area(data) {
   return {
@@ -36,7 +38,7 @@ function answer(name, args) {
   if (failing === task.id || failing === "all") return null;
   if (name === "update_task") {
     // A restarted repeat comes back under a new id.
-    if (args.updateSeries) task.id = `${task.id}+`;
+    if (args.updateSeries) Object.assign(task, { id: `${task.id}+`, link: `${task.link}x` });
     task.scheduledDate = args.scheduledDate;
     if (args.deadlineDate) task.deadlineDate = args.deadlineDate;
     if (isTimeLost) delete task.scheduledTime;
@@ -49,6 +51,8 @@ function answer(name, args) {
 
 globalThis.fetch = async (url, options) => {
   if (String(url).includes("/token")) return Response.json({ error: "invalid_grant" }, { status: 400 });
+  if (publicTasks && String(url).includes("/users/@me/lists")) return Response.json({ items: [{ id: listId, title: "Work" }] });
+  if (publicTasks && String(url).includes("/lists/")) return Response.json({ items: tasks.map(({ id, title, link }) => ({ id: `rest-${id}`, title, webViewLink: link })) });
   if (!String(url).includes("mcp")) throw new Error("offline");
 
   const { name, arguments: args } = JSON.parse(options.body).params;
@@ -63,6 +67,7 @@ beforeEach(() => {
   failing = "";
   isAnswerLost = false;
   isRevokedMidRun = false;
+  publicTasks = false;
   session = { accessToken: "t", expiresAt: Date.now() + 100000 };
   tasks = ["a", "b"].map((id) => ({ id, taskListId: "abc", title: id, scheduledDate: yesterday, link: `https://x/task/${id}` }));
   store = {
@@ -227,4 +232,19 @@ test("a restart whose answer is lost is never guessed at, so Undo leaves other r
 
   await assert.rejects(moveNow(), /gone/);
   assert.equal(store.lastMove, undefined);
+});
+
+test("a restarted repeat keeps its priority and colour, also after Undo", async () => {
+  store.settings = { ...store.settings, repeating: "series", priorities: { "rest-a": "high" }, taskColours: { "rest-a": "#112233" } };
+  store.tasks = { "rest-a": { list: listId, title: "a", webId: "a" } };
+  tasks = [{ ...tasks[0], recurrenceRule: { dailySchedule: {} } }];
+  publicTasks = true;
+
+  await moveNow();
+  assert.deepEqual(store.settings.priorities, { "rest-a+": "high" });
+  assert.deepEqual(store.settings.taskColours, { "rest-a+": "#112233" });
+
+  await undoMove();
+  assert.deepEqual(store.settings.priorities, { "rest-a++": "high" });
+  assert.deepEqual(store.carriedMarks, {});
 });
