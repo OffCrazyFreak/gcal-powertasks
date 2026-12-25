@@ -46,6 +46,8 @@ Right-click a page, a link or selected text and choose **Add to Google Tasks**.
 
 Open a task in Calendar to give it a priority (Low, Medium, High, Urgent, shown as bars) or a deadline. Google Tasks has no priorities, so they are kept by PowerTasks and do not show in Google's own apps. A repeating task cannot have a deadline.
 
+Settings change how a priority shows (bars, a left edge or not at all) and switch off the fields on a task, the Calendar move button, right-click add or the side panel button, and pick the tab the menu opens on. A task with bars leaves out the "↩" day it started unless you ask for both.
+
 ### Long names
 
 A name that does not fit scrolls under the pointer (or always, or never), and a label shows it in full.

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { normaliseSettings } from "../extension/shared/settings.js";
 
 import { buildCss } from "../extension/shared/chip-css.js";
 import { DEFAULTS } from "../extension/shared/settings.js";
@@ -93,4 +94,15 @@ test("finished names are crossed out or not, whether or not they are faded", () 
   assert.ok(css(done, { fadeFinished: false, strikeFinished: true }).includes("text-decoration:line-through!important"));
   assert.ok(css(done, { fadeFinished: false, strikeFinished: false }).includes("text-decoration:none!important"));
   assert.ok(!css({}, { fadeFinished: false }).includes("text-decoration"));
+});
+
+test("priority bars replace the moved tag unless asked for, and the mark can change or go", () => {
+  const matched = new Map([["tasks_a", { id: "a", list: "l", since: "2026-06-09" }]]);
+  const css = (more) => buildCss({ matched, today: "2026-06-10", surface: "#ffffff",
+    settings: { ...normaliseSettings({ priorities: { a: "high" }, lists: { l: { colour: "#4285f4", shown: true } }, ...more }) } });
+
+  assert.ok(!css({}).includes("↩") && css({}).includes("data:image/svg+xml"));
+  assert.ok(css({ tagBesidePriority: true }).includes("↩"));
+  assert.ok(css({ priorityMark: "edge" }).includes("↩") && !css({ priorityMark: "edge" }).includes("svg+xml"));
+  assert.ok(!css({ priorityMark: "off" }).includes("svg+xml"));
 });

@@ -37,6 +37,7 @@ export function movingSection(overview, actions) {
     choiceRow(overview, actions, "repeating", "Repeating tasks", REPEATING[settings.repeating], CHOICES.repeating,
       { missed: "Move the copy", series: "Restart repeat", off: "Leave" }),
     toggle("moveDeadline", "Move deadlines too", "A moved task’s deadline shifts by the same number of days"),
+    toggle("moveButton", "Move button in Calendar", "“Move to today” in the top bar while something is late"),
   ];
 }
 
