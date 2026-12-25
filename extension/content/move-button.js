@@ -33,6 +33,8 @@ export function createMoveButton({ countLate, move }) {
     draw();
     try {
       await move();
+      // Nor may one asked during the move bring the button back.
+      asked += 1;
       count = 0;
       failure = "";
     } catch {
