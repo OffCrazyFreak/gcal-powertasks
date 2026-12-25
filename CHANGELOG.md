@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
 - Restarting a repeating task keeps its priority and own colour.
 - Choosing to restart repeating tasks asks first, and so does importing settings that switch on restarting or the daily move.
