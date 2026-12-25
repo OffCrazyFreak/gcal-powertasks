@@ -94,6 +94,8 @@ PowerTasks warns you when tasks stay without a colour, and "Disconnect" takes ba
 
 Then press "Connect Google Tasks" in the toolbar menu and reload any open Calendar tab. Until Google has verified the app, sign-in shows a "Google hasn't verified this app" screen and only 100 people can use it.
 
+Under **More**, use **Help** to write a review in the store you installed PowerTasks from. The link appears for Chrome Web Store and Microsoft Edge Add-ons installs.
+
 ### Your own Google client (optional)
 
 To use your own Google client instead: in Google Cloud, create a personal-mode "Web application" OAuth client with the redirect address shown under Advanced in the extension settings, enable the Google Tasks API and the Google Tasks MCP API (and the Google Drive API for settings sync), put the client ID and secret under Advanced, and press Save. Saving both fields empty goes back to one-click sign-in.
