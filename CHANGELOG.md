@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
+- Restarting a repeating task keeps its priority and own colour.
 - Choosing to restart repeating tasks asks first, and so does importing settings that switch on restarting or the daily move.
 - Deleting a task that was assigned in Google Docs or Chat says it will be deleted there too.
 - A note in the toolbar menu says when the terms of use have changed, and the terms are linked beside the Google Drive sync switch.

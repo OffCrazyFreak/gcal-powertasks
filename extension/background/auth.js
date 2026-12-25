@@ -14,7 +14,7 @@ async function loadClient() {
 }
 
 // Google's terms ask that nothing of the user's is kept once access is taken back. Colours and settings stay.
-const ACCOUNT_DATA = ["lists", "tasks", "sync", "lastMove", "firstDays", "moveError", "pendingChecks"];
+const ACCOUNT_DATA = ["lists", "tasks", "sync", "lastMove", "firstDays", "moveError", "pendingChecks", "restarts"];
 
 // Run again after every job that saves, because one already under way can write the data back.
 export async function forgetIfRevoked() {
@@ -127,6 +127,6 @@ export async function forgetMovesOfAnotherAccount(before) {
   const { lists = [] } = await chrome.storage.local.get("lists");
 
   if (before.length && !lists.some(({ id }) => before.some((old) => old.id === id))) {
-    await chrome.storage.local.remove(["lastMove", "pendingChecks", "autoDay", "firstDays"]);
+    await chrome.storage.local.remove(["lastMove", "pendingChecks", "autoDay", "firstDays", "restarts"]);
   }
 }
