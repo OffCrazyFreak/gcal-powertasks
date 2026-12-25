@@ -48,32 +48,39 @@ function page(title, path, body) {
 export const TERMS_PAGE = page("Terms of use", "/terms", `
 <p><strong>In short.</strong> PowerTasks is free and offered as it is. It can add, change, move and delete your tasks. Check your tasks yourself and do not rely on it for anything where a mistake would cost you.</p>
 <h2>Accepting these terms</h2>
-<p>These terms apply to the extension, the sign-in server, the optional Google script and these pages. By continuing to sign in, or by using PowerTasks, you accept them; you can view, save and print them first. If you do not agree, do not use it, and uninstall the extension.</p>
+<p>These terms apply to the extension, the sign-in server, the optional Google script and these pages. By continuing to sign in, or by using PowerTasks, you accept them; you can view, save and print them first. If you do not agree, do not use it, and uninstall the extension. You can stop at any time: uninstall PowerTasks and remove its access in your Google account.</p>
+<p>The <a href="/privacy">privacy policy</a> explains what happens to your data. It informs you and is not part of these terms.</p>
 <h2>The service</h2>
 <p>PowerTasks is a free, non-commercial project run by one private person. There is no payment, no advertising and no promise of support.</p>
-<p>PowerTasks is not made, endorsed or supported by Google. Google Calendar, Google Tasks and Google Drive are trademarks of Google LLC. Other names and logos belong to their owners.</p>
+<p>PowerTasks is not made, endorsed or supported by Google. Google Calendar, Google Tasks and Google Drive are trademarks of Google LLC. Other names and logos belong to their owners. Google's own terms still apply when you use its services through PowerTasks.</p>
 <p>You may use PowerTasks to organise your own tasks. The source code is under the Business Source License 1.1, which says what you may copy, change and share. These terms do not take away those rights.</p>
 <h2>No warranty</h2>
-<p>To the fullest extent the law allows, PowerTasks is provided "as is" and "as available", without any warranty or guarantee of any kind, express or implied, including that it is accurate, secure, uninterrupted, free of errors, fit for a particular purpose, or that it will keep working. It depends on Google Calendar, Google Tasks, Cloudflare and your browser, which can change or stop at any time.</p>
+<p>PowerTasks is provided "as is" and "as available". To the fullest extent the law allows, there is no warranty of any kind, express or implied. We do not promise that it is accurate, secure, uninterrupted, free of errors or fit for a particular purpose, or that it will keep working.</p>
+<p>It depends on Google Calendar, Google Tasks, Google Drive, Cloudflare and your browser, which can change or stop at any time. Everyone who uses one-click sign-in shares Google's daily limit, so moving tasks can stop working until the next day.</p>
 <h2>Your tasks are your responsibility</h2>
 <ul>
-<li>PowerTasks may move, fail to move or wrongly move tasks, lose or change a task's time, colour a task wrongly or hide it. Undo exists only for a limited time and does not cover everything.</li>
-<li>Deleting a task removes it for good, and restarting a repeating task removes its earlier copies for good. Undo cannot bring them back. If you choose to restart repeats, the daily move does this without asking again.</li>
-<li>The optional Google script runs in your own Google account, under your control, with no preview and no Undo.</li>
+<li>PowerTasks may move, fail to move or wrongly move tasks, lose or change a task's time, colour a task wrongly or hide it. It cannot put a lost time back.</li>
+<li>You can undo a move until midnight, and your last bulk change until you close the browser, sign in again or make another change. Deleting, adding and setting a deadline have no Undo.</li>
+<li>Deleting a task removes it for good. If someone assigned it to you in Google Docs or Google Chat, it is deleted there too.</li>
+<li>Restarting a repeating task removes its earlier copies for good. Once restarting is switched on, every move can do this without asking again. Synced or imported settings can switch it on.</li>
+<li>Syncing or importing settings replaces the ones you have.</li>
+<li>Priorities and task colours are kept only by PowerTasks. You lose them if you remove it without syncing or exporting them first.</li>
+<li>If you switch it on, PowerTasks also changes the end time of a calendar event you are editing.</li>
+<li>The optional Google script runs in your own Google account, under your control, with no preview and no Undo. Removing the extension does not stop it.</li>
 <li>Do not use PowerTasks as your only reminder of deadlines, appointments, medication, payments or anything else that matters.</li>
 <li>Check your tasks, keep your own copy of anything important, and switch off any feature you do not want.</li>
 <li>You are responsible for your Google account, your device and any Google client of your own that you connect.</li>
 </ul>
 <h2>Limitation of liability</h2>
-<p>PowerTasks is free. As far as the law allows, the author and anyone who helps with PowerTasks are not liable for loss caused by ordinary negligence, including moved, changed or lost tasks, missed deadlines, appointments or payments, lost profit, business, time or opportunity, and other indirect loss. You use PowerTasks at your own risk.</p>
-<p>Nothing in these terms excludes or limits liability for damage caused intentionally or by gross negligence, for death or personal injury, under product liability law, under data protection law, or any other liability or right that the law does not allow to be excluded or given up. Rights you have as a consumer stay untouched.</p>
+<p>PowerTasks is free. As far as the law allows, the author and contributors are not liable for loss caused by ordinary negligence. This includes moved, changed or lost tasks, and missed deadlines, appointments or payments. It also includes lost profit, business, time or opportunity, and other indirect loss. You use PowerTasks at your own risk.</p>
+<p>Some liability cannot be excluded by law, and these terms do not try to. This includes damage caused intentionally or by gross negligence, death or personal injury, product liability law and data protection law. Rights you have as a consumer stay untouched.</p>
 <p>If your own conduct contributes to damage, for example by ignoring the warnings on this page, compensation is reduced accordingly, as the law provides.</p>
 <h2>Misuse</h2>
-<p>Do not use PowerTasks or its server unlawfully, to attack or overload it, or to reach other people's data. If you do, or otherwise break these terms and cause damage, you answer for it under the general rules of law. We may stop or limit the service at any time, with notice where we reasonably can, and block misuse immediately.</p>
+<p>Do not use PowerTasks or its server unlawfully, to attack or overload it, or to reach other people's data. If you do, or otherwise break these terms and cause damage, you answer for it under the general rules of law. We may stop or limit the service at any time, for example if a service it needs changes, costs become too high or it is misused. We give notice where we reasonably can, and block misuse immediately.</p>
 <h2>Changes</h2>
-<p>We may change these terms or PowerTasks. Changes apply from the day they are published, never to earlier events. The date above shows the latest version. If you do not agree with a change, stop using PowerTasks.</p>
+<p>We may change these terms when PowerTasks, the law or a service it depends on changes. If a change matters to you, PowerTasks shows you a note before it applies. Changes never apply to earlier events. The date above shows the latest version. If you do not agree with a change, stop using PowerTasks.</p>
 <h2>Law and disputes</h2>
-<p>Croatian law applies, without taking away any protection that mandatory law gives you. Which court decides follows the law on jurisdiction. If part of these terms is invalid, the rest still applies.</p>`);
+<p>Croatian law applies, without taking away any protection that the mandatory law of the country where you live gives you. Which court decides follows the law on jurisdiction. If part of these terms is invalid, the rest still applies.</p>`);
 
 export const PRIVACY_PAGE = page("Privacy policy", "/privacy", `
 <p><strong>In short.</strong> Your tasks stay in your browser and at Google. We do not receive or keep your tasks, and we run no database of users. If you switch settings sync on, your settings (no task titles) are also kept in your own Google Drive.</p>
