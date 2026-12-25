@@ -28,6 +28,8 @@ export function createMoveButton({ countLate, move }) {
   async function press(event) {
     if (!event.isTrusted || isMoving) return;
     isMoving = true;
+    // A count asked for before the press is out of date.
+    asked += 1;
     draw();
     try {
       await move();

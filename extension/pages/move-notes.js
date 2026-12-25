@@ -23,14 +23,18 @@ export function createMoveNotes({ draw, actions }) {
   let failure = "";
   let opened = "";
   let isBusy = false;
+  let loads = 0;
 
   async function load() {
-    try {
-      state = await ask("readMoveState");
-      failure = state.moveError;
-    } catch (error) {
-      failure = error.message;
-    }
+    loads += 1;
+
+    const mine = loads;
+    const [next, problem] = await ask("readMoveState").then((read) => [read, read.moveError], (error) => [state, error.message]);
+
+    // A slower, older answer must not replace a newer one.
+    if (mine !== loads) return;
+    state = next;
+    failure = problem;
     draw();
   }
 

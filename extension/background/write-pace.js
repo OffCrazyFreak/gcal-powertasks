@@ -18,7 +18,10 @@ async function waitForRoom() {
 }
 
 export function paceWrite() {
-  queue = queue.then(waitForRoom);
+  const next = queue.then(waitForRoom);
 
-  return queue;
+  // One failed read of storage must not stop every later change.
+  queue = next.catch(() => {});
+
+  return next;
 }

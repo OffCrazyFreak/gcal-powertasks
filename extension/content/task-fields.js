@@ -23,13 +23,14 @@ export function taskFields(task, priority, { onPriority, onDeadline }) {
   let timer = 0;
   // What was last sent, as the task shown can lag behind a save under way.
   let sent = task.deadline;
+  let saved = task.deadline;
 
   function save(day) {
     if (day === sent || !isTypedOut(day)) return;
     sent = day;
     problem.textContent = "";
-    onDeadline(task.id, day).catch((error) => {
-      sent = task.deadline;
+    onDeadline(task.id, day).then(() => { saved = day; }, (error) => {
+      sent = saved;
       problem.textContent = error.message;
     });
   }

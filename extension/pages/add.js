@@ -19,6 +19,8 @@ async function fill() {
   const [saved, { lists, isConnected }] = await Promise.all([key ? chrome.storage.session.get(key) : {}, ask("readOverview")]);
 
   draft = saved[key] ?? {};
+  // Read once, so selected text does not pile up in the session.
+  if (key) await chrome.storage.session.remove(key);
   title.value = draft.title ?? "";
   notes.value = draft.notes ?? "";
   link.closest("label").hidden = !draft.link;

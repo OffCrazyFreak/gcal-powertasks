@@ -92,6 +92,11 @@ export function createSelectView({ draw }) {
       element("div", {}, element("button", { type: "button", class: "tonal", "data-focus": "done", text: "Done", onclick: () => change("done") }), day, list, remove, apply));
   }
 
+  // Taken now: the note can change before the press.
+  function undoButton({ batch }) {
+    return element("button", { type: "button", class: "text", "data-focus": "undo-change", text: "Undo", onclick: () => run("undoChanges", { batch }) });
+  }
+
   function render(data, query) {
     const shown = data.tasks.filter(({ list }) => data.settings.reveal || data.settings.lists[list]?.shown !== false);
     const open = searchTasks(shown, query, data.settings).filter((task) => !task.done);
@@ -105,7 +110,7 @@ export function createSelectView({ draw }) {
       !rows.length && element("p", { class: "empty dim", text: "No open tasks" }),
       isBusy ? element("div", { class: "note", role: "status" }, element("p", { text: "Working…" })) : picked.size > 0 && bar(data.lists),
       !isBusy && note && element("div", { class: `note ${note.isWarning ? "warning" : ""}`, role: "status" }, element("p", { text: note.text }),
-        note.undo.length > 0 && element("button", { type: "button", class: "text", "data-focus": "undo-change", text: "Undo", onclick: () => run("undoChanges", { batch: note.batch }) })));
+        note.undo.length > 0 && undoButton(note)));
   }
 
   return { render };

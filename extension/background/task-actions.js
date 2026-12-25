@@ -16,7 +16,7 @@ const count = (number) => `${number} ${number === 1 ? "task" : "tasks"}`;
 
 // Clearing a day would also drop a time added to it since.
 async function checkUntimed(task) {
-  if ((await findToolTask(task)).scheduledTime) throw new Error("It has a time now, so it kept its day.");
+  if ((await findToolTask(task)).scheduledTime) throw Object.assign(new Error("It has a time now, so it kept its day."), { isKept: true });
 }
 
 // Writing a day through the public API drops the time, so a dated task goes through the tool server.
@@ -88,6 +88,13 @@ function inTurn(work) {
   return next;
 }
 
+// Signed out meanwhile, the titles of that account must not be saved again.
+async function saveNote(lastChange) {
+  const { refreshToken } = await chrome.storage.local.get("refreshToken");
+
+  if (refreshToken) await chrome.storage.session.set({ lastChange });
+}
+
 async function apply(steps, isUndo) {
   const undo = [];
   const left = [];
@@ -96,12 +103,13 @@ async function apply(steps, isUndo) {
   let changed = 0;
 
   // Kept by the background, as the toolbar menu closes on any click outside it.
-  await chrome.storage.session.set({ lastChange: null });
+  // An Undo keeps its record until each step is taken back.
+  if (!isUndo) await chrome.storage.session.set({ lastChange: null });
   // Without a fresh read nothing can be told apart from a later change, so Undo waits.
   if (isUndo && !(await syncTasks({ isForced: true }).then(() => true, () => false))) {
     const note = { text: "Google could not be reached, so nothing was put back yet.", undo: steps, isWarning: true };
 
-    return chrome.storage.session.set({ lastChange: { ...note, batch } });
+    return saveNote({ ...note, batch });
   }
   for (const [index, step] of steps.entries()) {
     const { id, action, value } = step;
@@ -114,10 +122,11 @@ async function apply(steps, isUndo) {
       await CHANGES[action]({ ...task, id }, value, (back) => undo.push({ id, ...back }));
       changed += 1;
       // Saved as it goes, so a stopped worker loses no way back.
-      await chrome.storage.session.set({ lastChange: { batch, text: `${count(changed)} changed`, undo: isUndo ? steps.slice(index + 1) : undo } });
+      await saveNote({ batch, text: `${count(changed)} changed`, undo: isUndo ? [...left, ...steps.slice(index + 1)] : undo });
     } catch (error) {
       failed.push(`${task.title}: ${error.message}`);
-      if (isUndo) left.push(step);
+      // Offering it again would only fail the same way.
+      if (isUndo && !error.isKept) left.push(step);
       // A lost time must not be repeated on every task.
       if (error.isLostTime) {
         const rest = steps.slice(index + 1);
@@ -133,7 +142,7 @@ async function apply(steps, isUndo) {
   const done = isUndo ? `${count(changed)} put back` : `${count(changed)} ${WORDS[steps[0]?.action]}`;
   const note = { text: failed.length ? failed.join("; ") : done, undo: isUndo ? left : undo, isWarning: failed.length > 0 };
 
-  await chrome.storage.session.set({ lastChange: { ...note, batch } });
+  await saveNote({ ...note, batch });
 }
 
 export function changeTasks({ ids, action, value }) {
