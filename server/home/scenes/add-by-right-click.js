@@ -30,7 +30,7 @@ export const addByRightClick = {
     const chips = chipsAt(today.spots, today.chipHeight);
     const menu = add("abs menu", "<span>Copy</span><span>Print</span><span class=\"chosen\"><i></i>Add to Google Tasks</span>");
     const form = add("abs form", FORM);
-    const [menuX, menuY] = [words.x + words.width * 0.6, Math.min(words.y + 14, half.height - menu.offsetHeight - 4)];
+    const [menuX, menuY] = [words.x + words.width * 0.6, Math.min(words.y + 14, (box.isPhone ? box.height : half.height) - menu.offsetHeight - 4)];
     const [formX, formY] = [Math.max(8, half.width * 0.5 - form.offsetWidth / 2), Math.max(8, half.height * 0.52 - form.offsetHeight / 2)];
     const button = form.querySelector("em");
 
