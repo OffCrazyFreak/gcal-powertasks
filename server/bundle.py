@@ -35,6 +35,11 @@ def fill(text, empty, value):
     return text.replace(empty, value)
 
 
+def inside(value):
+    """Text safe between the double quotes of a script."""
+    return json.dumps(value)[1:-1]
+
+
 def main(name, contact, output):
     parts = {
         "style": "".join((HERE / "home" / file).read_text() for file in ("page.css", "stage.css")),
@@ -44,7 +49,7 @@ def main(name, contact, output):
     assets = {address: base64.b64encode(file.read_bytes()).decode() for address, file in ASSETS.items()}
     worker = joined(HERE / "worker.js", set())
     # The name and address are filled in only here, so they never enter the repository.
-    worker = fill(fill(worker, "CONTROLLER-NAME-TO-BE-SET", name), "CONTACT-ADDRESS-TO-BE-SET", contact)
+    worker = fill(fill(worker, "CONTROLLER-NAME-TO-BE-SET", inside(name)), "CONTACT-ADDRESS-TO-BE-SET", inside(contact))
     worker = fill(worker, 'const PARTS = { style: "", script: "" };', f"const PARTS = {json.dumps(parts)};")
     worker = fill(worker, "const ASSETS = {};", f"const ASSETS = {json.dumps(assets)};")
     pathlib.Path(output).write_text(worker)

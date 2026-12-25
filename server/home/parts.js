@@ -4,6 +4,10 @@ import { EASE } from "./timeline.js";
 const CURSOR = '<svg viewBox="0 0 24 24"><path d="M4 2l15 11.5-6.6.8L16 22l-3.2 1.4-3.6-7.6L4 20.4z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 const TARGET = '<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.5"><circle cx="6" cy="6" r="4.8"/><circle cx="6" cy="6" r="1.5" fill="#fff"/></svg>';
 
+// Text on a coloured task, and on the dark page.
+export const INK = "#0b0f18";
+export const LIGHT = "#eef3ff";
+
 export const stage = () => document.getElementById("stage");
 export const at = (x, y, extra = "") => `translate(${x}px,${y}px)${extra}`;
 
@@ -83,9 +87,4 @@ export function spotOf(node) {
   const [inner, outer] = [node, stage()].map((one) => one.getBoundingClientRect());
 
   return { x: inner.x - outer.x, y: inner.y - outer.y, width: inner.width, height: inner.height };
-}
-
-// Types `word` letter by letter.
-export function type(timeline, node, word, start, pace) {
-  timeline.step(start, pace * word.length, (share) => { node.textContent = word.slice(0, share > 0 ? Math.min(word.length, Math.floor(share * word.length) + 1) : 0); });
 }

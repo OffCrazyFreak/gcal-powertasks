@@ -11,8 +11,10 @@ a:hover{text-decoration-color:currentColor}
 :focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}
 #backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 
-.page{min-height:var(--view);display:grid;grid-template-columns:minmax(330px,5fr) minmax(0,7fr);gap:clamp(24px,4vw,72px);align-items:center;padding:max(28px,env(safe-area-inset-top)) clamp(20px,4.4vw,72px) max(28px,env(safe-area-inset-bottom))}
-.intro{position:relative;display:flex;flex-direction:column;align-items:flex-start;max-width:33rem}
+.page{min-height:var(--view);display:grid;grid-template-columns:minmax(330px,5fr) minmax(0,7fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(24px,4vw,72px);padding:max(28px,env(safe-area-inset-top)) clamp(20px,4.4vw,72px) max(28px,env(safe-area-inset-bottom))}
+.intro{grid-area:2/1;position:relative;display:flex;flex-direction:column;align-items:flex-start;max-width:33rem}
+.more{grid-area:3/1;position:relative;max-width:33rem}
+.tour,.features{grid-area:1/2/-1/2;align-self:center}
 .brand{display:flex;flex-wrap:wrap;align-items:center;gap:.24em;font:800 clamp(42px,5vw,84px)/1 var(--display);letter-spacing:-.025em}
 .brand svg{width:1.08em;height:1.08em;flex:none}
 .lead{margin-top:1.1em;font-size:clamp(18px,1.55vw,23px);line-height:1.4;max-width:25em;text-wrap:balance}
@@ -34,10 +36,13 @@ a:hover{text-decoration-color:currentColor}
 .features{font-size:19px;line-height:1.9;padding-left:1.2em}
 
 .tour{min-width:0;display:flex;flex-direction:column}
-.caption{position:relative;align-self:start;width:fit-content;min-height:2.45em;font:700 clamp(21px,2vw,30px)/1.2 var(--display);letter-spacing:-.012em;text-wrap:balance}
-.caption span{display:block;margin-top:.3em;font:400 clamp(15px,1.15vw,17px)/1.45 var(--font);letter-spacing:0;color:var(--dim)}
+.caption{position:relative;display:grid;width:fit-content;text-wrap:balance}
+.caption div{grid-area:1/1;visibility:hidden}
+.caption .shown{visibility:visible}
+.caption h2{font:700 clamp(21px,2vw,30px)/1.2 var(--display);letter-spacing:-.012em}
+.caption p{margin-top:.4em;font:400 clamp(15px,1.15vw,17px)/1.45 var(--font);color:var(--dim)}
 .stage{position:relative;height:clamp(380px,calc(var(--view)*.58),600px);margin-top:22px;contain:layout style;user-select:none;-webkit-user-select:none}
-.controls{position:relative;display:flex;align-items:flex-end;gap:12px;margin-top:18px}
+.controls{order:1;position:relative;display:flex;align-items:flex-end;gap:12px;margin-top:18px}
 .play{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#26314a;color:var(--fg);cursor:pointer;display:grid;place-items:center}
 .play:hover{background:#3b4761}
 .play svg{width:18px;height:18px}
@@ -46,34 +51,27 @@ a:hover{text-decoration-color:currentColor}
 .tab::after,.tab i{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:color-mix(in srgb,var(--fg) 50%,transparent)}
 .tab i{z-index:1;background:var(--fg);transform:scaleX(0);transform-origin:0 50%}
 .tab:hover,.tab[aria-selected=true]{color:var(--fg)}
-/* Too narrow for eight names: bars alone, the names stay for screen readers. */
-@container (max-width:560px){.tab span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.tab::after,.tab i{bottom:20px;height:4px}}
+/* Too narrow for eight names: bars alone, the open one thicker. The names stay for screen readers. */
+@container (max-width:520px){.tab{font-size:12px}}
+@container (max-width:440px){.tab span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.tab::after,.tab i{bottom:20px;height:4px}.tab[aria-selected=true]::after,.tab[aria-selected=true] i{bottom:19px;height:6px;border-radius:3px}}
 
 /* The backdrop is held back behind words, so its colours never cost contrast. */
-.intro::before,.caption::before,.controls::before,#panel::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--bg);box-shadow:0 0 44px 36px var(--bg);opacity:.93;pointer-events:none}
+.intro::before,.more::before,.caption::before,.controls::before,#panel::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--bg);box-shadow:0 0 44px 36px var(--bg);opacity:.93;pointer-events:none}
 #panel{position:relative}
 #panel::before{opacity:.8}
 
-@media (max-width:1240px){.caption{min-height:3.5em}}
+@media (max-width:1240px){.tabs{gap:4px}}
 @media (max-width:860px) and (orientation:portrait),(max-width:680px){
-  .page{grid-template-columns:minmax(0,1fr);align-items:start;align-content:start;gap:26px;padding-top:max(26px,env(safe-area-inset-top))}
-  /* The button comes before the tour, the other stores and the small print after it. */
-  .intro,.stores{display:contents}
+  .page{display:block;padding-top:max(26px,env(safe-area-inset-top))}
   .brand{font-size:clamp(34px,11.5vw,60px)}
-  .lead{margin-top:-12px;font-size:18px}
-  .get{width:100%;margin-top:0}
-  .note{margin-top:-14px}
-  .note:empty{margin-top:-26px}
-  .tour{order:1;margin-top:6px}
-  .links{order:2;margin-top:0}
-  .fine{order:3;margin-top:0;font-size:14px}
-  .features{order:1}
-  .caption{font-size:20px}
+  .lead{margin-top:14px;font-size:18px}
+  .get{width:100%;margin-top:26px}
+  .tour,.features{margin-top:34px}
+  .more{margin-top:20px}
+  .fine{font-size:14px}
+  .caption h2{font-size:20px}
   .stage{height:356px}
-  .tabs{gap:4px}
-  .lead,.note,.links,.fine,.brand{position:relative}
-  .lead::before,.note:not(:empty)::before,.links::before,.fine::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--bg);box-shadow:0 0 24px 14px var(--bg);opacity:.93}
 }
-@media (max-height:520px) and (orientation:landscape) and (min-width:681px){.page{align-items:start;padding-block:16px}.stage{height:330px}.get,.fine{margin-top:1rem}}
+@media (max-height:520px) and (orientation:landscape) and (min-width:681px){.page{padding-block:16px}.stage{height:330px}.get,.fine{margin-top:1rem}}
 @media (prefers-reduced-motion:reduce){.get,.get:hover{transition:none;transform:none}}
 @media (forced-colors:active){.get,.play,.chip,.window,.panel{border:1px solid}.tab::after{background:GrayText}.tab i{background:Highlight}}

@@ -3,9 +3,9 @@ import { chipsAt, frame } from "../layout.js";
 import { add, at, fade, pointer, popIn, press, spotOf } from "../parts.js";
 import { EASE } from "../timeline.js";
 
-const FORM = `<h4>New task</h4><label>Title<b>Book the campsite</b></label>
+const FORM = `<h4><i></i>New task</h4><label>Title<b>Book the campsite</b></label>
 <div><label>List<b>Home</b></label><label>Date<b>Today</b></label></div><em>Add task</em>`;
-const [RIGHT_CLICK, PICK, SUBMIT] = [1000, 1700, 2650];
+const [RIGHT_CLICK, PICK, SUBMIT] = [1050, 1750, 3000];
 
 // Today's column in short: beside the page, or under it on a phone.
 function todaySpots({ width, height, isPhone }, page) {
@@ -34,10 +34,10 @@ export const addByRightClick = {
     const [formX, formY] = [Math.max(8, half.width * 0.5 - form.offsetWidth / 2), Math.max(8, half.height * 0.52 - form.offsetHeight / 2)];
     const button = form.querySelector("em");
 
-    popIn(timeline, page, 60, half.x, half.y, 380);
+    popIn(timeline, page, 160, half.x, half.y, 380);
     if (!box.isPhone) head.style.width = `${today.wide}px`;
-    popIn(timeline, head, 200, today.x, today.headTop);
-    ["essay", "groceries"].forEach((id, index) => popIn(timeline, chips[id], 260 + index * 60, today.spots[id].x, today.spots[id].y));
+    popIn(timeline, head, 260, today.x, today.headTop);
+    ["essay", "groceries"].forEach((id, index) => popIn(timeline, chips[id], 320 + index * 60, today.spots[id].x, today.spots[id].y));
 
     picked.firstChild.style.transform = "scaleX(0)";
     timeline.to(picked.firstChild, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 480, 340, EASE.move);

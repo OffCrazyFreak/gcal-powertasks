@@ -32,7 +32,7 @@ function rowSpots({ width, height, isPhone }) {
     rows: byId(BY_TIME, (id, index) => line(index)),
     // A staircase: the more urgent, the wider.
     ranked: byId(BY_PRIORITY, (id, index) => line(index, 1 - (3 - TASKS[id].rank) * (isPhone ? 0.06 : 0.13))),
-    flagged: byId(BY_PRIORITY, (id, index) => line(index, isPhone ? 1 : 0.46)),
+    flagged: byId(BY_PRIORITY, (id, index) => line(index, isPhone ? 1 : 0.56)),
   };
 }
 
@@ -82,11 +82,14 @@ export function chipsAt(spots, height, options = () => ({})) {
   });
 }
 
-// Longer ways take a little longer. Returns when it arrives.
-export function travel(timeline, node, from, to, start, fromHeight, toHeight = fromHeight) {
+// Longer ways take a little longer. `swing` carries it out to the side on the way. Returns when it arrives.
+export function travel(timeline, node, from, to, start, fromHeight, toHeight = fromHeight, swing = 0) {
   const duration = Math.min(900, 420 + Math.hypot(to.x - from.x, to.y - from.y) * 0.8);
+  const middle = { x: (from.x + to.x) / 2 + swing, y: (from.y + to.y) / 2, width: (from.width + to.width) / 2 };
+  const ends = [frame(from, fromHeight), frame(to, toHeight)];
 
-  timeline.to(node, [frame(from, fromHeight), frame(to, toHeight)], start, duration, EASE.move);
+  if (!swing) timeline.to(node, ends, start, duration, EASE.move);
+  else timeline.to(node, [{ ...ends[0], easing: "cubic-bezier(.5,0,.8,.6)" }, { ...frame(middle, (fromHeight + toHeight) / 2), easing: "cubic-bezier(.2,.4,.3,1)" }, ends[1]], start, duration, "linear");
 
   return start + duration;
 }

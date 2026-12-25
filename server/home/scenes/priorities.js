@@ -34,7 +34,7 @@ export const priorities = {
       fade(timeline, level, when + 180, 0, 1, 200);
       // Rows on their way up pass over the ones going down.
       chips[id].style.zIndex = TASKS[id].rank;
-      travel(timeline, chips[id], rows[id], ranked[id], 2050 + index * 60, rowHeight);
+      travel(timeline, chips[id], rows[id], ranked[id], 1950 + index * 90, rowHeight, rowHeight, ranked[id].y < rows[id].y ? 24 : 0);
     });
   },
 };

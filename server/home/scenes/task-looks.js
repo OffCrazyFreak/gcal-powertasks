@@ -1,12 +1,10 @@
 import { chipsAt, layout, travel } from "../layout.js";
-import { add, at, fade, pointer, popIn, spotOf } from "../parts.js";
+import { add, at, fade, INK, LIGHT, pointer, popIn, spotOf } from "../parts.js";
 import { TASKS } from "../tasks.js";
 import { EASE } from "../timeline.js";
 
 const STYLES = ["Solid", "Faded", "Outline"];
-const [FADED, OUTLINE, HIDE] = [1050, 1800, 2600];
-const INK = "#0b0f18";
-const LIGHT = "#eef3ff";
+const [FADED, OUTLINE, HIDE] = [1100, 1950, 2900];
 
 function controls({ width, isPhone }) {
   const node = add(`abs looks${isPhone ? " flat" : ""}`, `<h4>Task style</h4><div class="choice"><i></i>${STYLES.map((style) => `<span>${style}</span>`).join("")}</div>
@@ -42,7 +40,7 @@ export const taskLooks = {
     const slide = (index) => ({ transform: at(styles[index].offsetLeft - styles[0].offsetLeft, 0) });
 
     slider.style.width = `${styles[0].offsetWidth}px`;
-    popIn(timeline, card, 80, 0, box.isPhone ? 0 : 12);
+    popIn(timeline, card, 180, 0, box.isPhone ? 0 : 12);
     timeline.to(slider, [slide(0), slide(1)], FADED, 260, EASE.move);
     timeline.to(slider, [slide(1), slide(2)], OUTLINE, 260, EASE.move);
     timeline.to(toggle, [{ backgroundColor: "#4a5878" }, { backgroundColor: "#7fb0ff" }], HIDE, 200, "linear");
@@ -57,7 +55,7 @@ export const taskLooks = {
 
       node.classList.add("bare");
       if (!box.isPhone) node.style.fontSize = "16px";
-      popIn(timeline, node, 140 + index * 45, x, y, 360);
+      popIn(timeline, node, 220 + index * 45, x, y, 360);
       if (TASKS[id].isDone) return timeline.to(node, [{ opacity: 1, transform: at(x, y) }, { opacity: 0, transform: at(x, y, " scale(.94)") }], HIDE + 80, 220, EASE.in);
       restyle(timeline, node);
       travel(timeline, node, looks[id], openLooks[id], HIDE + 200, lookHeight);

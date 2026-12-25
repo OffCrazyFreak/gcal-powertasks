@@ -17,8 +17,8 @@ function roll(timeline, holder, words, classes, distance) {
 }
 
 function bigCount(timeline, { width, height }) {
-  const size = Math.min(height * 0.52, width * 0.34);
-  const [x, y] = [width * 0.56, height * 0.18];
+  const size = Math.min(height * 0.52, width * 0.28);
+  const [x, y] = [width * 0.65, height * 0.2];
   const holder = add("abs roller");
 
   Object.assign(holder.style, { width: `${size * 0.8}px`, height: `${size * 0.86}px`, transform: at(x, y), fontSize: `${size}px` });
@@ -34,7 +34,7 @@ function bigCount(timeline, { width, height }) {
 export const deadlines = {
   name: "Deadlines",
   title: "A missed deadline counts the days",
-  text: "The flag stays on the task, wherever you move it.",
+  text: "Once a task is past its deadline, a red tag says by how much, wherever you move it.",
   build(timeline, box) {
     const { ranked, flagged, rowHeight } = layout(box);
     const chips = chipsAt(ranked, rowHeight, taskTail);

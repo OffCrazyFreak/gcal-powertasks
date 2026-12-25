@@ -3,14 +3,20 @@ const ROW = 26;
 const SLANT = 0.16;
 const FRAME = 31;
 
-// The same scattered cells on every visit.
+// Always the same for one cell, so a phone hiding its address bar does not shuffle the calendar.
+function chance(column, row, salt) {
+  const value = Math.sin(column * 127.1 + row * 311.7 + salt * 74.7) * 43758.5453;
+
+  return value - Math.floor(value);
+}
+
 function scatter(columns, rows) {
   const cells = [];
-  let seed = 7;
-  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
   for (let column = -1; column <= columns; column += 1) {
-    for (let row = -2; row < rows; row += 1) if (next() < 0.3) cells.push({ column, row, hue: HUES[Math.floor(next() * 4)], lag: next() });
+    for (let row = -2; row < rows; row += 1) {
+      if (chance(column, row, 0) < 0.3) cells.push({ column, row, hue: HUES[Math.floor(chance(column, row, 1) * 4)], lag: chance(column, row, 2) });
+    }
   }
 
   return cells;
@@ -34,9 +40,9 @@ export class Backdrop {
   }
 
   resize() {
-    if (!this.context || !this.detail) return;
+    if (!this.context) return;
 
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5) * this.detail;
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5) * (this.detail || 0.5);
 
     this.width = window.innerWidth;
     this.height = window.innerHeight;
@@ -83,10 +89,11 @@ export class Backdrop {
   }
 
   loop(start) {
-    let [last, mark, count] = [start, start, 0];
+    // The first second and a half is the page loading, which says little about the computer.
+    let [last, mark, count] = [start, start + 1500, 0];
     const next = (now) => {
       this.frame = requestAnimationFrame(next);
-      count += 1;
+      if (now > mark) count += 1;
       if (now - mark > 2000) {
         this.easeOff(count, now - mark);
         [mark, count] = [now, 0];

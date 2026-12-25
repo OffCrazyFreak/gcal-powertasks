@@ -3,16 +3,19 @@ import { add, at, fade, popIn, recolour } from "../parts.js";
 import { LISTS, TASKS } from "../tasks.js";
 import { EASE } from "../timeline.js";
 
-// Round again: the tasks fly back from the last scene to their days, all in one colour.
+// Round again: the tasks fly back from the last scene to their days and lose their colour on the way.
 function flyBack(timeline, spots, chips) {
   Object.entries(chips).forEach(([id, node], index) => {
     const from = spots.openLooks[id];
+    const fill = node.querySelector(".fill");
 
     node.style.opacity = 0;
-    fade(timeline, node, from ? 0 : 200 + index * 30, 0, TASKS[id].isDone ? 0.42 : 1, 240);
+    fade(timeline, node, from ? 60 : 300 + index * 30, 0, TASKS[id].isDone ? 0.42 : 1, 200);
     if (!from) return;
     Object.assign(node.style, frame(from, spots.lookHeight));
-    travel(timeline, node, from, spots.week[id], 60 + index * 30, spots.lookHeight, spots.chipHeight);
+    travel(timeline, node, from, spots.week[id], 140 + index * 30, spots.lookHeight, spots.chipHeight);
+    fill.style.clipPath = "circle(420px at 15px 50%)";
+    timeline.to(fill, [{ clipPath: "circle(420px at 15px 50%)" }, { clipPath: "circle(0px at 15px 50%)" }], 520 + index * 30, 360, "ease-in");
   });
 }
 
@@ -27,11 +30,11 @@ export const listColours = {
     const keys = Object.keys(LISTS);
     const names = keys.map((key) => add("abs key", `<i><s></s></i>${LISTS[key]}`));
     const places = spread(names, 4, box.width - 8);
-    const start = isFlowing ? 700 : 300;
+    const start = isFlowing ? 850 : 300;
     const y = box.height - 44;
 
     if (isFlowing) {
-      fade(timeline, grid, 60, 0, 1, 400);
+      fade(timeline, grid, 160, 0, 1, 400);
       grid.style.opacity = 0;
       flyBack(timeline, spots, chips);
     }

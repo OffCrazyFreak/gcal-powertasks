@@ -5,13 +5,13 @@ import { UNFINISHED } from "../tasks.js";
 export const moveToToday = {
   name: "Move to today",
   title: "Unfinished tasks move to today",
-  text: "See the list in the toolbar menu, press once, and undo if you like. Repeating tasks move too.",
+  text: "One press in Calendar or in the toolbar menu, and Undo if you need it. Repeating tasks move too.",
   build(timeline, box) {
     const spots = layout(box);
     const glow = add("abs glow");
     const grid = weekGrid(box, spots);
     const chips = chipsAt(spots.week, spots.chipHeight);
-    const offer = add("abs pill", `<span>${UNFINISHED.length} unfinished</span><em>Move to today</em>`);
+    const offer = add("abs pill lone", `<em>Move ${UNFINISHED.length} to today</em>`);
     const [x, y, click] = [(box.width - offer.offsetWidth) / 2, box.height - 64, 1500];
     let end = 0;
 
@@ -27,7 +27,7 @@ export const moveToToday = {
     });
     pulse(timeline, grid.querySelector(".today b"), click + 750, 1.16);
 
-    const done = add("abs pill said", `<span>${UNFINISHED.length} tasks moved to today</span><em>Undo</em>`);
+    const done = add("abs pill said", `<span>Moved ${UNFINISHED.length} tasks to today</span><em>Undo</em>`);
 
     fade(timeline, offer, click + 450);
     popIn(timeline, done, end - 100, (box.width - done.offsetWidth) / 2, y);

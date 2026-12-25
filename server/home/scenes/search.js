@@ -1,20 +1,34 @@
-import { chipsAt, frame, HEAD, layout } from "../layout.js";
-import { add, at, fade, popIn, taskTail, type } from "../parts.js";
+import { chipsAt, frame, layout } from "../layout.js";
+import { add, at, fade, INK, LIGHT, popIn, signal, stage, taskTail } from "../parts.js";
 import { BY_PRIORITY, TASKS } from "../tasks.js";
+import { MENU_TOP, PLACEHOLDER } from "../tasks-menu.js";
 import { EASE } from "../timeline.js";
 
-const GLASS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
 const WORD = "plan";
-const letter = (index) => 950 + index * 190;
+const letter = (index) => 1500 + index * 240;
+const matches = (id, letters) => TASKS[id].title.toLowerCase().includes(WORD.slice(0, letters));
 
-// The letter after which a task no longer matches.
-const lostAt = (id) => [...WORD].findIndex((_, index) => !TASKS[id].title.toLowerCase().includes(WORD.slice(0, index + 1)));
+function menuSpots({ width, height, isPhone }) {
+  const menuWidth = Math.min(460, width);
+  const left = (width - menuWidth) / 2;
+  const top = isPhone ? 106 : 170;
+  const step = Math.min(44, (height - top - 8) / BY_PRIORITY.length);
 
-function markMatch(timeline, node, start) {
-  const title = node.querySelector(".title");
-  const words = title.textContent;
+  return { menuWidth, left, top, step, row: (index) => ({ x: left + 8, y: top + index * step, width: menuWidth - 16 }) };
+}
 
-  timeline.step(start, 1, (share) => { title.innerHTML = share === 1 ? words.replace(/plan/i, "<mark>$&</mark>") : words; });
+// A coloured task becomes a row of the menu: its colour draws back into a dot.
+function turnIntoRow(timeline, node, rank, start) {
+  const end = add("tail row-end", `${rank === undefined ? "" : signal(rank)}<span>today</span>`, node);
+
+  node.style.background = "none";
+  // Where narrow screens leave out the circle, the name makes room for the dot.
+  if (stage().classList.contains("tight")) timeline.to(node, [{ paddingLeft: "8px" }, { paddingLeft: "30px" }], start, 300, EASE.move);
+  timeline.to(node.querySelector(".fill"), [{ clipPath: "circle(500px at 15px 50%)" }, { clipPath: "circle(6px at 15px 50%)" }], start, 460, EASE.move);
+  timeline.to(node, [{ color: INK }, { color: LIGHT }], start + 200, 200, "linear");
+  for (const part of node.querySelectorAll(":scope>.circle,:scope>.late,:scope>.level,:scope>.signal")) fade(timeline, part, start, 1, 0, 160);
+  end.style.opacity = 0;
+  fade(timeline, end, start + 260, 0, 1, 200);
 }
 
 export const search = {
@@ -23,45 +37,51 @@ export const search = {
   text: "The toolbar menu shows late and due tasks. A few letters find the rest.",
   build(timeline, box) {
     const { flagged, rowHeight } = layout(box);
-    const inner = box.width - 28;
-    const hitHeight = box.isPhone ? 58 : 84;
+    const { menuWidth, left, top, step, row } = menuSpots(box);
     const last = letter(WORD.length - 1);
-    const panel = add("abs panel");
-    const field = add("abs field", `${GLASS}<span></span><u></u>`);
+    const menu = add(`abs tasks-menu${box.isPhone ? " short" : ""}`, MENU_TOP);
+    const query = menu.querySelector(".menu-search span");
+    const heading = add("abs menu-heading", "Today");
+    const found = add("abs menu-heading", "2 tasks in all lists");
     const chips = chipsAt(flagged, rowHeight, taskTail);
-    const hit = (index) => ({ x: 14, y: HEAD + 44 + index * (hitHeight + 10), width: inner });
-    const sizes = [{ fontSize: box.isPhone ? "14px" : "16px" }, { fontSize: box.isPhone ? "17px" : "22px" }];
+    const height = step - 4;
 
-    Object.assign(panel.style, { width: `${box.width}px`, height: `${box.height - 2}px`, opacity: 0 });
-    timeline.to(panel, [{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "scale(1)" }], 40, 400);
-    timeline.to(panel, [{ height: `${box.height - 2}px` }, { height: `${hit(2).y + 6}px` }], last + 200, 520, EASE.move);
-    field.style.width = `${inner}px`;
-    popIn(timeline, field, 160, 14, 14);
-    type(timeline, field.querySelector("span"), WORD, letter(0), 190);
+    Object.assign(menu.style, { width: `${menuWidth}px`, height: `${box.height - 2}px` });
+    popIn(timeline, menu, 120, left, 0);
+    popIn(timeline, heading, 240, left + 18, top - 26);
+    fade(timeline, heading, letter(0), 1, 0, 120);
+    popIn(timeline, found, letter(0) + 100, left + 18, top - 26, 240);
+    timeline.step(letter(0), 240 * WORD.length, (share) => {
+      query.style.color = share > 0 ? LIGHT : "";
+      query.textContent = share > 0 ? WORD.slice(0, Math.min(WORD.length, Math.floor(share * WORD.length) + 1)) : PLACEHOLDER;
+      found.textContent = `${share < 0.25 ? 6 : share < 0.5 ? 4 : share < 0.75 ? 3 : 2} tasks in all lists`;
+    });
 
     BY_PRIORITY.forEach((id, index) => {
       const node = chips[id];
-      const row = { ...flagged[id], x: 14, y: flagged[id].y + 2, width: inner };
-      const lost = lostAt(id);
+      let place = index;
 
-      if (!box.isPhone) node.style.fontSize = sizes[0].fontSize;
-      if (!TASKS[id].lateDays) fade(timeline, node, 0, 0.5, 1, 260);
-      timeline.to(node, [frame(flagged[id], rowHeight), frame(row, rowHeight)], 80, 440, EASE.move);
-      if (lost >= 0) {
-        timeline.to(node, [{ opacity: 1, transform: at(row.x, row.y) }, { opacity: 0, transform: at(row.x + 26, row.y) }], letter(lost) + 80 + index * 20, 240, EASE.in);
-      } else {
-        timeline.to(node, [frame(row, rowHeight), frame(hit(0), hitHeight)], last + 160, 520, EASE.move);
-        timeline.to(node.querySelector(".title"), sizes, last + 160, 520, EASE.move);
-        markMatch(timeline, node, last + 380);
+      if (!TASKS[id].lateDays) fade(timeline, node, 0, 0.5, 1, 240);
+      timeline.to(node, [{ ...frame(flagged[id], rowHeight), fontSize: box.isPhone ? "13px" : "16px" }, { ...frame(row(index), height), fontSize: box.isPhone ? "14px" : "15px" }], 120, 480, EASE.move);
+      turnIntoRow(timeline, node, TASKS[id].rank, 160);
+      // Every letter drops what no longer matches, and the rest closes up.
+      for (let letters = 1; letters <= WORD.length; letters += 1) {
+        const start = letter(letters - 1) + 60;
+        const from = row(place);
+
+        if (!matches(id, letters)) return timeline.to(node, [{ opacity: 1 }, { opacity: 0 }], start, 120, "linear");
+        place = BY_PRIORITY.filter((other) => matches(other, letters)).indexOf(id);
+        if (row(place).y !== from.y) timeline.to(node, [{ transform: at(from.x, from.y) }, { transform: at(from.x, row(place).y) }], start + 40, 200, EASE.move);
       }
     });
 
-    // Search covers every list and day, so Friday's task turns up as well.
-    const { sprint } = chipsAt({ sprint: hit(1) }, hitHeight);
+    // Search covers every list and day, so tomorrow's task turns up as well.
+    const { sprint } = chipsAt({ sprint: row(1) }, height);
 
-    popIn(timeline, sprint, last + 280, hit(1).x, hit(1).y);
-    sprint.querySelector(".title").style.fontSize = sizes[1].fontSize;
-    markMatch(timeline, sprint, last + 380);
-    popIn(timeline, add("abs found", "2 tasks in all lists"), last + 420, 18, HEAD + 12);
+    turnIntoRow(timeline, sprint, undefined, 0);
+    sprint.querySelector(".row-end span").textContent = "tomorrow";
+    sprint.style.fontSize = box.isPhone ? "14px" : "15px";
+    popIn(timeline, sprint, last + 160, row(1).x, row(1).y);
+    timeline.to(menu, [{ height: `${box.height - 2}px` }, { height: `${row(2).y + 8}px` }], last + 260, 420, EASE.move);
   },
 };

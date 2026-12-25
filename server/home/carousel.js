@@ -1,4 +1,5 @@
 import { EASE, Timeline } from "./timeline.js";
+import { watchStage } from "./watch-stage.js";
 
 const HOLD = 1500;
 const PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
@@ -14,6 +15,8 @@ export class Carousel {
     for (const id of ["stage", "tabs", "play", "panel", "caption"]) this[id] = document.getElementById(id);
     this.tabs.innerHTML = scenes.map(({ name }, index) => `<button class="tab" type="button" role="tab" id="tab-${index}" aria-controls="panel"><span>${name}</span><i></i></button>`).join("");
     this.buttons = [...this.tabs.children];
+    // All captions share one place, so the controls never move under the pointer.
+    this.caption.innerHTML = scenes.map(({ title, text }) => `<div><h2>${title}</h2><p>${text}</p></div>`).join("");
     this.listen();
     this.show(0);
     // The caption has pushed the page to its final size by now.
@@ -34,7 +37,7 @@ export class Carousel {
     if (ghost) this.stage.append(ghost);
     this.timeline = new Timeline();
     this.scenes[index].build(this.timeline, { width: this.stage.clientWidth, height: this.stage.clientHeight, isPhone: this.stage.clientWidth < 480 }, isFlowing);
-    this.timeline.to(ghost ?? this.stage, [{ opacity: ghost ? 1 : 0 }, { opacity: ghost ? 0 : 1 }], 0, 260, "linear");
+    this.timeline.to(ghost ?? this.stage, [{ opacity: ghost ? 1 : 0 }, { opacity: ghost ? 0 : 1 }], 0, ghost ? 160 : 260, "linear");
     this.timeline.start(HOLD, () => { this.isOver = true; this.next(); });
     this.describe(isFlowing);
     this.startProgress();
@@ -66,10 +69,8 @@ export class Carousel {
   }
 
   describe(isFlowing) {
-    const { title, text } = this.scenes[this.index];
-
-    this.caption.innerHTML = `${title}<span>${text}</span>`;
-    if (isFlowing) this.caption.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 360, easing: EASE.out });
+    [...this.caption.children].forEach((caption, place) => caption.classList.toggle("shown", place === this.index));
+    if (isFlowing) this.caption.children[this.index].animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 360, easing: EASE.out });
     this.panel.setAttribute("aria-labelledby", `tab-${this.index}`);
     this.buttons.forEach((button, place) => {
       button.setAttribute("aria-selected", place === this.index);
@@ -143,6 +144,7 @@ export class Carousel {
     this.tabs.addEventListener("focusin", ({ target }) => {
       if (!this.wantsMotion || !target.matches(":focus-visible")) return;
       this.wantsMotion = false;
+      this.hasChosen = true;
       this.freeze();
       this.sync();
     });
@@ -154,23 +156,10 @@ export class Carousel {
       this.wantsMotion = !matches && (this.wantsMotion || !this.hasChosen);
       this.show(this.index);
     });
-    this.watchSize();
-  }
-
-  watchSize() {
-    let timer;
-    let size;
-    const { stage } = this;
-
-    new window.IntersectionObserver(([{ isIntersecting }]) => { this.isSeen = isIntersecting; this.sync(); }).observe(stage);
-    new window.ResizeObserver(() => {
-      const now = `${stage.clientWidth} ${stage.clientHeight}`;
-
-      if (now === size) return;
-      clearTimeout(timer);
-      if (size) timer = setTimeout(() => this.show(this.index), 160);
-      size = now;
-    }).observe(stage);
+    watchStage(this.stage, {
+      onSeen: (isSeen) => { this.isSeen = isSeen; this.sync(); },
+      onResize: () => this.show(this.index),
+    });
 
     let settling;
 
