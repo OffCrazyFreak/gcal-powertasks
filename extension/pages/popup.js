@@ -31,7 +31,7 @@ function note(text, label, onclick, kind = "") {
 }
 
 function termsNote() {
-  const link = element("a", { href: "https://powertasks.app/terms", target: "_blank", rel: "noreferrer", text: "terms of use" });
+  const link = element("a", { href: "https://powertasks.app/terms-of-use", target: "_blank", rel: "noreferrer", text: "terms of use" });
 
   return element("div", { class: "note", role: "status" }, element("p", {}, "The ", link, " have changed. By continuing to use PowerTasks you accept them."),
     element("button", { type: "button", class: "text", "data-focus": "terms", text: "OK", onclick: () => actions.run("dismissTerms") }));

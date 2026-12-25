@@ -9,13 +9,15 @@
 
 # PowerTasks
 
-**Colour your Google Calendar tasks by list, and carry unfinished ones to today.**
+**Colour Google Tasks by list in Google Calendar. Set priorities, search across lists and move unfinished tasks to today with a preview and Undo.**
+
+[Get the free browser extension](https://powertasks.app/)
 
 [![CI](https://github.com/OffCrazyFreak/gcal-powertasks/actions/workflows/ci.yml/badge.svg)](https://github.com/OffCrazyFreak/gcal-powertasks/actions/workflows/ci.yml) [![License: BUSL 1.1](https://img.shields.io/badge/License-BUSL%201.1-blue.svg)](LICENSE) ![Chrome 140+](https://img.shields.io/badge/Chrome%20%26%20Edge-140%2B-4285f4) ![Firefox 142+](https://img.shields.io/badge/Firefox%20%26%20Zen-142%2B-ff7139)
 
 ## Description
 
-Google Calendar shows every task in the same blue, whichever Google Tasks list it is in. PowerTasks gives each list its own colour, so work, studies and hobbies are told apart at a glance, and moves unfinished tasks to today the way reminders used to.
+PowerTasks automatically colours tasks by list so you can tell work, studies and hobbies apart. Use the toolbar or side panel to find tasks, check deadlines and edit several tasks at once.
 
 It is a browser extension with no dependencies and no build step, plus a small sign-in server. The code is source-available under BUSL-1.1. PowerTasks is not made or endorsed by Google.
 
@@ -29,7 +31,7 @@ Each Google Tasks list gets its own colour, so work, studies and home are told a
 
 ### Move to today
 
-Unfinished tasks move to today from the toolbar menu, with a preview and Undo, or with Alt+Shift+M. Tasks keep their times, and a moved one can show the day it came from.
+Unfinished tasks move to today from the toolbar menu, with a preview and Undo, or with Alt+Shift+M. A moved task can show the day it came from. Check its time after moving it because Google can drop the time.
 
 <img src="docs/screenshots/2-move-to-today.png" alt="Five unfinished tasks moved to today, with an Undo button" width="100%">
 <img src="docs/screenshots/move-to-today.gif" alt="A week before and after unfinished tasks move to today" width="100%">
@@ -82,7 +84,7 @@ A name that does not fit scrolls under the pointer (or always, or never), and a 
 - **Shortcuts**: Alt+Shift+C turns the colours off and on.
 - If switched on, a moved task's deadline shifts by the same days, and an event keeps its end when you change its start.
 
-PowerTasks warns you when tasks stay without a colour, and "Disconnect" takes back its Google access and deletes the saved tasks.
+PowerTasks warns you when tasks stay without a colour, and "Disconnect" takes back its Google access and clears the local task copies. Your tasks stay in Google Tasks.
 
 ## Install
 
@@ -104,7 +106,7 @@ A developer can instead run `python3 -I scripts/make-config.py <downloaded clien
 
 ## Privacy
 
-Your tasks stay in your browser's extension storage and travel only between your browser and Google. Calendar's page scripts never receive task titles. With one-click sign-in, sign-in requests pass through our server, which adds the app's secret and stores nothing. The extension has no analytics or ads; the website counts visits without cookies, outside the EEA, the UK and Switzerland. See the [privacy policy](https://powertasks.app/privacy) and [terms](https://powertasks.app/terms).
+Your tasks stay in your browser's extension storage and travel only between your browser and Google. Calendar's page scripts never receive task titles. With one-click sign-in, sign-in requests pass through our server, which adds the app's secret and stores nothing. The extension has no analytics or ads; the website counts visits without cookies, outside the EEA, the UK and Switzerland. See the [privacy policy](https://powertasks.app/privacy-policy) and [terms](https://powertasks.app/terms-of-use).
 
 ## How it works
 
@@ -153,4 +155,4 @@ Business Source License 1.1, see [LICENSE](LICENSE): you may use it to organise 
 
 ## Disclaimer
 
-PowerTasks is a free hobby project, provided "as is", without warranty. It can change and delete your tasks. As far as the law allows, the author is not liable for loss from using it or its source code; this does not cover intent, gross negligence or anything else the law does not let us exclude. See the [terms](https://powertasks.app/terms).
+PowerTasks is a free hobby project, provided "as is", without warranty. It can change and delete your tasks. As far as the law allows, the author is not liable for loss from using it or its source code; this does not cover intent, gross negligence or anything else the law does not let us exclude. See the [terms](https://powertasks.app/terms-of-use).

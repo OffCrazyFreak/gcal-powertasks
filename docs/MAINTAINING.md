@@ -35,3 +35,9 @@ When Mozilla approves the Firefox listing, set `FIREFOX_IS_LIVE` in `server/home
 - The nightly script repeats the moving rules of `extension/shared/move-plan.js` and `repeat-plan.js`, `extension/background/move-read.js`, `move-checks.js` and `mover.js`; change both sides.
 - Read store policy emails. Keep two-step sign-in and recovery codes for the Google, Mozilla and Microsoft accounts.
 - Moving, and giving dated tasks another day, use Google's Tasks MCP server, which has a daily request limit for the whole app. Check its use in Google Cloud as the number of users grows.
+
+## Search and sharing
+
+Keep the public pages in the sitemap and keep old policy links redirecting directly to the new addresses. Check the deployed sitemap, robots file, page titles, descriptions, canonical addresses and share image after a site change. The uninstall page stays out of search. Use Google Search Console and Bing Webmaster Tools to inspect the live addresses.
+
+For a feature change, compare the shipped version in each store with the tour, settings, listing copy, screenshots, project and profile descriptions. Check public pages after publishing. A package upload does not update dashboard copy or images.

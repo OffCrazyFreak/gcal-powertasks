@@ -7,7 +7,14 @@ export const WHO = "CONTROLLER-NAME-TO-BE-SET, Croatia";
 export const CONTACT = "CONTACT-ADDRESS-TO-BE-SET";
 
 export const SITE = "https://powertasks.app";
-const SUMMARY = "PowerTasks colours Google Tasks in Google Calendar by task list and moves unfinished tasks to today. A free browser extension.";
+const SUMMARIES = {
+  "/": "Colour Google Tasks by list in Google Calendar. Set priorities, flag missed deadlines, search tasks and move unfinished work to today with a preview and Undo.",
+  "/privacy-policy": "How PowerTasks uses Google Tasks and optional Drive sync, what stays in your browser and how to remove your data or revoke access.",
+  "/terms-of-use": "Read the PowerTasks terms of use, including how moving, editing, syncing and deleting Google Tasks work and when you can undo changes.",
+  "/uninstalled": "What stays in Google Tasks after you remove PowerTasks and how to disconnect your account.",
+};
+
+const IMAGE_ALT = "PowerTasks showing four colour-coded Google Tasks with priorities and the Move to today button";
 
 const STYLE = ":root{color-scheme:light dark}body{font:16px/1.6 system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem}"
   + "img{max-width:100%;height:auto;border-radius:12px}";
@@ -17,25 +24,32 @@ export function head(title, path, style = STYLE) {
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
-<meta name="description" content="${SUMMARY}">
+<meta name="description" content="${SUMMARIES[path]}">
 <link rel="canonical" href="${SITE}${path}">
 <link rel="icon" type="image/png" href="/icon.png">
+${path === "/uninstalled" ? '<meta name="robots" content="noindex">' : ""}
+<meta property="og:site_name" content="PowerTasks">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${title}">
-<meta property="og:description" content="${SUMMARY}">
+<meta property="og:description" content="${SUMMARIES[path]}">
 <meta property="og:url" content="${SITE}${path}">
 <meta property="og:image" content="${SITE}/shot.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${IMAGE_ALT}">
+<meta name="twitter:image" content="${SITE}/shot.png">
+<meta name="twitter:image:alt" content="${IMAGE_ALT}">
 <meta name="twitter:card" content="summary_large_image">
 <style>${style}</style>`;
 }
 
 function shell(title, path, body) {
-  const legal = path === "/terms" || path === "/privacy";
+  const legal = path === "/terms-of-use" || path === "/privacy-policy";
   const navigation = legal
     ? `<nav><a class="brand" href="/">${LOGO}PowerTasks</a>
-<div><a href="/privacy"${path === "/privacy" ? ' aria-current="page"' : ""}>Privacy policy</a>
-<a href="/terms"${path === "/terms" ? ' aria-current="page"' : ""}>Terms of use</a></div></nav>`
-    : `<p><a href="/">PowerTasks</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy policy</a></p>`;
+<div><a href="/privacy-policy"${path === "/privacy-policy" ? ' aria-current="page"' : ""}>Privacy policy</a>
+<a href="/terms-of-use"${path === "/terms-of-use" ? ' aria-current="page"' : ""}>Terms of use</a></div></nav>`
+    : `<p><a href="/">PowerTasks</a> · <a href="/terms-of-use">Terms of use</a> · <a href="/privacy-policy">Privacy policy</a></p>`;
 
   return `<!doctype html>
 <html lang="en">
@@ -57,11 +71,11 @@ function page(title, path, body) {
   return shell(`PowerTasks: ${title}`, path, `<h1>${title}</h1>\n<p>Last updated ${UPDATED}.</p>\n${body}`);
 }
 
-export const TERMS_PAGE = page("Terms of use", "/terms", `
+export const TERMS_PAGE = page("Terms of use", "/terms-of-use", `
 <p><strong>In short.</strong> PowerTasks is free and offered as it is. It can add, change, move and delete your tasks. Check your tasks yourself and do not rely on it for anything where a mistake would cost you.</p>
 <h2>Accepting these terms</h2>
 <p>These terms apply to the extension, the sign-in server, the optional Google script and these pages. By continuing to sign in, or by using PowerTasks, you accept them; you can view, save and print them first. If you do not agree, do not use it, and uninstall the extension. You can stop at any time: uninstall PowerTasks and remove its access in your Google account.</p>
-<p>The <a href="/privacy">privacy policy</a> explains what happens to your data. It informs you and is not part of these terms.</p>
+<p>The <a href="/privacy-policy">privacy policy</a> explains what happens to your data. It informs you and is not part of these terms.</p>
 <h2>The service</h2>
 <p>PowerTasks is a free, non-commercial project run by one private person. There is no payment, no advertising and no promise of support.</p>
 <p>PowerTasks is not made, endorsed or supported by Google. Google Calendar, Google Tasks and Google Drive are trademarks of Google LLC. Other names and logos belong to their owners. Google's own terms still apply when you use its services through PowerTasks.</p>
@@ -94,7 +108,7 @@ export const TERMS_PAGE = page("Terms of use", "/terms", `
 <h2>Law and disputes</h2>
 <p>Croatian law applies, without taking away any protection that the mandatory law of the country where you live gives you. Which court decides follows the law on jurisdiction. If part of these terms is invalid, the rest still applies.</p>`);
 
-export const PRIVACY_PAGE = page("Privacy policy", "/privacy", `
+export const PRIVACY_PAGE = page("Privacy policy", "/privacy-policy", `
 <p><strong>In short.</strong> Your tasks stay in your browser and at Google. We do not receive or keep your tasks, and we run no database of users. If you switch settings sync on, your settings (no task titles) are also kept in your own Google Drive.</p>
 <h2>Who is responsible</h2>
 <p>The controller is the person named under Contact below.</p>

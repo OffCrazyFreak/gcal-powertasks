@@ -2,7 +2,7 @@
 // It signs in with your own "AI-powered agent" Google client, because Apps Script's built-in one is refused.
 // Free, provided "as is", with no warranty. It changes your tasks with no preview and no Undo, and REPEATING = "series"
 // deletes earlier copies of repeating tasks for good. You run it in your own account and at your own risk, as far as
-// the law allows. Terms: https://powertasks.app/terms
+// the law allows. Terms: https://powertasks.app/terms-of-use
 var MAX_AGE_DAYS = 30;
 var MOVE_DEADLINE = false; // true shifts a deadline by as many days as the task moved.
 var SKIP_LISTS = []; // List names that stay where they are, for example ["Hobbies"].

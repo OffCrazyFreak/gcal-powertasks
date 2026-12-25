@@ -24,14 +24,14 @@ before(async () => {
 
   const read = async (path) => (await worker.fetch(new Request(`https://powertasks.app${path}`), {})).text();
 
-  [page, terms, privacy] = await Promise.all(["/", "/terms", "/privacy"].map(read));
+  [page, terms, privacy] = await Promise.all(["/", "/terms-of-use", "/privacy-policy"].map(read));
   rmSync(folder, { recursive: true });
 });
 
 test("the home page says what Google's review looks for", () => {
   assert.match(page, /It asks for your Google Tasks to colour, move and edit them, and for Google Drive only if you sync settings\./);
-  assert.match(page, /<a href="\/privacy">Privacy policy<\/a>/);
-  assert.match(page, /<a href="\/terms">Terms of use<\/a>/);
+  assert.match(page, /<a href="\/privacy-policy">Privacy policy<\/a>/);
+  assert.match(page, /<a href="\/terms-of-use">Terms of use<\/a>/);
 });
 
 test("the home page loads nothing from other sites", () => {
@@ -116,7 +116,7 @@ test("every button either opens a store, sends the link or says why not", () => 
 });
 
 test("the legal pages share the home page fonts and link back without scripts", () => {
-  for (const [path, html] of [["/privacy", privacy], ["/terms", terms]]) {
+  for (const [path, html] of [["/privacy-policy", privacy], ["/terms-of-use", terms]]) {
     assert.ok(html.includes(`href="${path}" aria-current="page"`));
     assert.match(html, /href="\/">[\s\S]*?<svg[\s\S]*?<\/svg>PowerTasks<\/a>/);
     assert.doesNotMatch(html, /<script/);
