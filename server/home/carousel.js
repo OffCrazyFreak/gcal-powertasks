@@ -93,7 +93,8 @@ export class Carousel {
   }
 
   next() {
-    if (!this.holds.size) this.show((this.index + 1) % this.scenes.length, true);
+    if (this.holds.size) this.backdrop.run(false);
+    else this.show((this.index + 1) % this.scenes.length, true);
   }
 
   sync() {
@@ -122,7 +123,7 @@ export class Carousel {
     this.buttons[this.index].focus();
   }
 
-  // While the pointer or the keyboard is on the tabs, the scene finishes and waits.
+  // While the pointer or the keyboard is on the tabs, the scene finishes and everything waits.
   hold(reason, isOn) {
     if (isOn) this.holds.add(reason);
     else this.holds.delete(reason);
@@ -135,7 +136,8 @@ export class Carousel {
     tabs.addEventListener("click", ({ target }) => { const button = target.closest(".tab"); if (button) this.show(this.buttons.indexOf(button)); });
     tabs.addEventListener("keydown", (event) => this.onKey(event));
     tabs.addEventListener("focusin", ({ target }) => this.hold("keyboard", target.matches(":focus-visible")));
-    tabs.addEventListener("focusout", () => this.hold("keyboard", false));
+    // Asked a moment later: another window takes the focus too, but the tab here still has it on return.
+    tabs.addEventListener("focusout", () => setTimeout(() => { if (!tabs.contains(document.activeElement)) this.hold("keyboard", false); }));
     // Only over the tabs: a mouse resting on the scene must not end the loop.
     tabs.addEventListener("pointerenter", ({ pointerType }) => this.hold("pointer", pointerType === "mouse"));
     tabs.addEventListener("pointerleave", () => this.hold("pointer", false));
