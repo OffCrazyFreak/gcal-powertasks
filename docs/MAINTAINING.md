@@ -6,6 +6,8 @@
 2. After merging, tag that commit `v<version>` and push the tag. The release workflow tests, builds both zips and publishes a GitHub release.
 3. The same workflow then submits to each store whose keys are repository secrets, and skips the rest: `EDGE_CLIENT_ID` and `EDGE_API_KEY` (Partner Center, Publish API; the key expires, so renew it there), `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` (addons.mozilla.org, Developer Hub, API keys), `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET` and `CWS_REFRESH_TOKEN` (a Google OAuth client with the Chrome Web Store API, scope `chromewebstore`). A skipped store gets the zip by hand. Listing text and pictures are always edited in the stores' dashboards, and stores review each upload, which takes from hours to weeks.
 
+Each store runs independently. After a refusal, check the dashboard first. To retry the latest published package, choose Actions, Release, Run workflow on main and select one store, or run `gh workflow run release.yml --ref main -f store=Edge` (also accepts Chrome or Firefox). Check the latest release version first. Avoid rerunning the whole workflow because it resubmits accepted versions. Older runs still use the original workflow.
+
 `python3 -I scripts/package.py` builds the same zips locally, from the last commit.
 
 ## Before changing these

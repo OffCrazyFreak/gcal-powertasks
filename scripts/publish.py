@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Send the built zips to the Chrome and Edge stores: publish.py <version>. A store without its keys is skipped."""
+"""Send the built zips to the Chrome and Edge stores: publish.py <version> [Chrome|Edge]. A store without its keys is skipped."""
+import argparse
 import json
 import os
 import pathlib
@@ -84,9 +85,10 @@ STORES = {
 }
 
 
-def main(version):
+def main(version, selected):
     failed = []
-    for store, (send, needed) in STORES.items():
+    for store in [selected] if selected else STORES:
+        send, needed = STORES[store]
         if not all(os.environ.get(name) for name in needed):
             print(f"{store}: skipped, its keys are not set")
             continue
@@ -102,4 +104,8 @@ def main(version):
         sys.exit(f"Not submitted: {', '.join(failed)}")
 
 
-main(sys.argv[1])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("version")
+parser.add_argument("store", nargs="?", choices=STORES)
+args = parser.parse_args()
+main(args.version, args.store)
