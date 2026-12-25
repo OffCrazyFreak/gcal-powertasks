@@ -1,8 +1,8 @@
 import { webIdFrom } from "../shared/calendar-format.js";
 import { dayKey, daysBetween, firstDayOf, shiftDay } from "../shared/dates.js";
 import { forgetIfRevoked } from "./auth.js";
-import { applyMarks, carryMarks, readMarks } from "./carry-marks.js";
-import { checkInterrupted, checkTime, expectTime, forgetCheck, isOutage, readTask, setDay } from "./move-checks.js";
+import { carryMarks, readMarks } from "./carry-marks.js";
+import { checkInterrupted, checkTime, expectTime, forgetCheck, isOutage, linkOf, readTask, setDay } from "./move-checks.js";
 import { readMoves } from "./move-read.js";
 import { forgetPreview } from "./move-state.js";
 import { undo } from "./move-undo.js";
@@ -70,11 +70,12 @@ function shiftedDeadline({ today, moveDeadline }, { from, deadline }) {
 async function restartOne(batch, task) {
   const marks = await readMarks(task.webId);
   const changed = await setDay(task.id, batch.today, "", true);
+  const link = await linkOf(changed);
   // Undo looks for the marks under the new link.
-  const restarted = { ...task, id: changed.id, webId: webIdFrom(changed.link) || task.webId };
+  const restarted = { ...task, id: changed.id, webId: webIdFrom(link) || task.webId };
 
   await record(batch, restarted);
-  await carryMarks(marks, changed.link);
+  await carryMarks(marks, task.webId, link);
   await checkTime(restarted, changed);
 }
 
@@ -148,7 +149,7 @@ async function move() {
     await chrome.storage.local.set({ moveError: error.message });
     throw error;
   } finally {
-    if (hasMoved) await syncTasks({ isForced: true }).then(applyMarks).catch(() => {});
+    if (hasMoved) await syncTasks({ isForced: true }).catch(() => {});
     await forgetPreview();
     await forgetIfRevoked();
   }

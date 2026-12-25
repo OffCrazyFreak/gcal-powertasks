@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 
 import { moveIfDue, moveNow, undoMove } from "../extension/background/mover.js";
+import { syncTasks } from "../extension/background/sync.js";
 import { dayKey, shiftDay } from "../extension/shared/dates.js";
 
 const today = dayKey(new Date());
@@ -245,6 +246,21 @@ test("a restarted repeat keeps its priority and colour, also after Undo", async 
   assert.deepEqual(store.settings.taskColours, { "rest-a+": "#112233" });
 
   await undoMove();
+  assert.deepEqual(store.settings.priorities, { "rest-a++": "high" });
+  assert.deepEqual(store.carriedMarks, {});
+});
+
+test("marks wait for the next good read, and survive an Undo before it", async () => {
+  store.settings = { ...store.settings, repeating: "series", priorities: { "rest-a": "high" } };
+  store.tasks = { "rest-a": { list: listId, title: "a", webId: "a" } };
+  tasks = [{ ...tasks[0], recurrenceRule: { dailySchedule: {} } }];
+
+  await moveNow();
+  await undoMove();
+  assert.deepEqual(store.settings.priorities, { "rest-a": "high" });
+
+  publicTasks = true;
+  await syncTasks({ isForced: true });
   assert.deepEqual(store.settings.priorities, { "rest-a++": "high" });
   assert.deepEqual(store.carriedMarks, {});
 });

@@ -12,6 +12,11 @@ export async function readTask(id) {
   return answer.task ?? answer;
 }
 
+// The web link is what ties a task here to the one Calendar shows.
+export async function linkOf({ id, link }) {
+  return link ?? (await readTask(id).catch(() => null))?.link ?? "";
+}
+
 export async function setDay(id, day, deadline, isSeries) {
   const answer = await callTool("update_task", {
     taskId: id, scheduledDate: day, ...(deadline && { deadlineDate: deadline }), ...(isSeries && { updateSeries: true }),
