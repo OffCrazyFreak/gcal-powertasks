@@ -1,62 +1,67 @@
 import { webIdFrom } from "../shared/calendar-format.js";
 import { readCache, readSettings, updateSettings } from "./store.js";
 
+// Google brings a restarted repeat back as a new task, so its priority and own colour have to follow it.
+// `restarts` holds, by the new task's web id, the id the old one had, until a read knows the new task.
+async function readRestarts() {
+  const { restarts = {} } = await chrome.storage.local.get("restarts");
+
+  return restarts;
+}
+
 let lastWrite = Promise.resolve();
 
 // Reads finish at any time, so two changes could otherwise start from the same old copy.
 // A failure here must never stop a move, an Undo or a read.
-function changeCarried(change) {
-  lastWrite = lastWrite.then(async () => {
-    const { carriedMarks = {} } = await chrome.storage.local.get("carriedMarks");
-
-    await change(carriedMarks);
-    await chrome.storage.local.set({ carriedMarks });
-  }).catch(() => {});
+function inTurn(work) {
+  lastWrite = lastWrite.then(work).catch(() => {});
 
   return lastWrite;
 }
 
-// Google brings a restarted repeat back as a new task, so its priority and own colour have to follow it.
-// Read before the restart, while the old task is still known.
-export async function readMarks(webId) {
-  const [{ tasks }, { priorities, taskColours }, { carriedMarks = {} }] = await Promise.all([
-    readCache(), readSettings(), chrome.storage.local.get("carriedMarks"),
-  ]);
-  const id = webId && Object.keys(tasks).find((known) => tasks[known].webId === webId);
+// Asked before the restart, while the old task is still known. A second restart may come before any read.
+export async function markedIdOf(webId) {
+  if (!webId) return "";
 
-  if (priorities[id] || taskColours[id]) return { id, priority: priorities[id], colour: taskColours[id] };
+  const [{ tasks }, restarts] = await Promise.all([readCache(), readRestarts()]);
 
-  // Restarted again before the new task was read.
-  return carriedMarks[webId] ?? null;
+  return restarts[webId] ?? Object.keys(tasks).find((id) => tasks[id].webId === webId) ?? "";
 }
 
-// Kept in storage until a read knows the new task, however long that takes.
-export async function carryMarks(marks, from, link) {
+export async function noteRestart(id, from, link) {
   const webId = webIdFrom(link);
 
-  if (!marks || !webId) return;
-  await changeCarried((carried) => {
-    delete carried[from];
-    carried[webId] = marks;
+  if (!id || !webId) return;
+  await inTurn(async () => {
+    const { [from]: done, ...rest } = await readRestarts();
+
+    await chrome.storage.local.set({ restarts: { ...rest, [webId]: id } });
   });
 }
 
-export async function applyMarks() {
-  await changeCarried(async (carried) => {
-    if (!Object.keys(carried).length) return;
+async function moveMarks(old, id) {
+  const { priorities, taskColours } = await readSettings();
+  // What was picked on the new task meanwhile stays.
+  const marks = (chosen) => ({ [old]: null, ...(chosen[old] && !chosen[id] && { [id]: chosen[old] }) });
 
-    const [{ tasks }, { priorities, taskColours }] = await Promise.all([readCache(), readSettings()]);
+  if (priorities[old] || taskColours[old]) await updateSettings({ priorities: marks(priorities), taskColours: marks(taskColours) });
+}
 
-    for (const [webId, { id: old, priority, colour }] of Object.entries(carried)) {
+export function carryMarks() {
+  return inTurn(async () => {
+    const restarts = await readRestarts();
+
+    if (!Object.keys(restarts).length) return;
+
+    const { tasks } = await readCache();
+
+    for (const [webId, old] of Object.entries(restarts)) {
       const id = Object.keys(tasks).find((known) => known !== old && tasks[known].webId === webId);
 
       if (!id) continue;
-      // What was picked on the new task meanwhile stays.
-      await updateSettings({
-        priorities: { [old]: null, ...(priority && !priorities[id] && { [id]: priority }) },
-        taskColours: { [old]: null, ...(colour && !taskColours[id] && { [id]: colour }) },
-      });
-      delete carried[webId];
+      await moveMarks(old, id);
+      delete restarts[webId];
     }
+    await chrome.storage.local.set({ restarts });
   });
 }

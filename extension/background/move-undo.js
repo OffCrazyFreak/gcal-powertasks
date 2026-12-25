@@ -1,6 +1,6 @@
 import { dayKey, firstDayOf } from "../shared/dates.js";
 import { forgetIfRevoked } from "./auth.js";
-import { carryMarks, readMarks } from "./carry-marks.js";
+import { markedIdOf, noteRestart } from "./carry-marks.js";
 import { checkTime, expectTime, forgetCheck, isOutage, linkOf, readTask, setDay } from "./move-checks.js";
 import { forgetPreview } from "./move-state.js";
 import { syncTasks } from "./sync.js";
@@ -20,10 +20,10 @@ async function undoOne(task, today, firstDays) {
 
   // A deadline changed by hand since the move stays.
   const deadline = task.movedDeadline && deadlineDate === task.movedDeadline ? task.deadline : "";
-  const marks = task.isSeries ? await readMarks(task.webId) : null;
+  const marked = task.isSeries ? await markedIdOf(task.webId) : "";
   const changed = await setDay(task.id, task.from, deadline, task.isSeries);
 
-  if (marks) await carryMarks(marks, task.webId, await linkOf(changed));
+  if (marked) await noteRestart(marked, task.webId, await linkOf(changed));
 
   const noted = firstDays[task.webId];
 

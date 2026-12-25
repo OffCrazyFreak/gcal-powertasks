@@ -1,7 +1,7 @@
 import { webIdFrom } from "../shared/calendar-format.js";
 import { dayKey, daysBetween, firstDayOf, shiftDay } from "../shared/dates.js";
 import { forgetIfRevoked } from "./auth.js";
-import { carryMarks, readMarks } from "./carry-marks.js";
+import { markedIdOf, noteRestart } from "./carry-marks.js";
 import { checkInterrupted, checkTime, expectTime, forgetCheck, isOutage, linkOf, readTask, setDay } from "./move-checks.js";
 import { readMoves } from "./move-read.js";
 import { forgetPreview } from "./move-state.js";
@@ -68,14 +68,14 @@ function shiftedDeadline({ today, moveDeadline }, { from, deadline }) {
 // A restarted repeat comes back under a new id, so it is saved for Undo only once Google names it.
 // A lost answer leaves it out: which task is the new one could only be guessed.
 async function restartOne(batch, task) {
-  const marks = await readMarks(task.webId);
+  const marked = await markedIdOf(task.webId);
   const changed = await setDay(task.id, batch.today, "", true);
   const link = await linkOf(changed);
   // Undo looks for the marks under the new link.
   const restarted = { ...task, id: changed.id, webId: webIdFrom(link) || task.webId };
 
+  await noteRestart(marked, task.webId, link);
   await record(batch, restarted);
-  await carryMarks(marks, task.webId, link);
   await checkTime(restarted, changed);
 }
 

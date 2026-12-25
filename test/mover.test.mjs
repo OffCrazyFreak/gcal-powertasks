@@ -247,7 +247,7 @@ test("a restarted repeat keeps its priority and colour, also after Undo", async 
 
   await undoMove();
   assert.deepEqual(store.settings.priorities, { "rest-a++": "high" });
-  assert.deepEqual(store.carriedMarks, {});
+  assert.deepEqual(store.restarts, {});
 });
 
 test("marks wait for the next good read, and survive an Undo before it", async () => {
@@ -259,8 +259,10 @@ test("marks wait for the next good read, and survive an Undo before it", async (
   await undoMove();
   assert.deepEqual(store.settings.priorities, { "rest-a": "high" });
 
+  // Changed on the old task, which the menu still lists.
+  store.settings.priorities["rest-a"] = "low";
   publicTasks = true;
   await syncTasks({ isForced: true });
-  assert.deepEqual(store.settings.priorities, { "rest-a++": "high" });
-  assert.deepEqual(store.carriedMarks, {});
+  assert.deepEqual(store.settings.priorities, { "rest-a++": "low" });
+  assert.deepEqual(store.restarts, {});
 });

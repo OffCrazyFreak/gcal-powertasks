@@ -1,5 +1,5 @@
 import { forgetIfRevoked, getAccessToken } from "./auth.js";
-import { applyMarks } from "./carry-marks.js";
+import { carryMarks } from "./carry-marks.js";
 import { mergeReads } from "./merge-tasks.js";
 import { readCache, rememberLists } from "./store.js";
 import { listAll } from "./tasks-api.js";
@@ -42,7 +42,7 @@ async function readTasks({ lists, tasks, sync }, isFull) {
     tasks: mergeReads(tasks, reads),
     sync: { triedAt: startedAt, readAt: startedAt, changedAt, fullAt, format: FORMAT, error: "" },
   });
-  await applyMarks();
+  await carryMarks();
 }
 
 async function runSync(wantsFull, isForced) {
