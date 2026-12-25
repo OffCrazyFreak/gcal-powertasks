@@ -42,11 +42,7 @@ a:hover{text-decoration-color:currentColor}
 .caption h2{font:700 clamp(21px,2vw,30px)/1.2 var(--display);letter-spacing:-.012em}
 .caption p{margin-top:.4em;font:400 clamp(15px,1.15vw,17px)/1.45 var(--font);color:var(--dim)}
 .stage{position:relative;height:clamp(380px,calc(var(--view)*.58),600px);margin-top:22px;contain:layout style;user-select:none;-webkit-user-select:none}
-.controls{order:1;position:relative;display:flex;align-items:flex-end;gap:12px;margin-top:18px}
-.play{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#26314a;color:var(--fg);cursor:pointer;display:grid;place-items:center}
-.play:hover{background:#3b4761}
-.play svg{width:18px;height:18px}
-.tabs{display:flex;flex:1;gap:8px;min-width:0;container-type:inline-size}
+.tabs{order:1;position:relative;display:flex;gap:8px;margin-top:18px;container-type:inline-size}
 .tab{position:relative;flex:1;min-width:0;min-height:44px;padding:0 0 10px;border:0;background:none;color:var(--dim);font:500 13.5px/1.15 var(--font);text-align:left;cursor:pointer;display:flex;align-items:flex-end}
 .tab::after,.tab i{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:color-mix(in srgb,var(--fg) 50%,transparent)}
 .tab i{z-index:1;background:var(--fg);transform:scaleX(0);transform-origin:0 50%}
@@ -57,7 +53,7 @@ a:hover{text-decoration-color:currentColor}
 @container (max-width:440px){.tab span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.tab::after,.tab i{bottom:20px;height:4px}.tab[aria-selected=true]::after,.tab[aria-selected=true] i{bottom:19px;height:6px;border-radius:3px}}
 
 /* The backdrop is held back behind words, so its colours never cost contrast. */
-.intro::before,.more::before,.caption::before,.controls::before,#panel::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--bg);box-shadow:0 0 44px 36px var(--bg);opacity:.93;pointer-events:none}
+.intro::before,.more::before,.caption::before,.tabs::before,#panel::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--bg);box-shadow:0 0 44px 36px var(--bg);opacity:.93;pointer-events:none}
 #panel{position:relative}
 #panel::before{opacity:.8}
 
@@ -75,4 +71,4 @@ a:hover{text-decoration-color:currentColor}
 }
 @media (max-height:520px) and (orientation:landscape) and (min-width:681px){.page{padding-block:16px}.stage{height:330px}.get,.fine{margin-top:1rem}}
 @media (prefers-reduced-motion:reduce){.get,.get:hover{transition:none;transform:none}}
-@media (forced-colors:active){.get,.play,.chip,.window,.form,.tasks-menu{border:1px solid}.tab::after{background:GrayText}.tab i{background:Highlight}}
+@media (forced-colors:active){.get,.chip,.window,.form,.tasks-menu{border:1px solid}.tab::after{background:GrayText}.tab i{background:Highlight}}

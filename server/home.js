@@ -49,7 +49,7 @@ ${SITE_NAME}
 </div>
 <noscript><style>.tour{display:none}</style><ul class="features">${FEATURES.map((feature) => `<li>${feature}</li>`).join("")}</ul></noscript>
 <section class="tour" aria-roledescription="carousel" aria-label="What PowerTasks does">
-<div class="controls"><button class="play" id="play" type="button"></button><div class="tabs" role="tablist" aria-label="Features" id="tabs"></div></div>
+<div class="tabs" role="tablist" aria-label="Features" id="tabs"></div>
 <div role="tabpanel" id="panel" aria-live="off" tabindex="0">
 <div class="caption" id="caption"></div>
 <div class="stage" id="stage" aria-hidden="true"></div>

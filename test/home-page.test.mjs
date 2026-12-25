@@ -42,6 +42,11 @@ test("the home page loads nothing from other sites", () => {
   assert.doesNotMatch(rest, /<script[^>]+src=|@import|\bfetch\(|\bimport\(/i);
 });
 
+test("the tour has a tab list and no pause button", () => {
+  assert.match(page, /role="tablist" aria-label="Features"/);
+  assert.doesNotMatch(page, /Pause animations|id="play"/);
+});
+
 test("the styles and the script are filled in, and the script is one valid module", () => {
   const [, script] = page.match(/<script type="module">([\s\S]*)<\/script>\n<\/body>/);
 

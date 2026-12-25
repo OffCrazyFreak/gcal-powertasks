@@ -2,25 +2,27 @@ import { EASE, Timeline } from "./timeline.js";
 import { watchStage } from "./watch-stage.js";
 
 const HOLD = 1500;
-const PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
-const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.9l12-7.4a1 1 0 0 0 0-1.8l-12-7.4A1 1 0 0 0 7 4.6z"/></svg>';
 
 export class Carousel {
   constructor(scenes, backdrop) {
     this.scenes = scenes;
     this.backdrop = backdrop;
     this.calm = window.matchMedia("(prefers-reduced-motion:reduce)");
-    this.wantsMotion = !this.calm.matches;
     this.isSeen = true;
-    for (const id of ["stage", "tabs", "play", "panel", "caption"]) this[id] = document.getElementById(id);
+    this.holds = new Set();
+    for (const id of ["stage", "tabs", "panel", "caption"]) this[id] = document.getElementById(id);
     this.tabs.innerHTML = scenes.map(({ name }, index) => `<button class="tab" type="button" role="tab" id="tab-${index}" aria-controls="panel"><span>${name}</span><i></i></button>`).join("");
     this.buttons = [...this.tabs.children];
-    // All captions share one place, so the controls never move under the pointer.
+    // All captions share one place, so the tabs never move under the pointer.
     this.caption.innerHTML = scenes.map(({ title, text }) => `<div><h2>${title}</h2><p>${text}</p></div>`).join("");
     this.listen();
     this.show(0);
     // The caption has pushed the page to its final size by now.
     backdrop.resize();
+  }
+
+  get wantsMotion() {
+    return !this.calm.matches;
   }
 
   get isPlaying() {
@@ -32,7 +34,7 @@ export class Carousel {
     const ghost = this.clearStage(isFlowing);
 
     this.index = index;
-    this.isOver = this.isStill = false;
+    this.isOver = false;
     this.stage.className = `stage scene-${index}`;
     if (ghost) this.stage.append(ghost);
     this.timeline = new Timeline();
@@ -86,17 +88,16 @@ export class Carousel {
 
   // The scene as it ends, for people who asked for less motion.
   freeze() {
-    this.isStill = true;
     this.timeline.seek(this.timeline.end);
     this.progress.currentTime = this.timeline.total;
   }
 
   next() {
-    if (!this.isHeld) this.show((this.index + 1) % this.scenes.length, true);
+    if (!this.holds.size) this.show((this.index + 1) % this.scenes.length, true);
   }
 
   sync() {
-    const { isPlaying, wantsMotion } = this;
+    const { isPlaying } = this;
 
     if (isPlaying) {
       this.timeline.play();
@@ -106,17 +107,9 @@ export class Carousel {
       if (this.progress.playState === "running") this.progress.pause();
     }
     this.backdrop.run(isPlaying);
-    this.play.innerHTML = wantsMotion ? PAUSE : PLAY;
-    this.play.setAttribute("aria-label", wantsMotion ? "Pause animations" : "Play animations");
-    this.panel.setAttribute("aria-live", wantsMotion ? "off" : "polite");
+    // Read aloud only when the visitor changes the scene, not when the tour does.
+    this.panel.setAttribute("aria-live", this.wantsMotion && !this.holds.size ? "off" : "polite");
     if (isPlaying && this.isOver) this.next();
-  }
-
-  toggle() {
-    this.wantsMotion = !this.wantsMotion;
-    this.hasChosen = true;
-    if (this.wantsMotion && (this.isStill || this.timeline.isOver)) this.show(this.index);
-    else this.sync();
   }
 
   onKey(event) {
@@ -129,33 +122,25 @@ export class Carousel {
     this.buttons[this.index].focus();
   }
 
-  hold(isHeld) {
-    this.isHeld = isHeld;
-    if (!isHeld && this.isOver && this.isPlaying) this.next();
+  // While the pointer or the keyboard is on the tabs, the scene finishes and waits.
+  hold(reason, isOn) {
+    if (isOn) this.holds.add(reason);
+    else this.holds.delete(reason);
+    this.sync();
   }
 
   listen() {
-    const controls = this.play.parentElement;
+    const { tabs } = this;
 
-    this.play.addEventListener("click", () => this.toggle());
-    this.tabs.addEventListener("click", ({ target }) => { const button = target.closest(".tab"); if (button) this.show(this.buttons.indexOf(button)); });
-    this.tabs.addEventListener("keydown", (event) => this.onKey(event));
-    // Keyboard focus on the tabs stops the rotation until Play is pressed, as the ARIA carousel pattern asks.
-    this.tabs.addEventListener("focusin", ({ target }) => {
-      if (!this.wantsMotion || !target.matches(":focus-visible")) return;
-      this.wantsMotion = false;
-      this.hasChosen = true;
-      this.freeze();
-      this.sync();
-    });
-    // Only over the controls: a mouse resting on the scene must not end the loop.
-    controls.addEventListener("pointerenter", ({ pointerType }) => this.hold(pointerType === "mouse"));
-    controls.addEventListener("pointerleave", () => this.hold(false));
+    tabs.addEventListener("click", ({ target }) => { const button = target.closest(".tab"); if (button) this.show(this.buttons.indexOf(button)); });
+    tabs.addEventListener("keydown", (event) => this.onKey(event));
+    tabs.addEventListener("focusin", ({ target }) => this.hold("keyboard", target.matches(":focus-visible")));
+    tabs.addEventListener("focusout", () => this.hold("keyboard", false));
+    // Only over the tabs: a mouse resting on the scene must not end the loop.
+    tabs.addEventListener("pointerenter", ({ pointerType }) => this.hold("pointer", pointerType === "mouse"));
+    tabs.addEventListener("pointerleave", () => this.hold("pointer", false));
     document.addEventListener("visibilitychange", () => this.sync());
-    this.calm.addEventListener("change", ({ matches }) => {
-      this.wantsMotion = !matches && (this.wantsMotion || !this.hasChosen);
-      this.show(this.index);
-    });
+    this.calm.addEventListener("change", () => this.show(this.index));
     watchStage(this.stage, {
       onSeen: (isSeen) => { this.isSeen = isSeen; this.sync(); },
       onResize: () => this.show(this.index),
