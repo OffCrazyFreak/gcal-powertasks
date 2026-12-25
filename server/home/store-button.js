@@ -46,7 +46,7 @@ export function buttonFor({ id, isOld }) {
   return { ...look, note: id === "firefox" ? `Update Firefox first: PowerTasks needs version ${OLDEST.firefox} or newer.` : "Update your browser first. This version is too old for PowerTasks." };
 }
 
-// Without a known browser the button keeps its puzzle piece.
+// Any other visitor keeps the puzzle piece.
 export function logoFor({ id }) {
   return ["chrome", "brave", "opera", "edge", "firefox"].includes(id) ? `/logos/${id}.svg` : null;
 }
