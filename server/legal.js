@@ -34,11 +34,11 @@ ${path === "/uninstalled" ? '<meta name="robots" content="noindex">' : ""}
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${SUMMARIES[path]}">
 <meta property="og:url" content="${SITE}${path}">
-<meta property="og:image" content="${SITE}/shot.png">
+<meta property="og:image" content="${SITE}/shot.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${IMAGE_ALT}">
-<meta name="twitter:image" content="${SITE}/shot.png">
+<meta name="twitter:image" content="${SITE}/shot.png?v=2">
 <meta name="twitter:image:alt" content="${IMAGE_ALT}">
 <meta name="twitter:card" content="summary_large_image">
 <style>${style}</style>`;

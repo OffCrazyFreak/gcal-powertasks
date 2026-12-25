@@ -128,3 +128,16 @@ test("the legal pages share the home page fonts and link back with an independen
     }
   }
 });
+
+test("each public page has a distinct description and the current sharing picture", () => {
+  const summaries = new Set();
+
+  for (const html of [page, privacy, terms]) {
+    const summary = html.match(/<meta name="description" content="([^"]+)">/)[1];
+    summaries.add(summary);
+    assert.ok(html.includes(`property="og:description" content="${summary}"`));
+    assert.equal(html.split("https://powertasks.app/shot.png?v=2").length, 3);
+    assert.match(html, /property="og:image:alt" content="PowerTasks/);
+  }
+  assert.equal(summaries.size, 3);
+});
