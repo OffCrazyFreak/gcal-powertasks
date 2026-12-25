@@ -34,7 +34,7 @@ export const listColours = {
     const y = box.height - 44;
 
     if (isFlowing) {
-      fade(timeline, grid, 160, 0, 1, 400);
+      fade(timeline, grid, 440, 0, 1, 360);
       grid.style.opacity = 0;
       flyBack(timeline, spots, chips);
     }

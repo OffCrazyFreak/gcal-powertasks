@@ -26,7 +26,10 @@ def joined(file, seen):
     text = file.read_text()
     imported = "".join(joined((file.parent / name).resolve(), seen) for name in IMPORT.findall(text))
 
-    return imported + re.sub(r"^export (?!default)", "", IMPORT.sub("", text), flags=re.M)
+    own = re.sub(r"^export (?!default)", "", IMPORT.sub("", text), flags=re.M)
+    assert not re.search(r"^import\b", own, re.M), f"{file.name}: write each import on one line"
+
+    return imported + own
 
 
 def fill(text, empty, value):
@@ -45,7 +48,7 @@ def main(name, contact, output):
         "style": "".join((HERE / "home" / file).read_text() for file in ("page.css", "stage.css")),
         "script": joined(HERE / "home" / "main.js", set()),
     }
-    assert "</" + "script" not in parts["script"]
+    assert "</" + "script" not in parts["script"].lower()
     assets = {address: base64.b64encode(file.read_bytes()).decode() for address, file in ASSETS.items()}
     worker = joined(HERE / "worker.js", set())
     # The name and address are filled in only here, so they never enter the repository.

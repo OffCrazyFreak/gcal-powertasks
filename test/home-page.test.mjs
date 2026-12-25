@@ -32,13 +32,14 @@ test("the home page says what Google's review looks for", () => {
 });
 
 test("the home page loads nothing from other sites", () => {
-  // Links open only when pressed. Everything else that names an address would load it.
-  const loads = page.replace(/<a [^>]*href="[^"]*"|<link rel="canonical"[^>]*>|<meta [^>]*>|xmlns="[^"]*"/g, "");
-  const addresses = [...loads.matchAll(/(?:https?:)?\/\/[\w.-]+\.[a-z]{2,}/g)].map(([address]) => new URL(address, "https://x.example").hostname);
+  // Links open only when pressed, and the script holds the store links. Any other address would be a load.
+  const rest = page.replaceAll("\\/", "/").replace(/<a [^>]*href="[^"]*"|<link rel="canonical"[^>]*>|<meta [^>]*>/g, "");
+  const addresses = [...rest.matchAll(/(?:https?:)?\/\/(?=[\w[])[^\s"'`()<>]+/gi)].map(([address]) => new URL(address, "https://x.example").hostname);
   const linked = ["chromewebstore.google.com", "microsoftedge.microsoft.com", "addons.mozilla.org", "powertasks.app", "schema.org"];
 
   assert.deepEqual([...new Set(addresses)].filter((host) => !linked.includes(host)), []);
-  assert.doesNotMatch(page, /<script[^>]+src=|@import|\bfetch\(|\bimport\(/);
+  assert.doesNotMatch(rest, /(?:src(?:set)?\s*=\s*|url\()["']?(?:https?:)?\/\//i);
+  assert.doesNotMatch(rest, /<script[^>]+src=|@import|\bfetch\(|\bimport\(/i);
 });
 
 test("the styles and the script are filled in, and the script is one valid module", () => {

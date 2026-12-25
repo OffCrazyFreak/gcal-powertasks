@@ -1,10 +1,11 @@
 import { browserWindow, windowSpots } from "../browser-window.js";
 import { frame } from "../layout.js";
 import { add, at, fade, pointer, popIn, spotOf } from "../parts.js";
-import { MENU_TOP, menuRow } from "../tasks-menu.js";
+import { BY_PRIORITY } from "../tasks.js";
+import { menuRow, menuTop } from "../tasks-menu.js";
 import { EASE } from "../timeline.js";
 
-const ROWS = ["essay", "groceries", "draft", "supplier", "water", "campsite"];
+const ROWS = [...BY_PRIORITY, "campsite"];
 const [OPEN, SWITCH] = [550, 2100];
 
 export const sidePanel = {
@@ -14,8 +15,12 @@ export const sidePanel = {
   build(timeline, box) {
     const { half, whole } = windowSpots(box);
     const { node: page, lake, soup, tabs } = browserWindow(whole);
-    const width = box.isPhone ? box.width * 0.52 : Math.min(300, box.width * 0.42);
-    const panel = add(`tasks-menu side${box.isPhone ? " short" : ""}`, `${MENU_TOP}<p class="menu-heading">Today</p><ul>${ROWS.map((id) => menuRow(id)).join("")}</ul>`, page);
+    const width = box.isPhone ? box.width * 0.52 : Math.min(320, box.width * 0.46);
+    // The whole list in roomy rows, or as much of it as compact rows can show.
+    const room = whole.height - 36;
+    const isShort = room < 170 + ROWS.length * 38;
+    const rows = isShort ? ROWS.slice(0, Math.floor((room - 112) / 32)) : ROWS;
+    const panel = add(`tasks-menu side${isShort ? " short" : ""}`, `${menuTop()}<p class="menu-heading">Today</p><ul>${rows.map(menuRow).join("")}</ul>`, page);
     const tab = spotOf(tabs[1]);
 
     timeline.to(page, [frame(half, half.height), frame(whole, whole.height)], 0, 520, EASE.move);

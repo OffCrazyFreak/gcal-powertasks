@@ -51,6 +51,7 @@ a:hover{text-decoration-color:currentColor}
 .tab::after,.tab i{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:color-mix(in srgb,var(--fg) 50%,transparent)}
 .tab i{z-index:1;background:var(--fg);transform:scaleX(0);transform-origin:0 50%}
 .tab:hover,.tab[aria-selected=true]{color:var(--fg)}
+.tab[aria-selected=true]::after,.tab[aria-selected=true] i{height:5px;border-radius:3px}
 /* Too narrow for eight names: bars alone, the open one thicker. The names stay for screen readers. */
 @container (max-width:520px){.tab{font-size:12px}}
 @container (max-width:440px){.tab span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.tab::after,.tab i{bottom:20px;height:4px}.tab[aria-selected=true]::after,.tab[aria-selected=true] i{bottom:19px;height:6px;border-radius:3px}}
@@ -74,4 +75,4 @@ a:hover{text-decoration-color:currentColor}
 }
 @media (max-height:520px) and (orientation:landscape) and (min-width:681px){.page{padding-block:16px}.stage{height:330px}.get,.fine{margin-top:1rem}}
 @media (prefers-reduced-motion:reduce){.get,.get:hover{transition:none;transform:none}}
-@media (forced-colors:active){.get,.play,.chip,.window,.panel{border:1px solid}.tab::after{background:GrayText}.tab i{background:Highlight}}
+@media (forced-colors:active){.get,.play,.chip,.window,.form,.tasks-menu{border:1px solid}.tab::after{background:GrayText}.tab i{background:Highlight}}

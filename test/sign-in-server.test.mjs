@@ -87,3 +87,14 @@ test("the bundled server serves its pages, pictures and fonts", async () => {
   }
   rmSync(folder, { recursive: true });
 });
+
+test("a name with quotes and backslashes cannot break the bundle", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "bundle-"));
+  const output = join(folder, "worker.mjs");
+
+  execFileSync("python3", ["-I", "server/bundle.py", 'Ćiro "Q" \\u1 ${x} `y`', "a@example.com", output]);
+  const { default: bundled } = await import(pathToFileURL(output));
+
+  assert.ok((await (await bundled.fetch(new Request("https://powertasks.app/"), env)).text()).includes('Ćiro "Q" \\u1 ${x} `y`'));
+  rmSync(folder, { recursive: true });
+});

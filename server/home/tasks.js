@@ -24,4 +24,5 @@ export const TASKS = {
 
 export const UNFINISHED = ["essay", "water", "draft", "supplier", "guitar"];
 export const BY_TIME = ["essay", "water", "draft", "groceries", "supplier", "photos", "guitar"];
-export const BY_PRIORITY = ["essay", "groceries", "draft", "supplier", "water", "photos", "guitar"];
+// Equal ones go by name, as in extension/shared/task-groups.js.
+export const BY_PRIORITY = ["essay", "groceries", "draft", "supplier", "water", "guitar", "photos"];

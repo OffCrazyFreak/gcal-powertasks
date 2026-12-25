@@ -59,7 +59,7 @@ export function layout(box) {
 export function spread(nodes, from, width) {
   const taken = nodes.reduce((sum, node) => sum + node.offsetWidth, 0);
   const gap = Math.min(90, (width - taken) / (nodes.length - 1));
-  let x = from;
+  let x = from + (width - taken - gap * (nodes.length - 1)) / 2;
 
   return nodes.map((node) => {
     const here = x;

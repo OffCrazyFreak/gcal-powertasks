@@ -4,7 +4,7 @@ import { TASKS } from "../tasks.js";
 import { EASE } from "../timeline.js";
 
 const STYLES = ["Solid", "Faded", "Outline"];
-const [FADED, OUTLINE, HIDE] = [1100, 1950, 2900];
+const [FADED, OUTLINE, HIDE] = [950, 2000, 3100];
 
 function controls({ width, isPhone }) {
   const node = add(`abs looks${isPhone ? " flat" : ""}`, `<h4>Task style</h4><div class="choice"><i></i>${STYLES.map((style) => `<span>${style}</span>`).join("")}</div>

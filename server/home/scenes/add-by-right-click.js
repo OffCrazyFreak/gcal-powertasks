@@ -5,7 +5,7 @@ import { EASE } from "../timeline.js";
 
 const FORM = `<h4><i></i>New task</h4><label>Title<b>Book the campsite</b></label>
 <div><label>List<b>Home</b></label><label>Date<b>Today</b></label></div><em>Add task</em>`;
-const [RIGHT_CLICK, PICK, SUBMIT] = [1050, 1750, 3000];
+const [RIGHT_CLICK, PICK, SUBMIT] = [900, 1500, 3000];
 
 // Today's column in short: beside the page, or under it on a phone.
 function todaySpots({ width, height, isPhone }, page) {
@@ -30,7 +30,7 @@ export const addByRightClick = {
     const chips = chipsAt(today.spots, today.chipHeight);
     const menu = add("abs menu", "<span>Copy</span><span>Print</span><span class=\"chosen\"><i></i>Add to Google Tasks</span>");
     const form = add("abs form", FORM);
-    const [menuX, menuY] = [words.x + words.width * 0.6, Math.min(words.y + 14, box.height - menu.offsetHeight - 4)];
+    const [menuX, menuY] = [words.x + words.width * 0.6, Math.min(words.y + 14, half.height - menu.offsetHeight - 4)];
     const [formX, formY] = [Math.max(8, half.width * 0.5 - form.offsetWidth / 2), Math.max(8, half.height * 0.52 - form.offsetHeight / 2)];
     const button = form.querySelector("em");
 

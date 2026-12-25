@@ -27,9 +27,10 @@ export const moveToToday = {
     });
     pulse(timeline, grid.querySelector(".today b"), click + 750, 1.16);
 
-    const done = add("abs pill said", `<span>Moved ${UNFINISHED.length} tasks to today</span><em>Undo</em>`);
+    // The toolbar menu is where Undo waits (extension/pages/move-notes.js).
+    const done = add("abs moved", `<b>PowerTasks</b><span>Moved ${UNFINISHED.length} tasks to today at 09:41</span><em>Undo</em>`);
 
     fade(timeline, offer, click + 450);
-    popIn(timeline, done, end - 100, (box.width - done.offsetWidth) / 2, y);
+    popIn(timeline, done, end - 100, (box.width - done.offsetWidth) / 2, box.height - 70);
   },
 };

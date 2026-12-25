@@ -32,9 +32,14 @@ export const priorities = {
       timeline.to(tag, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1)" }], when, 300);
       raiseBars(timeline, tag, TASKS[id].rank, when + 100);
       fade(timeline, level, when + 180, 0, 1, 200);
-      // Rows on their way up pass over the ones going down.
-      chips[id].style.zIndex = TASKS[id].rank;
-      travel(timeline, chips[id], rows[id], ranked[id], 1950 + index * 90, rowHeight, rowHeight, ranked[id].y < rows[id].y ? 24 : 0);
+
+      const goesUp = ranked[id].y < rows[id].y;
+      const start = 1950 + index * 90;
+      const end = travel(timeline, chips[id], rows[id], ranked[id], start, rowHeight, rowHeight, goesUp ? 24 : 0);
+
+      // Rows on their way down step back, so two names never fight for one place.
+      if (goesUp) chips[id].style.zIndex = 1;
+      else if (ranked[id].y > rows[id].y) timeline.to(chips[id], [{ opacity: 1 }, { opacity: 0.25, offset: 0.25 }, { opacity: 0.25, offset: 0.7 }, { opacity: 1 }], start - 60, end - start + 60, "linear");
     });
   },
 };
