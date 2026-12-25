@@ -1,3 +1,5 @@
+import { readSettings } from "./store.js";
+
 const MENU = "add-task";
 
 // Everything the form needs arrives with the click, so no access to the page is asked for.
@@ -9,12 +11,25 @@ export function draftFrom({ selectionText, linkUrl, pageUrl }) {
   return { title, notes: selection.length > title.length ? selection : "", link: /^https?:/.test(source) ? source : "" };
 }
 
+// The entry is hidden rather than removed, so switching it back needs no reinstall.
+async function showAsChosen() {
+  const { quickAdd } = await readSettings();
+
+  chrome.contextMenus.update(MENU, { visible: quickAdd }, () => chrome.runtime.lastError);
+}
+
 export function setUpQuickAdd() {
   if (!chrome.contextMenus) return;
 
   chrome.runtime.onInstalled.addListener(() => chrome.contextMenus.create({
     id: MENU, title: "Add to Google Tasks", contexts: ["page", "selection", "link"],
-  }, () => chrome.runtime.lastError));
+  }, () => {
+    void chrome.runtime.lastError;
+    showAsChosen();
+  }));
+  chrome.storage.onChanged.addListener((changes, area) => area === "local" && changes.settings && showAsChosen());
+  // Again on every start, in case a browser forgets that the entry was hidden.
+  showAsChosen();
   chrome.contextMenus.onClicked.addListener(async (info) => {
     if (info.menuItemId !== MENU) return;
     // A key of its own, so a second right-click cannot fill this window.

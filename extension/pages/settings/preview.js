@@ -46,7 +46,7 @@ export function preview(overview, tasks, { scope, dayLabel = "", extra = [] }) {
   const matched = new Map(tasks.map(({ key, task }, index) => [key, { id: key, list: `sample-${index % colours.length}`, ...task }]));
   const css = buildCss({
     matched, today: "2026-06-10", surface: surfaceColour(),
-    settings: { ...settings, lists, taskColours: Object.fromEntries(tasks.filter(({ own }) => own).map(({ key, own }) => [key, own])), reveal: true },
+    settings: { ...settings, lists, priorities: Object.fromEntries(tasks.filter(({ priority }) => priority).map(({ key, priority }) => [key, priority])), taskColours: Object.fromEntries(tasks.filter(({ own }) => own).map(({ key, own }) => [key, own])), reveal: true },
   });
 
   return element("div", { class: "day", "aria-hidden": "true" },

@@ -52,7 +52,7 @@ const updatePopup = createDetailsPopup({
 
 const moveButton = createMoveButton({
   // A second account beside the first may not be the connected one.
-  countLate: () => (data?.settings.enabled && !isFurtherAccount(location.pathname) ? ask("readLate") : Promise.resolve(0)),
+  countLate: () => (data?.settings.enabled && data.settings.moveButton && !isFurtherAccount(location.pathname) ? ask("readLate") : Promise.resolve(0)),
   move: () => ask("moveNow"),
 });
 

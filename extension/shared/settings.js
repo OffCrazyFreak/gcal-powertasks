@@ -2,7 +2,7 @@ import { isColour, PALETTE } from "./colours.js";
 import { isPriority } from "./priority.js";
 
 export const STYLES = ["solid", "faded", "outline"];
-export const CHOICES = { style: STYLES, lateStyle: ["tag", "text", "outline"], scrollNames: ["off", "hover", "always"], repeating: ["missed", "series", "off"] };
+export const CHOICES = { style: STYLES, lateStyle: ["tag", "text", "outline"], scrollNames: ["off", "hover", "always"], repeating: ["missed", "series", "off"], priorityMark: ["bars", "edge", "off"], startTab: ["today", "lists"] };
 export const NUMBERS = { maxAge: [1, 365], moveHour: [0, 23], dailyGoal: [0, 50] };
 
 // Calendar's own event colours, ordered so neighbouring lists stand apart; later lists take the rest of the palette.
@@ -15,6 +15,8 @@ export const DEFAULTS = {
   lateStyle: "tag",
   scrollNames: "hover",
   repeating: "missed",
+  priorityMark: "bars",
+  startTab: "today",
   fadeFinished: true,
   deadlineWarning: true,
   hideDone: false,
@@ -33,6 +35,12 @@ export const DEFAULTS = {
   dailyGoal: 0,
   singleTaskColours: true,
   showFirstDay: true,
+  // Both at once leave little of the name, so the priority wins by default.
+  tagBesidePriority: false,
+  taskFields: true,
+  moveButton: true,
+  quickAdd: true,
+  panelButton: true,
   autoMove: false,
   moveDeadline: false,
   keepEventEnd: false,
