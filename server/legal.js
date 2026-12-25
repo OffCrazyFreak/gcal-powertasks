@@ -1,6 +1,7 @@
 // The public terms and privacy pages, and what every page shares. WHO and CONTACT are filled in when the server is bundled.
 import { FONTS, LOGO } from "./brand.js";
 
+const READING_SCRIPT = "";
 const LEGAL_STYLE = "";
 const UPDATED = "2026-12-25";
 export const WHO = "CONTROLLER-NAME-TO-BE-SET, Croatia";
@@ -57,12 +58,13 @@ function shell(title, path, body) {
 ${head(title, path, legal ? LEGAL_STYLE : STYLE)}${legal ? FONTS : ""}
 </head>
 <body>
+${legal ? '<canvas id="backdrop" aria-hidden="true"></canvas>' : ""}
 ${navigation}
 ${legal ? "<main>" : ""}
 ${body}
 <h2>Contact</h2>
 <p>${WHO}. ${CONTACT}</p>
-${legal ? "</main>" : ""}
+${legal ? `</main><script type="module">${READING_SCRIPT}</script>` : ""}
 </body>
 </html>`;
 }

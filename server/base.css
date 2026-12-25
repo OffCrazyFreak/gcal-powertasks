@@ -9,3 +9,4 @@ body{min-height:var(--view);color:var(--fg);font:400 17px/1.5 var(--font);-webki
 a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
 a:hover{text-decoration-color:currentColor}
 :focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}
+#backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}

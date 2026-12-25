@@ -115,11 +115,14 @@ test("every button either opens a store, sends the link or says why not", () => 
   }
 });
 
-test("the legal pages share the home page fonts and link back without scripts", () => {
+test("the legal pages share the home page fonts and link back with an independent backdrop", () => {
   for (const [path, html] of [["/privacy-policy", privacy], ["/terms-of-use", terms]]) {
     assert.ok(html.includes(`href="${path}" aria-current="page"`));
     assert.match(html, /href="\/">[\s\S]*?<svg[\s\S]*?<\/svg>PowerTasks<\/a>/);
-    assert.doesNotMatch(html, /<script/);
+    assert.match(html, /<canvas id="backdrop" aria-hidden="true">/);
+    assert.match(html, /new Backdrop/);
+    assert.match(html, /prefers-reduced-motion/);
+    assert.doesNotMatch(html, /new Carousel|<script[^>]+src=/);
     for (const font of ["figtree", "gabarito"]) {
       assert.ok(html.includes(`url(/${font}.woff2)`));
     }
