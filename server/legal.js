@@ -1,16 +1,16 @@
-// The public terms and privacy pages. NAME and CONTACT are filled in when the server is bundled.
+// The public terms and privacy pages, and what every page shares. WHO and CONTACT are filled in when the server is bundled.
 const UPDATED = "2026-12-24";
-const WHO = "CONTROLLER-NAME-TO-BE-SET, Croatia";
-const CONTACT = "CONTACT-ADDRESS-TO-BE-SET";
+export const WHO = "CONTROLLER-NAME-TO-BE-SET, Croatia";
+export const CONTACT = "CONTACT-ADDRESS-TO-BE-SET";
 
-const SITE = "https://powertasks.app";
+export const SITE = "https://powertasks.app";
 const SUMMARY = "PowerTasks colours Google Tasks in Google Calendar by task list and moves unfinished tasks to today. A free browser extension.";
 
 const STYLE = ":root{color-scheme:light dark}body{font:16px/1.6 system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem}"
   + "img{max-width:100%;height:auto;border-radius:12px}";
 
 // `path` is the page's own address, so search engines keep one copy of each.
-function head(title, path) {
+export function head(title, path, style = STYLE) {
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
@@ -23,14 +23,14 @@ function head(title, path) {
 <meta property="og:url" content="${SITE}${path}">
 <meta property="og:image" content="${SITE}/shot.png">
 <meta name="twitter:card" content="summary_large_image">
-<style>${STYLE}</style>`;
+<style>${style}</style>`;
 }
 
-function shell(title, path, body, extra = "") {
+function shell(title, path, body) {
   return `<!doctype html>
 <html lang="en">
 <head>
-${head(title, path)}${extra}
+${head(title, path)}
 </head>
 <body>
 <p><a href="/">PowerTasks</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy policy</a></p>
@@ -44,33 +44,6 @@ ${body}
 function page(title, path, body) {
   return shell(`PowerTasks: ${title}`, path, `<h1>${title}</h1>\n<p>Last updated ${UPDATED}.</p>\n${body}`);
 }
-
-const SITE_NAME = `\n<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"PowerTasks","url":"${SITE}/"}</script>`;
-
-export const HOME_PAGE = shell("PowerTasks: colour Google Tasks in Google Calendar", "/", `
-<h1>PowerTasks</h1>
-<p>A free browser extension that colours your tasks in Google Calendar by task list and moves unfinished ones to today.</p>
-<p><img src="/shot.png" width="1280" height="800" alt="A week in Google Calendar before and after PowerTasks: tasks take the colour of their list"></p>
-<h2>Get it</h2>
-<p><a href="https://chromewebstore.google.com/detail/bgibfkohcdmbiebpfpmjljkenimbklod">Chrome, Opera and Brave</a> · <a href="https://microsoftedge.microsoft.com/addons/detail/hnebejfhdmbknnllnhlhfikfhncopilj">Edge</a> · Firefox is in review. The source code is on <a href="https://github.com/OffCrazyFreak/gcal-powertasks">GitHub</a>.</p>
-<h2>Move to today</h2>
-<p>Unfinished tasks move to today with a preview and Undo, keeping their times. Repeating tasks move too.</p>
-<p><img src="/move.gif" width="1200" height="380" alt="A week before and after unfinished tasks move to today"></p>
-<h2>Long names</h2>
-<p>A name that does not fit scrolls under the pointer.</p>
-<p><img src="/names.gif" alt="A long task name scrolling inside its day column"></p>
-<h2>Also</h2>
-<ul>
-<li>List colours, and a colour of its own for any single task.</li>
-<li>Four priority levels, shown on tasks in Calendar.</li>
-<li>A today view and search in the toolbar menu or side panel, changes to several tasks at once, and adding a task by right-click.</li>
-<li>Flags on tasks past their deadline.</li>
-<li>Solid, faded or outlined tasks, and hiding of finished tasks and past events.</li>
-<li>Progress counts, and settings you can sync or export.</li>
-</ul>
-<h2>Your data</h2>
-<p>PowerTasks asks for access to your Google Tasks to show each task in its list's colour, to move unfinished tasks to today, and to add, change or delete tasks when you ask. If you switch settings sync on, it also asks to keep one settings file in a hidden folder of your Google Drive. Your task data goes only between your browser and Google. No ads and no analytics. See the <a href="/privacy">privacy policy</a>.</p>
-<p>PowerTasks is an independent hobby project. It is not made, endorsed or supported by Google. Google Calendar, Google Tasks and Google Drive are trademarks of Google LLC.</p>`, SITE_NAME);
 
 export const TERMS_PAGE = page("Terms of use", "/terms", `
 <p><strong>In short.</strong> PowerTasks is free and offered as it is. It can add, change, move and delete your tasks. Check your tasks yourself and do not rely on it for anything where a mistake would cost you.</p>

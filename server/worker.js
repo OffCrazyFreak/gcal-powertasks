@@ -1,11 +1,13 @@
 // PowerTasks' sign-in server: adds the app's Google secret to a token request and passes the answer back.
 // It stores nothing and logs nothing.
-import { HOME_PAGE, PRIVACY_PAGE, TERMS_PAGE, UNINSTALLED_PAGE } from "./legal.js";
+import { HOME_PAGE } from "./home.js";
+import { PRIVACY_PAGE, TERMS_PAGE, UNINSTALLED_PAGE } from "./legal.js";
 
 const PAGES = { "/": HOME_PAGE, "/privacy": PRIVACY_PAGE, "/terms": TERMS_PAGE, "/uninstalled": UNINSTALLED_PAGE };
 
-// Filled in by bundle.py with the icon and screenshot, as the server is one file.
+// Filled in by bundle.py with the icon, share picture and fonts, as the server is one file.
 const ASSETS = {};
+const TYPES = { png: "image/png", ico: "image/png", woff2: "font/woff2" };
 const HOME = "powertasks.app";
 
 const GOOGLE = "https://oauth2.googleapis.com/token";
@@ -87,7 +89,7 @@ export default {
       // A plain loop, as the pictures are large for the time a free worker gets.
       for (let index = 0; index < text.length; index += 1) bytes[index] = text.charCodeAt(index);
 
-      return new Response(bytes, { headers: { "Content-Type": pathname.endsWith(".gif") ? "image/gif" : "image/png", "Cache-Control": "public, max-age=86400" } });
+      return new Response(bytes, { headers: { "Content-Type": TYPES[pathname.split(".").pop()], "Cache-Control": "public, max-age=86400" } });
     }
 
     return new Response("Not found", { status: 404 });

@@ -25,5 +25,5 @@ jobs:
       - name: Check for undefined names
         run: >
           npx --yes eslint@10.17.0 --no-config-lookup --rule 'no-undef: error'
-          --global window,document,chrome,location,navigator,fetch,URL,URLSearchParams,crypto,btoa,atob,setTimeout,clearTimeout,setInterval,clearInterval,console,Response,TextEncoder,TextDecoder,AbortController,MutationObserver,requestAnimationFrame,matchMedia,getComputedStyle,innerWidth,Node,Event,KeyboardEvent,HTMLInputElement,Intl,confirm,structuredClone,Blob,CSS
+          --global window,document,chrome,location,navigator,fetch,URL,URLSearchParams,crypto,btoa,atob,setTimeout,clearTimeout,setInterval,clearInterval,console,Response,TextEncoder,TextDecoder,AbortController,MutationObserver,requestAnimationFrame,matchMedia,getComputedStyle,innerWidth,Node,Event,KeyboardEvent,HTMLInputElement,Intl,confirm,structuredClone,Blob,CSS,Animation,KeyframeEffect,performance,cancelAnimationFrame
           extension server

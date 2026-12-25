@@ -68,7 +68,7 @@ test("the old address forwards its pages but still signs in", async () => {
   assert.equal((await visit("/token")).status, 405);
 });
 
-test("the bundled server serves its pages and pictures", async () => {
+test("the bundled server serves its pages, pictures and fonts", async () => {
   const folder = mkdtempSync(join(tmpdir(), "bundle-"));
   const output = join(folder, "worker.mjs");
 
@@ -77,7 +77,13 @@ test("the bundled server serves its pages and pictures", async () => {
   const get = (path) => bundled.fetch(new Request(`https://powertasks.app${path}`), env);
 
   assert.equal((await get("/shot.png")).headers.get("Content-Type"), "image/png");
-  assert.equal((await get("/move.gif")).headers.get("Content-Type"), "image/gif");
-  assert.match(await (await get("/")).text(), /A Name/);
+  assert.equal((await get("/favicon.ico")).headers.get("Content-Type"), "image/png");
+  for (const font of ["/figtree.woff2", "/gabarito.woff2"]) assert.equal((await get(font)).headers.get("Content-Type"), "font/woff2");
+  for (const path of ["/", "/terms", "/privacy", "/uninstalled"]) {
+    const answer = await get(path);
+
+    assert.equal(answer.headers.get("Content-Type"), "text/html; charset=utf-8");
+    assert.match(await answer.text(), /A Name, Croatia\. a@example\.com/);
+  }
   rmSync(folder, { recursive: true });
 });
