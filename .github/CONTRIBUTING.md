@@ -15,4 +15,4 @@ Never include task titles, email addresses, client secrets or `config.local.json
 
 ## Rights to your contribution
 
-PowerTasks is source-available under the Business Source License 1.1, and its author also licenses it commercially. By contributing you keep your copyright, and you grant Jakov Jakovac a perpetual, worldwide, irrevocable, royalty-free licence to use, copy, modify, sublicense and relicense your contribution under any terms, including commercial ones, together with a licence to any patent claims it needs. You confirm that you wrote it or otherwise have the right to grant this. The pull request template asks you to tick that you agree.
+PowerTasks is source-available under the Business Source License 1.1, and is offered free of charge. By contributing you keep your copyright, and you grant Jakov Jakovac a perpetual, worldwide, irrevocable, royalty-free licence to use, copy, modify, sublicense and relicense your contribution under any terms, including commercial ones, together with a licence to any patent claims it needs. You confirm that you wrote it or otherwise have the right to grant this. The pull request template asks you to tick that you agree.

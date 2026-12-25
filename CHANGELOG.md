@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Choosing to restart repeating tasks asks first, and the sign-in line says PowerTasks is provided as is.
 - Settings for the new features: how a priority shows (bars, edge or off), priority and deadline on a task, the Calendar move button, right-click add, the side panel button and the tab the menu opens on.
 - A task with priority bars no longer also shows where it started, unless you switch that on.
 
