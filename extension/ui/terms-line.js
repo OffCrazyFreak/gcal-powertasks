@@ -8,6 +8,6 @@ export function termsLine(isAccepted = false) {
 
   if (isAccepted) return element("p", { class: "terms" }, link("/terms", "Terms of use"), " · ", link("/privacy", "Privacy policy"));
 
-  return element("p", { class: "terms" }, "By continuing you accept the ", link("/terms", "Terms of use"), ". PowerTasks is provided as is. See the ",
+  return element("p", { class: "terms" }, "By continuing you accept the ", link("/terms", "Terms of use"), " and ",
     link("/privacy", "Privacy policy"), ".");
 }
