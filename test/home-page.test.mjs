@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-import { buttonFor, detectBrowser } from "../server/home/store-button.js";
+import { buttonFor, detectBrowser, logoFor } from "../server/home/store-button.js";
 import { FIREFOX_IS_LIVE } from "../server/home/stores.js";
 
 const WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
@@ -87,6 +87,11 @@ test("the button fits the browser", () => {
   ];
 
   for (const [agent, signs, id] of cases) assert.equal(detectBrowser(agent, signs).id, id, agent);
+});
+
+test("the button wears the logo of the browser it found", () => {
+  for (const id of ["chrome", "brave", "opera", "edge", "firefox"]) assert.ok(existsSync(`server/home${logoFor({ id })}`), id);
+  for (const id of ["safari", "mobile", "unknown"]) assert.equal(logoFor({ id }), null);
 });
 
 test("an old browser is told to update, by the versions in the manifest", () => {
