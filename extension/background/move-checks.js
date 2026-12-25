@@ -14,7 +14,7 @@ export async function readTask(id) {
 
 // The web link is what ties a task here to the one Calendar shows.
 export async function linkOf({ id, link }) {
-  return link || (await readTask(id).catch(() => null))?.link ?? "";
+  return link || (await readTask(id).catch(() => null))?.link || "";
 }
 
 export async function setDay(id, day, deadline, isSeries) {
