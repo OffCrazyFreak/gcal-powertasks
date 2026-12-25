@@ -82,8 +82,6 @@ A name that does not fit scrolls under the pointer (or always, or never), and a 
 - **Shortcuts**: Alt+Shift+C turns the colours off and on.
 - If switched on, a moved task's deadline shifts by the same days, and an event keeps its end when you change its start.
 
-Under **More**, use **Help** to write a review in the store you installed PowerTasks from. The link appears for Chrome Web Store and Microsoft Edge Add-ons installs.
-
 PowerTasks warns you when tasks stay without a colour, and "Disconnect" takes back its Google access and deletes the saved tasks.
 
 ## Install
@@ -93,6 +91,8 @@ PowerTasks warns you when tasks stay without a colour, and "Disconnect" takes ba
 - **Firefox and Zen** (142 or newer): the listing is in review. Until then, open `about:debugging`, "This Firefox", "Load Temporary Add-on", and pick `extension/manifest.json` from a clone of this repository. It stays until the browser closes.
 
 Then press "Connect Google Tasks" in the toolbar menu and reload any open Calendar tab. Until Google has verified the app, sign-in shows a "Google hasn't verified this app" screen and only 100 people can use it.
+
+Under **More**, use **Help** to write a review in the store you installed PowerTasks from. The link appears for Chrome Web Store and Microsoft Edge Add-ons installs.
 
 ### Your own Google client (optional)
 
