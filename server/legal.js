@@ -1,5 +1,5 @@
 // The public terms and privacy pages. NAME and CONTACT are filled in when the server is bundled.
-const UPDATED = "2026-12-24";
+const UPDATED = "2026-12-25";
 const WHO = "CONTROLLER-NAME-TO-BE-SET, Croatia";
 const CONTACT = "CONTACT-ADDRESS-TO-BE-SET";
 
@@ -84,7 +84,7 @@ export const TERMS_PAGE = page("Terms of use", "/terms", `
 <h2>Your tasks are your responsibility</h2>
 <ul>
 <li>PowerTasks may move, fail to move or wrongly move tasks, lose or change a task's time, colour a task wrongly or hide it. Undo exists only for a limited time and does not cover everything.</li>
-<li>Deleting tasks and restarting a repeating task remove them for good, and Undo cannot bring them back. If you choose to restart repeats, the daily move does this without asking again.</li>
+<li>Deleting a task removes it for good, and restarting a repeating task removes its earlier copies for good. Undo cannot bring them back. If you choose to restart repeats, the daily move does this without asking again.</li>
 <li>The optional Google script runs in your own Google account, under your control, with no preview and no Undo.</li>
 <li>Do not use PowerTasks as your only reminder of deadlines, appointments, medication, payments or anything else that matters.</li>
 <li>Check your tasks, keep your own copy of anything important, and switch off any feature you do not want.</li>
@@ -106,7 +106,7 @@ export const PRIVACY_PAGE = page("Privacy policy", "/privacy", `
 <h2>Who is responsible</h2>
 <p>The controller is the person named under Contact below.</p>
 <h2>What the extension uses</h2>
-<p>Your Google Tasks lists and tasks (titles, dates, times, deadlines, whether they are done), the priorities you set in PowerTasks, when you add a task by right-click the text you selected and the address of the link or page you clicked on (saved in the task’s notes only if you leave that box ticked; Firefox asks first), the task chips on the Google Calendar page, your PowerTasks settings, your Google sign-in tokens, a Google client ID and secret if you enter your own, and short-lived notes such as your last move or change so you can undo it. Your tasks stay in your browser, and so do your settings unless you switch sync on (below). Sign-in codes and tokens pass through our server as described below; we do not store them.</p>
+<p>Your Google Tasks lists and tasks (titles, dates, times, deadlines, whether they are done), the priorities you set in PowerTasks, when you add a task by right-click the text you selected and the address of the link or page you clicked on (saved in the task’s notes only if you leave that box ticked; Firefox asks first), the task chips on the Google Calendar page, your PowerTasks settings, your Google sign-in tokens, a Google client ID and secret if you enter your own, and notes such as your last move or change, so you can undo it, and the day a moved task started. Your tasks stay in your browser, and so do your settings unless you switch sync on (below). Sign-in codes and tokens pass through our server as described below; we do not store them.</p>
 <p>The extension talks to Google's services, to read your tasks, to add, complete, move or delete tasks and set deadlines when you ask, to change the day of unfinished ones when you ask or switch on daily moving, and, unless you use your own Google client, to our sign-in server. When you remove the extension, your browser opens a page on our site.</p>
 <h2>The sign-in server</h2>
 <p>If you sign in without your own Google client, Google's one-time code or renewal token passes through our server, which hands the sign-in answer back to the extension, adds the app's secret, forwards the request to Google and returns the answer. The server is written to store and log none of it. Cloudflare, which hosts the server and these pages for us, processes your IP address and request details to deliver and protect them, under its <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">data processing addendum</a>.</p>
@@ -125,7 +125,7 @@ export const PRIVACY_PAGE = page("Privacy policy", "/privacy", `
 <h2>Website visits</h2>
 <p>The extension has no analytics. Our website uses Cloudflare Web Analytics, which counts page visits without cookies and is not loaded for visitors from the European Economic Area, the United Kingdom or Switzerland. The legal basis is our legitimate interest in knowing whether the site is used (Article 6(1)(f) GDPR).</p>
 <h2>What we never do</h2>
-<p>No ads and no cookies. We never sell your data, we share it only as this page describes, and we cannot see your tasks. PowerTasks' use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. We do not use Google Workspace API data to develop, improve or train AI or machine learning models.</p>
+<p>No ads and no cookies. We never sell your data, we share it only as this page describes, and we do not see your tasks. PowerTasks' use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. We do not use Google Workspace API data to develop, improve or train AI or machine learning models.</p>
 <h2>How long, and removing it</h2>
 <p>Data in your browser stays until you uninstall the extension or clear its data; the synced settings file in your Drive stays until you delete it. If you remove its access, it deletes its saved copies of your tasks and lists when it next renews its sign-in, usually within an hour of use, and keeps your colours and settings. Remove PowerTasks' access under <a href="https://myaccount.google.com/permissions">your Google account's connections</a>. We keep nothing to delete, apart from any email you send us, which we keep only as long as needed to answer it.</p>
 <h2>Your rights</h2>
