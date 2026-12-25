@@ -23,8 +23,9 @@ a:hover{text-decoration-color:currentColor}
 .get:not([href]):not(button){background:none;color:var(--fg);box-shadow:inset 0 0 0 2px var(--dim);cursor:default;transform:none}
 .get svg{width:20px;height:20px;flex:none}
 .note{margin-top:.7rem;font-size:15px;color:var(--dim);max-width:30em}
-.browsers{display:flex;gap:6px;margin:1.5rem 0 0 -10px;list-style:none}
-.browser{display:flex;flex-direction:column;align-items:center;gap:7px;width:66px;padding:10px 0 8px;border-radius:14px;color:var(--dim);font-size:13px;line-height:1.1;text-decoration:none;transition:background-color .15s}
+.browsers{display:flex;width:calc(100% + 10px);max-width:436px;margin:1.5rem 0 0 -10px;list-style:none}
+.browsers li{flex:1;min-width:0}
+.browser{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 0 8px;border-radius:14px;color:var(--dim);font-size:13px;line-height:1.1;text-decoration:none;transition:background-color .15s}
 a.browser:hover{background:rgba(255,255,255,.09);color:var(--fg)}
 .browser img{width:32px;height:32px}
 .browser small{font-size:11.5px}
@@ -61,15 +62,15 @@ a.browser:hover{background:rgba(255,255,255,.09);color:var(--fg)}
 #panel::before{opacity:.8}
 
 @media (max-width:1240px){.tabs{gap:4px}}
+/* On short screens the headings reach up to the GitHub link. */
+@media (max-height:760px) and (min-width:681px){.caption{max-width:calc(100% - 116px)}}
 @media (max-width:860px) and (orientation:portrait),(max-width:680px){
   .page{display:block;padding-top:max(26px,env(safe-area-inset-top))}
   .brand{font-size:clamp(32px,10.4vw,60px);padding-right:44px;flex-wrap:nowrap}
   .lead{margin-top:14px;font-size:18px}
   .get{width:100%;margin-top:26px}
   .tour,.features{margin-top:34px}
-  .browsers{gap:0;width:calc(100% + 16px);margin:1.2rem -8px 0}
-  .browsers li{flex:1;min-width:0}
-  .browser{width:auto}
+  .browsers{width:calc(100% + 16px);max-width:none;margin:1.2rem -8px 0}
   .github{right:16px}
   .github span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .foot{justify-content:center;width:auto;margin-top:34px}

@@ -28,7 +28,7 @@ before(async () => {
 });
 
 test("the home page says what Google's review looks for", () => {
-  assert.match(page, /It asks for your Google Tasks to colour and move them, and for Google Drive only if you sync settings\./);
+  assert.match(page, /It asks for your Google Tasks to colour, move and edit them, and for Google Drive only if you sync settings\./);
   assert.match(page, /<a href="\/privacy">Privacy policy<\/a>/);
   assert.match(page, /<a href="\/terms">Terms of use<\/a>/);
 });

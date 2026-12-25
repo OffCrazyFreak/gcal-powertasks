@@ -67,7 +67,7 @@ ${SITE_NAME}
 <button class="get" id="share" type="button" hidden>Send to my computer</button>
 <p class="note" id="note" role="status"></p>
 <ul class="browsers" aria-label="All browsers">${BROWSERS.map(browserLink).join("")}</ul>
-<p class="why">It asks for your Google Tasks to colour and move them, and for Google Drive only if you sync settings.</p>
+<p class="why">It asks for your Google Tasks to colour, move and edit them, and for Google Drive only if you sync settings.</p>
 </div>
 <noscript><style>.tour{display:none}</style><ul class="features">${FEATURES.map((feature) => `<li>${feature}</li>`).join("")}</ul></noscript>
 <section class="tour" aria-roledescription="carousel" aria-label="What PowerTasks does">
