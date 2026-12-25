@@ -17,6 +17,7 @@ Each store runs independently. After a refusal, check the dashboard first. To re
 - **Minimum browser versions**: raising them leaves people on older browsers without updates.
 
 ## A new store or extension id
+Check the public listing before adding its installed id to `extension/pages/settings/review.js`. For Firefox, verify the rating link after approval. Check both stores in Edge because it can install from either one.
 
 Each store assigns its own id, and sign-in works only for registered addresses. Add `https://<id>.chromiumapp.org/` (or Firefox's loopback address shown under Advanced) to `ALLOWED_REDIRECTS` on the sign-in server, then deploy the server again. Chrome and Edge sign in through `https://powertasks.app/oauth/callback`, which must be both in `ALLOWED_REDIRECTS` and on the Google client; it hands the answer only to listed ids. Versions before 0.5.0 also need their own address on the Google client.
 

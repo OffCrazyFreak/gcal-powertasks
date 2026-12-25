@@ -104,3 +104,5 @@ details[open]>:not(summary){animation:enter .2s ease-out}
 @media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}th{white-space:normal}}
 @media(max-width:640px){body{flex-direction:column}nav{width:auto;position:static;flex-direction:row;flex-wrap:wrap;padding:12px}nav strong,nav a small{display:none}main{border:0;padding:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.demo-tip{opacity:1}}
+.row a.tonal{text-decoration:none}
+.row a.tonal:hover{text-decoration:underline}

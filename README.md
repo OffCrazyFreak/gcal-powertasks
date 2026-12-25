@@ -82,6 +82,8 @@ A name that does not fit scrolls under the pointer (or always, or never), and a 
 - **Shortcuts**: Alt+Shift+C turns the colours off and on.
 - If switched on, a moved task's deadline shifts by the same days, and an event keeps its end when you change its start.
 
+Under **More**, use **Help** to write a review in the store you installed PowerTasks from. The link appears for Chrome Web Store and Microsoft Edge Add-ons installs.
+
 PowerTasks warns you when tasks stay without a colour, and "Disconnect" takes back its Google access and deletes the saved tasks.
 
 ## Install

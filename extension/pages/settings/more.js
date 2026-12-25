@@ -2,6 +2,7 @@ import { CHOICES } from "../../shared/settings.js";
 import { element } from "../../ui/dom.js";
 import { diagnosticsRow } from "./backup.js";
 import { clientSection } from "./client.js";
+import { reviewRow } from "./review.js";
 import { choiceRow, toggleRow } from "./setting-row.js";
 
 export function moreSection(overview, actions, { shortcuts, client }) {
@@ -19,6 +20,7 @@ export function moreSection(overview, actions, { shortcuts, client }) {
     ...shortcuts,
     element("h3", { text: "Help" }),
     diagnosticsRow(),
+    reviewRow(),
     clientSection({ client }, actions),
   ];
 }
