@@ -55,7 +55,11 @@ export function backupSection({ settings, driveSync, isConnected }, actions) {
     accept: "application/json,.json",
     hidden: true,
     onchange: async () => {
-      const text = await file.files[0].text();
+      const [chosen] = file.files;
+
+      if (!chosen) return;
+
+      const text = await chosen.text();
 
       // Emptied, so the same file can be picked again.
       file.value = "";

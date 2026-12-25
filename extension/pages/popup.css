@@ -33,6 +33,7 @@ footer span{display:flex;align-items:center;gap:8px}
 footer u{width:8px;height:8px;border-radius:50%;background:#34a853}
 footer u.idle{background:var(--dim)}
 .note{flex-wrap:wrap;justify-content:flex-end;padding:8px 12px}
+.note+.search{margin-top:8px}
 .note p{flex:1 1 200px}
 .empty{padding:8px 16px}
 .note ol{list-style:none;max-height:192px;overflow:auto;width:100%}

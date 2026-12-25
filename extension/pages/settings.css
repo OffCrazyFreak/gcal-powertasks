@@ -64,6 +64,8 @@ main>.note{margin:0 0 16px}
 .options>.note{margin:0 0 12px}
 .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .row>div:first-child{flex:1 1 180px;min-width:0}
+/* The terms line can stand between two rows. */
+.terms:has(+.row){padding-bottom:12px}
 .row b{font-weight:500;display:block}
 .row small{display:block;overflow-wrap:anywhere}
 .row small.error{width:fit-content;margin-top:4px;padding:4px 8px;border-radius:8px;background:var(--warn);color:var(--fg)}
