@@ -61,7 +61,8 @@ export function createSelectView({ draw }) {
     draw();
   }
 
-  function bar(lists) {
+  function bar({ lists, tasks }) {
+    const assigned = tasks.filter(({ id, isAssigned }) => isAssigned && picked.has(id)).length;
     const day = element("input", {
       type: "date", min: "2000-01-01", "aria-label": "Change date", "data-focus": "new-day",
       value: pending?.action === "date" ? pending.value : "",
@@ -89,6 +90,7 @@ export function createSelectView({ draw }) {
     });
 
     return element("div", { class: "bar" }, element("p", { text: `${picked.size} selected` }),
+      isDeleting && assigned > 0 && element("p", { class: "caution", role: "alert", text: `${count(assigned)} came from Google Docs or Chat and will be deleted there too.` }),
       element("div", {}, element("button", { type: "button", class: "tonal", "data-focus": "done", text: "Done", onclick: () => change("done") }), day, list, remove, apply));
   }
 
@@ -108,7 +110,7 @@ export function createSelectView({ draw }) {
     return element("div", { class: "select" },
       element("ul", { class: "scroll" }, ...rows.map((task) => taskRow(task, data.settings, data.today, box(task)))),
       !rows.length && element("p", { class: "empty dim", text: "No open tasks" }),
-      isBusy ? element("div", { class: "note", role: "status" }, element("p", { text: "Working…" })) : picked.size > 0 && bar(data.lists),
+      isBusy ? element("div", { class: "note", role: "status" }, element("p", { text: "Working…" })) : picked.size > 0 && bar(data),
       !isBusy && note && element("div", { class: `note ${note.isWarning ? "warning" : ""}`, role: "status" }, element("p", { text: note.text }),
         note.undo.length > 0 && undoButton(note)));
   }

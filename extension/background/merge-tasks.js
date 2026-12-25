@@ -17,6 +17,8 @@ export function toRecord(task, list) {
     // The day it was ticked off, where this computer is.
     ...(task.completed && { completed: dayKey(new Date(task.completed)) }),
     webId: webIdFrom(task.webViewLink),
+    // Deleting it also deletes the original in Google Docs or Chat.
+    ...(task.assignmentInfo && { isAssigned: true }),
   };
 }
 

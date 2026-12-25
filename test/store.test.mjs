@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readPageData } from "../extension/background/store.js";
+import { readOverview, readPageData, readTaskViews } from "../extension/background/store.js";
+import { TERMS } from "../extension/shared/terms.js";
 
 test("Calendar gets the tasks, with the first planned day of a moved one", async () => {
   const saved = {
@@ -17,4 +18,20 @@ test("Calendar gets the tasks, with the first planned day of a moved one", async
   const { tasks } = await readPageData();
 
   assert.equal(tasks[0].since, "2026-05-08");
+});
+
+test("signed-in people are told of new terms until they have seen them", async () => {
+  const cases = [[{ refreshToken: "r" }, true], [{ refreshToken: "r", seenTerms: "2025-01-01" }, true], [{ refreshToken: "r", seenTerms: TERMS }, false], [{}, false]];
+
+  for (const [saved, expected] of cases) {
+    globalThis.chrome = { storage: { local: { get: async () => saved } } };
+    assert.equal((await readOverview()).hasNewTerms, expected);
+  }
+});
+
+test("the menu knows which tasks were assigned", async () => {
+  const saved = { tasks: { a: { list: "l", title: "A", isAssigned: true } } };
+
+  globalThis.chrome = { storage: { local: { get: async () => saved } } };
+  assert.equal((await readTaskViews()).tasks[0].isAssigned, true);
 });

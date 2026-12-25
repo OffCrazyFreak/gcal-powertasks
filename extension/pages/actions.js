@@ -1,6 +1,6 @@
 import { ask } from "../shared/messages.js";
 
-const SHOWN_KEYS = ["settings", "lists", "tasks", "sync", "refreshToken", "driveSync"];
+const SHOWN_KEYS = ["settings", "lists", "tasks", "sync", "refreshToken", "driveSync", "seenTerms"];
 
 // Runs a change and reports what went wrong in words, instead of failing silently.
 export function createActions({ draw, showError }) {

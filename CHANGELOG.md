@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Choosing to restart repeating tasks asks first.
+- Choosing to restart repeating tasks asks first, and so does importing settings that switch on restarting or the daily move.
+- Deleting a task that was assigned in Google Docs or Chat says it will be deleted there too.
+- A note in the toolbar menu says when the terms of use have changed, and the terms are linked beside the Google Drive sync switch.
 - Settings for the new features: how a priority shows (bars, edge or off), priority and deadline on a task, the Calendar move button, right-click add, the side panel button and the tab the menu opens on.
 - A task with priority bars no longer also shows where it started, unless you switch that on.
 

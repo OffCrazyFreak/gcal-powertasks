@@ -5,7 +5,7 @@ import { listAll } from "./tasks-api.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 // Raised when more is kept about each task, so older copies are read in full again.
-const FORMAT = 2;
+const FORMAT = 3;
 const SHORTEST_GAP = 10 * 1000;
 // Lists are read side by side, so each read reaches back a little past the newest change seen.
 const OVERLAP = 2 * 60 * 1000;

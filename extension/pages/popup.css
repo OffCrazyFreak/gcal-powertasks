@@ -15,6 +15,7 @@ h2.late span{color:#d1242f}
 .box{width:16px;height:16px;border:2px solid var(--dim);border-radius:3px;font-size:11px;line-height:12px;flex:none}
 .box[aria-checked="true"]{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .bar{margin:8px 12px 0;padding:8px 12px;background:var(--sub);border-radius:12px}
+.bar .caution{margin-top:6px;padding:6px 8px;background:var(--warn);border-radius:8px}
 .bar div{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
 .bar input,.bar select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 6px;max-width:150px}
 .danger{color:#d1242f}
@@ -32,6 +33,7 @@ footer span{display:flex;align-items:center;gap:8px}
 footer u{width:8px;height:8px;border-radius:50%;background:#34a853}
 footer u.idle{background:var(--dim)}
 .note{flex-wrap:wrap;justify-content:flex-end;padding:8px 12px}
+.note+.search{margin-top:8px}
 .note p{flex:1 1 200px}
 .empty{padding:8px 16px}
 .note ol{list-style:none;max-height:192px;overflow:auto;width:100%}

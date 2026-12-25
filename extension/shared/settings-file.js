@@ -29,6 +29,17 @@ function isValidField(field, value) {
   return isRecord(value) && Object.values(value).every((list) => isColour(list?.colour) && typeof list.shown === "boolean");
 }
 
+// What a file would switch on that moves or deletes tasks, for asking first.
+export function importRisks(current, next) {
+  const startsMoving = next.autoMove && !current.autoMove;
+
+  return [
+    startsMoving && "Unfinished tasks will move to today every day.",
+    next.repeating === "series" && (startsMoving || current.repeating !== "series")
+      && "Moving will restart repeating tasks, and Google deletes their earlier copies for good.",
+  ].filter(Boolean);
+}
+
 export function importSettings(text) {
   const file = readJson(text);
 
