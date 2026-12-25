@@ -63,7 +63,7 @@ export const TERMS_PAGE = page("Terms of use", "/terms", `
 <li>You can undo a move until midnight, and your last bulk change until the next one or until you close the browser. Disconnecting, signing in again or an update can end Undo sooner. Deleting, adding and setting a deadline have no Undo.</li>
 <li>Deleting a task removes it for good. If someone assigned it to you in Google Docs or Google Chat, it is deleted there too.</li>
 <li>Restarting a repeating task removes its earlier copies for good. Once restarting is switched on, every move can do this without asking again. Synced or imported settings can switch it on.</li>
-<li>Importing settings replaces the ones you have. With sync on, newer settings replace older ones, here and in your Google Drive.</li>
+<li>Importing settings replaces the ones you have. When you first switch sync on, settings already in your Google Drive replace the ones here. After that, newer settings replace older ones in both places.</li>
 <li>Priorities and task colours are kept only by PowerTasks. You lose them if you remove it without syncing or exporting them first.</li>
 <li>If you switch it on, PowerTasks also changes the end time of a calendar event you are editing.</li>
 <li>The optional Google script runs in your own Google account, under your control, with no preview and no Undo. Removing the extension does not stop it.</li>
