@@ -8,20 +8,22 @@ LEVELS = ("#0969da", "#1a7f37", "#bf8700", "#d1242f")
 COLUMNS = (24, 182, 340, 498)
 TOP, ROW, CHIP, NARROW, WIDE = 118, 40, 34, 150, 278
 TODAY = 3
-MOVE, PRIORITIES, PAGE, ADD, END = 1.9, 3.2, 4.4, 6.1, 8.3
+BIG, TASK = 'class="big"', 'class="task"'
+MOVE, PRIORITIES, PAGE, ADD, END = 2.1, 3.3, 4.4, 6.1, 8.4
 
 # Title, colour, column and row at the start, row in today's column, priority and days late.
+# Today's own come first, so the others land over them.
 TASKS = (
+    ("Groceries", HOME, TODAY, 1, 1, 2, 0),
+    ("Sort photos", HOBBY, TODAY, 3, 3, 0, 0),
     ("Water plants", HOME, 0, 1, 5, 1, 0),
     ("Review draft", WORK, 1, 0, 2, 2, 0),
     ("Play guitar", HOBBY, 1, 4, 6, 0, 0),
     ("Submit essay", STUDY, 2, 2, 0, 3, 3),
     ("Call supplier", WORK, 2, 5, 4, 1, 1),
-    ("Groceries", HOME, TODAY, 1, 1, 2, 0),
-    ("Sort photos", HOBBY, TODAY, 3, 3, 0, 0),
 )
 CAPTIONS = (
-    ("A colour for every list", 0.3, MOVE - 0.2),
+    ("Google Calendar, coloured by list", 0.05, MOVE - 0.2),
     ("Unfinished? Moved to today", MOVE, PRIORITIES - 0.2),
     ("Priorities and late flags", PRIORITIES, PAGE - 0.1),
     ("Add tasks from any page", PAGE + 0.1, ADD + 0.6),
@@ -47,7 +49,7 @@ def text(x, y, words, fill, extra=""):
 
 
 def pop(sheet, start, x, y, body):
-    motion = sheet.animate((0, at(x, y, 0)), (start, at(x, y, 0)), (start + 0.22, at(x, y, 1.15)), (start + 0.36, at(x, y)), (END + 0.3, at(x, y)), (END + 0.31, at(x, y, 0)))
+    motion = sheet.animate((0, at(x, y, 0)), (start, at(x, y, 0)), (start + 0.22, at(x, y, 1.15)), (start + 0.36, at(x, y)), (END + 0.21, at(x, y)), (END + 0.22, at(x, y, 0)))
 
     return f'<g class="{motion}">{body}</g>'
 
@@ -81,19 +83,18 @@ def body_of(sheet, colour, grown=None):
 def task(sheet, index):
     title, colour, column, row, last_row, rank, days = TASKS[index]
     start, end = spot(column, row), spot(TODAY, last_row)
-    recolour = 0.4 + column * 0.18 + row * 0.07
-    leave = MOVE + 0.15 + index * 0.09
-    reset = END + 0.35
+    recolour = 0.2 + column * 0.18 + row * 0.07
+    leave = MOVE + 0.1 + last_row * 0.07
+    reset = END + 0.22
     grown = None
     travel = ""
 
     if column != TODAY:
-        middle = (start[0] + end[0]) / 2, min(start[1], end[1]) - 14
-        travel = sheet.animate((leave, at(*start)), (leave + 0.3, at(*middle)), (leave + 0.7, at(*end)), (reset, at(*end)), (reset + 0.01, at(*start)))
-        grown = leave + 0.3, leave + 0.7, reset
+        travel = sheet.animate((leave, at(*start)), (leave + 0.6, at(*end)), (reset, at(*end)), (reset + 0.01, at(*start)))
+        grown = leave + 0.2, leave + 0.6, reset
     ripple = sheet.animate((recolour, "transform:scale(0)"), (recolour + 0.6, "transform:scale(1)"), (reset, "transform:scale(1)"), (reset + 0.01, "transform:scale(0)"))
     coloured = sheet.animate((recolour + 0.6, "opacity:0"), (recolour + 0.61, "opacity:1"), (reset, "opacity:1"), (reset + 0.01, "opacity:0"))
-    loop = sheet.animate((END, "opacity:1"), (END + 0.3, "opacity:0"), (END + 0.4, "opacity:0"), (END + 0.68, "opacity:1"))
+    loop = sheet.animate((END, "opacity:1"), (END + 0.2, "opacity:0"), (END + 0.25, "opacity:0"), (END + 0.5, "opacity:1"))
     clip = "narrow" if grown else "wide"
     marks = pop(sheet, PRIORITIES + last_row * 0.1, WIDE - 26, CHIP / 2, bars(rank))
 
@@ -104,7 +105,7 @@ def task(sheet, index):
         f'<g class="{loop}"><g class="{travel}" transform="translate{end}">{body_of(sheet, PLAIN, grown)}'
         f'<g clip-path="url(#{clip})"><circle class="{ripple}" r="290" fill="{colour}"/></g>'
         f'<g class="{coloured}">{body_of(sheet, colour, grown)}</g>'
-        f'<circle cx="17" cy="17" r="6" fill="none" stroke="{INK}" stroke-width="2"/>{text(32, 23, title, INK)}{marks}</g></g>'
+        f'<circle cx="17" cy="17" r="6" fill="none" stroke="{INK}" stroke-width="2"/>{text(30, 23, title, INK, TASK)}{marks}</g></g>'
     )
 
 
@@ -121,7 +122,7 @@ def calendar(theme):
 
 def header(sheet, theme):
     arcs = "".join(f'<path d="{path}" stroke="{colour}" stroke-width="{width}"/>' for colour, width, path in LOGO)
-    seen = sheet.animate((MOVE + 0.3, "opacity:1"), (MOVE + 0.6, "opacity:0"), (END + 0.4, "opacity:0"), (END + 0.68, "opacity:1"))
+    seen = sheet.animate((MOVE + 0.3, "opacity:1"), (MOVE + 0.6, "opacity:0"), (END + 0.25, "opacity:0"), (END + 0.5, "opacity:1"))
     pressed = sheet.animate((MOVE - 0.08, at(690, 43)), (MOVE, at(690, 43, 0.93)), (MOVE + 0.12, at(690, 43)))
 
     return (
@@ -139,7 +140,7 @@ def web_page(sheet, theme):
 
     return (
         f'<g class="{shown}"><rect width="440" height="256" rx="12" fill="{theme["panel"]}" stroke="{theme["line"]}"/>{dots}<path d="M0 34H440" stroke="{theme["line"]}"/>{view}'
-        + text(20, 82, "Lakeside", theme["text"], 'class="big"')
+        + text(20, 82, "Lakeside", theme["text"], 'class="big" style="font-size:24px"')
         + f'<g transform="translate(16 100)"><rect class="{picked}" width="158" height="28" rx="4" fill="{theme["picked"]}"/></g>'
         + text(20, 120, "Book the campsite", theme["text"])
         + text(20, 152, "before the summer.", theme["dim"])
@@ -149,10 +150,11 @@ def web_page(sheet, theme):
 
 def right_click(sheet, theme):
     shown = sheet.show(5.35, ADD + 0.05, 0.12)
+    pointed = sheet.show(5.78, ADD + 0.05, 0.08)
 
     return (
         f'<g class="{shown}"><g transform="translate(130 238)"><rect width="216" height="84" rx="9" fill="{theme["panel"]}" stroke="{theme["dim"]}"/>'
-        f'<rect x="5" y="43" width="206" height="36" rx="6" fill="{theme["picked"]}"/>{text(18, 29, "Copy", theme["dim"])}{text(18, 67, "Add to Google Tasks", theme["text"])}</g></g>'
+        f'<rect class="{pointed}" x="5" y="43" width="206" height="36" rx="6" fill="{theme["picked"]}"/>{text(18, 29, "Copy", theme["dim"])}{text(18, 67, "Add to Google Tasks", theme["text"])}</g></g>'
     )
 
 
@@ -160,16 +162,16 @@ def new_task(sheet):
     start, end = (130, 280), spot(TODAY, 7)
     travel = sheet.animate((ADD, "opacity:0;" + at(*start, 0.7)), (ADD + 0.15, "opacity:1;" + at(*start, 0.9)), (ADD + 0.7, "opacity:1;" + at(*end)), (END, "opacity:1;" + at(*end)), (END + 0.3, "opacity:0;" + at(*end)))
 
-    return f'<g class="{travel}">{body_of(sheet, HOME)}<circle cx="17" cy="17" r="6" fill="none" stroke="{INK}" stroke-width="2"/>{text(32, 23, "Book the campsite", INK)}</g>'
+    return f'<g class="{travel}">{body_of(sheet, HOME)}<circle cx="17" cy="17" r="6" fill="none" stroke="{INK}" stroke-width="2"/>{text(30, 23, "Book the campsite", INK, TASK)}</g>'
 
 
 def pointer(sheet):
     path = (
-        (0.7, at(560, 300)), (MOVE - 0.15, at(700, 46)), (MOVE - 0.06, at(700, 46)), (MOVE, at(700, 46, 0.8)), (MOVE + 0.12, at(700, 46)), (2.5, at(700, 46)),
-        (2.6, at(400, 400)), (PAGE + 0.1, at(400, 400)), (PAGE + 0.75, at(130, 236)), (5.25, at(130, 236)), (5.33, at(130, 236, 0.8)), (5.45, at(130, 236)),
+        (0.8, at(560, 300)), (MOVE - 0.15, at(700, 46)), (MOVE - 0.06, at(700, 46)), (MOVE, at(700, 46, 0.8)), (MOVE + 0.12, at(700, 46)), (2.7, at(700, 46)),
+        (2.8, at(400, 400)), (PAGE + 0.1, at(400, 400)), (PAGE + 0.75, at(130, 236)), (5.25, at(130, 236)), (5.33, at(130, 236, 0.8)), (5.45, at(130, 236)),
         (5.9, at(250, 302)), (ADD - 0.08, at(250, 302)), (ADD, at(250, 302, 0.8)), (ADD + 0.12, at(250, 302)),
     )
-    seen = ((0.7, "opacity:0"), (0.9, "opacity:1"), (2.2, "opacity:1"), (2.45, "opacity:0"), (PAGE + 0.1, "opacity:0"), (PAGE + 0.3, "opacity:1"), (ADD + 0.3, "opacity:1"), (ADD + 0.5, "opacity:0"))
+    seen = ((0.8, "opacity:0"), (1, "opacity:1"), (2.4, "opacity:1"), (2.65, "opacity:0"), (PAGE + 0.1, "opacity:0"), (PAGE + 0.3, "opacity:1"), (ADD + 0.3, "opacity:1"), (ADD + 0.5, "opacity:0"))
 
     return f'<g class="{sheet.animate(*seen)}"><g class="{sheet.animate(*path)}"><path d="M0 0l22 16.5-9.4 1.2 5 9.6-4.6 2-5-10.4L0 26z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></g></g>'
 
@@ -177,7 +179,7 @@ def pointer(sheet):
 def scene(sheet, theme):
     shapes = f'<clipPath id="narrow"><rect width="{NARROW}" height="{CHIP}" rx="7"/></clipPath><clipPath id="wide"><rect width="{WIDE}" height="{CHIP}" rx="7"/></clipPath><clipPath id="view"><path d="M250 35H439V243a12 12 0 0 1-12 12H250z"/></clipPath>'
     card = f'<rect x=".5" y=".5" width="{WIDTH - 1}" height="{HEIGHT - 1}" rx="16" fill="{theme["page"]}" stroke="{theme["edge"]}"/>'
-    captions = "".join(f'<g class="{sheet.show(start, end)}">{text(24, 425, words, theme["text"], """class="big" """)}</g>' for words, start, end in CAPTIONS)
+    captions = "".join(f'<g class="{sheet.show(start, end)}">{text(24, 424, words, theme["text"], BIG)}</g>' for words, start, end in CAPTIONS)
     tasks = "".join(task(sheet, index) for index in range(len(TASKS)))
 
     return f"<defs>{shapes}</defs>{card}{calendar(theme)}{header(sheet, theme)}{captions}{web_page(sheet, theme)}{tasks}{right_click(sheet, theme)}{new_task(sheet)}{pointer(sheet)}"

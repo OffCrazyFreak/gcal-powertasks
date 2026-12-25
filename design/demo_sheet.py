@@ -17,7 +17,7 @@ ALT = "PowerTasks in Google Calendar: tasks take the colour of their list, unfin
 
 
 def font_face(family, weight, letters):
-    font = TTFont(FONTS / f"{family.lower()}.woff2")
+    font = TTFont(FONTS / f"{family.lower()}.woff2", recalcTimestamp=False)
     font = instantiateVariableFont(font, {"wght": weight}) if "fvar" in font else font
     options = Options(flavor="woff2", layout_features=["kern"], hinting=False)
     subsetter = Subsetter(options)
@@ -53,7 +53,7 @@ class Sheet:
         return (
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" role="img" aria-label="{ALT}">'
             f'<style>{font_face("Figtree", 600, letters)}{font_face("Gabarito", 700, letters)}'
-            "text{font:600 17px Figtree,system-ui,sans-serif}.big{font:700 24px Gabarito,system-ui,sans-serif}"
+            "text{font:600 17px Figtree,system-ui,sans-serif}.task{font-size:18px}.big{font:700 28px Gabarito,system-ui,sans-serif}"
             f'[class^="m"]{{animation:{LOOP}s cubic-bezier(.3,.8,.3,1) infinite}}{rules}'
             '@media (prefers-reduced-motion:reduce){[class^="m"]{animation:none}}</style>'
             f"{body}</svg>\n"
