@@ -111,7 +111,7 @@ test("priority bars replace the moved tag unless asked for, and the mark can cha
 test("priority edges follow the corners and keep the separator, outline and title spacing", () => {
   const edge = css({}, { priorities: { t: "high" }, priorityMark: "edge", style: "outline" });
 
-  assert.ok(edge.includes("box-shadow:inset 4px 0 0 #bf8700,inset 5px 0 0 #fff"));
-  assert.ok(edge.includes("inset 0 0 0 2px #4285f4"));
+  assert.ok(edge.includes("box-shadow:inset 4px 0 0 #bf8700,inset 5px 0 0 #fff,var(--powertasks-outline,"));
+  assert.ok(edge.includes("--powertasks-outline:inset 0 0 0 2px #4285f4"));
   assert.ok(edge.includes("padding-left:10px!important"));
 });
