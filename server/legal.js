@@ -27,18 +27,18 @@ export function head(title, path, style = STYLE) {
 <title>${title}</title>
 <meta name="description" content="${SUMMARIES[path]}">
 <link rel="canonical" href="${SITE}${path}">
-<link rel="icon" type="image/png" href="/icon.png">
+<link rel="icon" type="image/png" href="/icon.png?v=2">
 ${path === "/uninstalled" ? '<meta name="robots" content="noindex">' : ""}
 <meta property="og:site_name" content="PowerTasks">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${SUMMARIES[path]}">
 <meta property="og:url" content="${SITE}${path}">
-<meta property="og:image" content="${SITE}/shot.png?v=2">
+<meta property="og:image" content="${SITE}/shot.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${IMAGE_ALT}">
-<meta name="twitter:image" content="${SITE}/shot.png?v=2">
+<meta name="twitter:image" content="${SITE}/shot.png?v=3">
 <meta name="twitter:image:alt" content="${IMAGE_ALT}">
 <meta name="twitter:card" content="summary_large_image">
 <style>${style}</style>`;
