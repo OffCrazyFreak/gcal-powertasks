@@ -137,7 +137,7 @@ Everything that depends on how Calendar labels its page is in `extension/shared/
 npm test                                  # all tests
 npx web-ext lint --source-dir extension   # Firefox checks
 python3 -I scripts/package.py             # store zips in dist/, from the last commit
-python3 -I design/icon.py                 # redraw the icons (needs Pillow)
+python3 design/icon.py                    # redraw the icons (needs Pillow)
 python3 design/demo.py                    # redraw the animation above (needs fonttools and brotli)
 ```
 

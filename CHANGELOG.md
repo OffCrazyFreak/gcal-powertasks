@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- PowerTasks now uses a purple layered checkmark in the browser toolbar and on the website.
 - The coloured stripes on “Due:” entries and priority tasks follow the rounded corners again. Task names stay in the same position.
 
 ## 0.10.0
