@@ -20,19 +20,27 @@ const PAGE_CSS = `
 .powertasks-toast p{flex:1 1 100%;margin:0}
 .powertasks-toast button{border:0;border-radius:20px;padding:6px 12px;background:none;color:#a8c7fa;font:500 14px/20px "Google Sans",Roboto,system-ui,sans-serif;cursor:pointer}
 /* Measured against Google's own rows: icon column at 28px, text column at 68px. */
-.powertasks-row{margin-top:-12px;padding:0 16px 8px 28px;font:14px/20px "Google Sans",Roboto,system-ui,sans-serif}
-.powertasks-row>button{display:grid;grid-template-columns:20px auto;column-gap:20px;align-items:center;min-height:32px;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.powertasks-row{padding:4px 16px 4px 28px;box-sizing:border-box;width:100%;min-width:0;font:14px/20px "Google Sans",Roboto,system-ui,sans-serif}
+.powertasks-row>button,.powertasks-fields label{display:grid;grid-template-columns:20px 1fr auto;column-gap:20px;align-items:center;width:100%;min-height:44px;text-align:start}
+.powertasks-row>button{border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.powertasks-row>button::after{content:"⌄";padding:0 12px;transition:transform .18s}
+.powertasks-row>button[aria-expanded=true]::after{transform:rotate(180deg)}
 .powertasks-row>button i{width:16px;height:16px;border-radius:50%;justify-self:center}
-.powertasks-row .powertasks-menu{margin-left:40px}
-.powertasks-fields{margin:8px 0 4px 40px;display:grid;gap:6px}
-.powertasks-fields p{margin:0;font-weight:500}
-.powertasks-fields p[role="alert"]{font-weight:400;color:#d1242f}
-.powertasks-levels{display:flex;flex-wrap:wrap;gap:4px}
-.powertasks-levels button{display:flex;align-items:center;gap:4px;border:1px solid #8886;border-radius:16px;padding:2px 8px;background:none;color:inherit;font:12px/18px "Google Sans",Roboto,system-ui,sans-serif;cursor:pointer}
-.powertasks-levels button[aria-pressed="true"]{background:#c2e7ff;border-color:#c2e7ff;color:#001d35}
-.powertasks-levels img{width:16px;height:13px}
-.powertasks-fields label{display:flex;align-items:center;gap:8px}
-.powertasks-fields input{font:inherit;color:inherit;background:none;border:1px solid #8886;border-radius:8px;padding:2px 8px}
+.powertasks-fields label>:first-child{text-align:center;font-size:20px}
+.powertasks-fields p{margin:0;color:#d1242f}
+.powertasks-fields select,.powertasks-fields input{font:inherit;color:inherit;background:transparent;border:1px solid #8888;border-radius:18px;height:36px;padding:0 12px;min-width:0}
+.powertasks-fields select{cursor:pointer}
+.powertasks-fields option{color:CanvasText;background:Canvas}
+.powertasks-row .powertasks-menu{max-height:30vh;overflow:auto}
+@media(max-width:420px){.powertasks-fields label{column-gap:10px}}
+@media(prefers-reduced-motion:reduce){.powertasks-row>button::after{transition:none}}
+.powertasks-row .powertasks-menu{width:100%;box-sizing:border-box;grid-template-columns:repeat(8,minmax(0,1fr));justify-items:center;gap:8px 4px;padding:8px 4px}
+.powertasks-row .powertasks-menu .swatch{max-width:100%;aspect-ratio:1;height:auto}
+.powertasks-row .powertasks-menu label{justify-self:start}
+@media(prefers-reduced-motion:no-preference){
+  .powertasks-row .powertasks-menu{animation:powertasks-open .18s ease-out}
+  @keyframes powertasks-open{from{opacity:0;transform:translateY(-6px)}}
+}
 #powertasks-move{margin:0 12px;border:0;border-radius:20px;padding:6px 14px;background:#fce8e6;color:#8c1d18;font:500 14px/20px "Google Sans",Roboto,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 `;
 

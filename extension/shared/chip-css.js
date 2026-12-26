@@ -1,4 +1,4 @@
-import { chipSelector, EVENT_ONLY, FILL, LINE, parseChipKey, TITLE_BOX } from "./calendar-format.js";
+import { chipSelector, EVENT_ONLY, FILL, LINE, parseChipKey, TITLE_CONTENT, TITLE_BOX } from "./calendar-format.js";
 import { dimTextOn, mix, strongestTextOn, textOn } from "./colours.js";
 import { daysBetween, sinceLabel } from "./dates.js";
 import { PRIORITIES, priorityMarkUrl } from "./priority.js";
@@ -50,9 +50,9 @@ function lateRule(selector, { days, look, surface, isSchedule }) {
   if (isSchedule) return `${selector}{&${FILL},& ${FILL},&${LINE},& ${LINE}{outline:2px solid ${red}!important;outline-offset:2px}}`;
   // Around the whole entry, never half inside it.
   if (look === "outline") return `${selector}{outline:2px solid ${red}!important;border-radius:8px}`;
-  if (look === "text") return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${days}d late";margin-left:auto;flex:none;padding:0 6px;font-size:11px;white-space:nowrap}}`;
+  if (look === "text") return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${days}d late" var(--powertasks-start,"");margin-left:auto;flex:none;padding:0 6px;font-size:11px;white-space:nowrap}}`;
 
-  return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${days}d";margin-left:auto;flex:none;height:14px;line-height:14px;`
+  return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${days}d" var(--powertasks-start,"");margin-left:auto;flex:none;height:14px;line-height:14px;`
     + `padding:0 5px 0 18px;border-radius:6px;font-size:11px;white-space:nowrap;opacity:1;color:#fff;background:${TARGET} 5px center/10px no-repeat ${red}}}`;
 }
 
@@ -66,7 +66,12 @@ function dueRule(selector, colour) {
   return `${selector}{&[role="button"],& [role="button"]{${roundedEdge(colour)}}}`;
 }
 
-function sinceRule(selector, label) {
+function sinceRule(selector, label, besideLate) {
+  if (besideLate) {
+    // Timed blocks have no title box, so append the day to the badge itself.
+    return `${selector}{&${TITLE_BOX}::after,& ${TITLE_BOX}::after{content:"${label}";flex:none;padding:0 6px;font-size:11px;white-space:nowrap}`
+      + `&:not(:has(${TITLE_CONTENT})):not([role="button"]:has(> span > span)){--powertasks-start:"  ${label}"}}`;
+  }
   // Calendar puts the fill on the chip itself or inside it, so both are matched.
   return `${selector}{&${FILL}::after,& ${FILL}::after{content:"${label}";margin-left:auto;padding:0 6px;font-size:11px;white-space:nowrap}}`;
 }
@@ -87,6 +92,7 @@ function groupKeys(matched, settings, today) {
   const due = new Map();
   const coloured = new Map();
   const moved = new Map();
+  const besideLate = new Map();
   const ranked = new Map();
 
   for (const [key, task] of matched) {
@@ -98,20 +104,25 @@ function groupKeys(matched, settings, today) {
       hidden.push(key);
       continue;
     }
-    if (parseChipKey(key)?.kind === "deadline") {
+    const overdue = settings.deadlineWarning && !task.done && task.deadline && task.deadline < today;
+    const isDue = parseChipKey(key)?.kind === "deadline";
+    if (isDue) {
       if (colour && settings.dueEdge) due.set(colour, [...(due.get(colour) ?? []), key]);
-    } else if (settings.deadlineWarning && !task.done && task.deadline && task.deadline < today) {
+    } else if (overdue) {
       const days = daysBetween(task.deadline, today);
 
       late.set(days, [...(late.get(days) ?? []), key]);
     }
     // A priority belongs to one occurrence, so a borrowed copy shows none.
-    const priority = settings.priorityMark !== "off" && !task.isCopy && parseChipKey(key)?.kind !== "deadline" && settings.priorities[task.id];
+    const priority = settings.priorityMark !== "off" && !task.isCopy && !isDue && settings.priorities[task.id];
 
     // Calendar's own "Due:" entry keeps its stripe instead.
     if (priority) ranked.set(priority, [...(ranked.get(priority) ?? []), key]);
     // Bars sit where the tag would, so only one of them shows unless asked for.
-    if (task.since && !(priority && settings.priorityMark === "bars" && !settings.tagBesidePriority)) moved.set(task.since, [...(moved.get(task.since) ?? []), key]);
+    if (task.since && !(priority && settings.priorityMark === "bars" && !settings.tagBesidePriority)) {
+      const tags = !isDue && overdue && settings.lateStyle !== "outline" ? besideLate : moved;
+      tags.set(task.since, [...(tags.get(task.since) ?? []), key]);
+    }
     if (!colour) continue;
 
     const done = Boolean(task.done);
@@ -122,7 +133,7 @@ function groupKeys(matched, settings, today) {
     coloured.get(group).keys.push(key);
   }
 
-  return { hidden, late: [...late], due: [...due], moved: [...moved], ranked: [...ranked], coloured: [...coloured.values()] };
+  return { hidden, late: [...late], due: [...due], moved: [...moved], besideLate: [...besideLate], ranked: [...ranked], coloured: [...coloured.values()] };
 }
 
 // A name that does not fit fades out, in a box that reaches to whatever follows it.
@@ -136,7 +147,7 @@ function titleRule(selector) {
 export function buildCss({ matched, settings, today, surface, isSchedule = false }) {
   if (!settings.enabled) return "";
 
-  const { hidden, late, due, moved, ranked, coloured } = groupKeys(matched, settings, today);
+  const { hidden, late, due, moved, besideLate, ranked, coloured } = groupKeys(matched, settings, today);
   const rules = coloured.map(({ colour, done, faded, keys }) => {
     const options = { colour, done, faded, struck: settings.strikeFinished, style: settings.style, surface };
 
@@ -146,6 +157,7 @@ export function buildCss({ matched, settings, today, surface, isSchedule = false
   if (!isSchedule && matched.size) rules.push(titleRule(chipSelector([...matched.keys()])));
   if (!isSchedule) rules.push(titleRule(EVENT_ONLY));
   if (!isSchedule) rules.push(...moved.map(([day, keys]) => sinceRule(chipSelector(keys), sinceLabel(day, today, "↩"))));
+  if (!isSchedule) rules.push(...besideLate.map(([day, keys]) => sinceRule(chipSelector(keys), sinceLabel(day, today, "↩"), true)));
   rules.push(...late.map(([days, keys]) => lateRule(chipSelector(keys), { days, look: settings.lateStyle, surface, isSchedule })));
   if (!isSchedule) rules.push(...ranked.map(([priority, keys]) => priorityRule(chipSelector(keys), priority, settings.priorityMark)));
   if (!isSchedule) rules.push(...due.map(([colour, keys]) => dueRule(chipSelector(keys), colour)));

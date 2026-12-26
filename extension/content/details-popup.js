@@ -1,4 +1,4 @@
-import { CHIP_KEY_ATTRIBUTE, DETAILS_MARK, parseChipKey, EVENT_CHIP, QUESTION_FIELD } from "../shared/calendar-format.js";
+import { editorControls, CHIP_KEY_ATTRIBUTE, DETAILS_MARK, parseChipKey, EVENT_CHIP, QUESTION_FIELD } from "../shared/calendar-format.js";
 import { colourFor } from "../shared/settings.js";
 import { createColourMenu } from "../ui/colour-menu.js";
 import { element } from "../ui/dom.js";
@@ -14,8 +14,26 @@ function isVisible(node) {
   return node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden";
 }
 
+function onlyButtons(node) {
+  if (node.matches('button,[role="button"]')) return true;
+  return node.childElementCount > 0 && [...node.children].every(onlyButtons);
+}
+
 // The dialog is an invisible frame; the row goes inside its card, above the button bar.
-function insertIntoCard(dialog, row) {
+function insertIntoCard(dialog, row, save) {
+  if (save) {
+    let bar = save;
+    // Keep wrappers around the button intact, including a sibling Cancel button.
+    while (bar.parentElement !== dialog) {
+      const siblings = [...bar.parentElement.children].filter((node) => node !== row && node !== bar && node.offsetHeight);
+      if (siblings.some((node) => !onlyButtons(node))) break;
+      bar = bar.parentElement;
+    }
+    if (bar.previousElementSibling !== row) bar.before(row);
+    return;
+  }
+  if (row.isConnected) return;
+
   const shown = (node) => [...node.children].filter((child) => child.offsetWidth > 0);
   let column = dialog;
   let parts = shown(column);
@@ -127,7 +145,8 @@ export function createDetailsPopup({ onPick, onPriority, onDeadline, onClose }) 
       }
 
       const colour = settings.singleTaskColours ? colourFor(task, settings) : "";
-      const signature = [task.id, task.isCopy, settings.taskFields, colour, settings.priorities[task.id], task.deadline].join(" ");
+      const { save, hasDeadline } = editorControls(dialog);
+      const signature = [hasDeadline, task.id, task.isCopy, settings.taskFields, colour, settings.priorities[task.id], task.deadline].join(" ");
 
       count += 1;
       dialog.setAttribute(DETAILS_MARK, task.id);
@@ -137,15 +156,18 @@ export function createDetailsPopup({ onPick, onPriority, onDeadline, onClose }) 
         row?.remove();
         continue;
       }
-      if (row?.dataset.task === signature) continue;
+      if (row?.dataset.task === signature) {
+        insertIntoCard(dialog, row, save);
+        continue;
+      }
 
       const focused = row?.contains(document.activeElement) ? document.activeElement.dataset.focus ?? "" : null;
-      const next = buildRow(task, settings, { onPick, onPriority, onDeadline }, signature);
+      const next = buildRow(task, settings, { onPick, onPriority, onDeadline, hasDeadline }, signature);
 
       row?.remove();
-      insertIntoCard(dialog, next);
+      insertIntoCard(dialog, next, save);
       // Keeps focus inside the box, so Escape still closes it.
-      if (focused !== null) (next.querySelector(`[data-focus="${focused}"]`) ?? next.querySelector("button"))?.focus();
+      if (focused !== null) (next.querySelector(`[data-focus="${focused}"]`) ?? next.querySelector("select,button"))?.focus();
     }
 
     if (count < openCount) onClose();

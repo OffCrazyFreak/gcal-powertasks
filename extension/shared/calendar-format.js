@@ -119,6 +119,7 @@ export const BANNER_HEADING = '[role="heading"]';
 // The box around a task's name, inside the chip's button. Icons are spans too, but hold no span.
 // Month view puts the tick in this box as well, so the name is always its last child.
 export const TITLE_BOX = '[role="button"] > span:has(> span)';
+export const TITLE_CONTENT = '[role="button"] > span > span';
 export const nameIn = (chip) => chip.querySelector(TITLE_BOX)?.lastElementChild ?? null;
 // A sliding text has a negative indent, which shortens its scroll width, so that is added back.
 export const isCut = (node) => node.clientWidth > 0
@@ -181,4 +182,27 @@ export function isOver({ day, ends }, { today, minutes }, { keepTodayEvents = fa
   if (day !== today) return day < today;
 
   return !keepTodayEvents && ends !== null && ends <= minutes;
+}
+
+// Google's editor and its read-only details card have different button bars.
+const SAVE = /^(save|spremi|shrani|speichern|enregistrer|guardar|salva|salvar|opslaan|zapisz|保存|저장|сохранить)$/i;
+const DEADLINE = /^(?:(?:add|edit|set|change|remove) (?:a )?)?deadline(?=$|[,:]|\s+\d)|(?<!\p{L})(rok|frist|scadenza|fecha límite|échéance|fälligkeitsdatum|data limite|termin ostateczny)(?!\p{L})|期限|마감|срок/iu;
+
+export function editorControls(dialog) {
+  let save;
+  let hasDeadline = false;
+  const controls = dialog.querySelectorAll('button,[role="button"],input,[role="combobox"],[role="textbox"],[tabindex]');
+
+  for (const control of controls) {
+    if (control.closest(".powertasks-row") || !control.getClientRects().length) continue;
+    if (control.closest('[aria-hidden="true"]')) continue;
+    if (control.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) === false) continue;
+    const button = control.matches('button,[role="button"]');
+    const labels = [control.getAttribute("aria-label"), control.getAttribute("data-tooltip"), control.title];
+    if (button) labels.push(control.textContent.trim());
+    if (button && labels.some((label) => label && SAVE.test(label))) save = control;
+    if (control.matches(':disabled,[aria-disabled="true"]')) continue;
+    if (labels.some((label) => label && DEADLINE.test(label))) hasDeadline = true;
+  }
+  return { save, hasDeadline };
 }

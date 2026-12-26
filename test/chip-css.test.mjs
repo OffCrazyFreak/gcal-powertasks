@@ -115,3 +115,25 @@ test("priority edges follow the corners and keep the separator, outline and titl
   assert.ok(edge.includes("--powertasks-outline:inset 0 0 0 2px #4285f4"));
   assert.ok(edge.includes("padding-left:10px!important"));
 });
+
+test("the start day has its own space beside a late badge", () => {
+  const moved = { since: "2026-05-05", deadline: "2026-05-09" };
+
+  for (const lateStyle of ["tag", "text"]) {
+    const rules = css(moved, { lateStyle });
+    assert.match(rules, /span:has\(> span\)::after\{content:"↩ Tue"/);
+    assert.ok(rules.includes('&[role="button"] > span:has(> span)::after'));
+    assert.ok(rules.includes('content:"1d'));
+    assert.ok(rules.includes('--powertasks-start:"  ↩ Tue"'));
+    assert.doesNotMatch(rules, /:has\([^)]*:has\(/);
+    assert.ok(rules.includes('var(--powertasks-start,"")'));
+  }
+});
+
+test("Calendar's separate Due chip keeps its moved day without a late badge", () => {
+  const moved = { ...task, since: "2026-05-05", deadline: "2026-05-09" };
+  const rules = css({}, {}, { matched: new Map([["tasks_/dl_a", moved]]) });
+
+  assert.ok(rules.includes('[style*="background-color"]::after{content:"↩ Tue"'));
+  assert.ok(!rules.includes("--powertasks-start"));
+});
