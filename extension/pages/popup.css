@@ -1,5 +1,10 @@
 body{width:356px}
 .panel body{width:auto;min-width:280px}
+html{background:var(--shell)}
+.panel body{border-radius:20px}
+#popup>header{flex-wrap:wrap;gap:6px}
+#popup>header .text{padding-inline:6px}
+#popup .scroll li:not(:has(b a)):hover{background:var(--sub);border-radius:14px}
 header div{display:flex;align-items:center;gap:8px}
 .search{display:block;width:calc(100% - 24px);margin:0 12px;border:0;border-radius:20px;background:var(--sub);color:inherit;font:inherit;padding:7px 14px}
 nav{display:flex;margin:8px 12px 4px;border-bottom:1px solid var(--line)}

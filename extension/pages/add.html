@@ -10,14 +10,14 @@
   <form id="add">
     <h1>New task</h1>
     <fieldset disabled>
-    <label>Title <input name="title" required maxlength="1024" autofocus></label>
+    <label><span>Title</span> <input placeholder="Add a title" name="title" required maxlength="1024" autofocus></label>
     <label>Notes <textarea name="notes" rows="4" maxlength="7000"></textarea></label>
     <label class="check" hidden><input type="checkbox" name="link" checked> <span>Add the page link to the notes</span></label>
     <div class="two">
       <label>List <select name="list"></select></label>
       <label>Date <input type="date" name="day"></label>
     </div>
-    <label>Priority <select name="priority"><option value="">None</option></select></label>
+    <label class="priority"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V4h14l-4 5 4 5H5"/></svg>Priority <select name="priority"><option value="">None</option></select></label>
     <p role="alert" class="problem" hidden></p>
     <button type="submit" class="tonal">Add task</button>
     </fieldset>
