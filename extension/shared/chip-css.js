@@ -22,7 +22,7 @@ function chipLook({ colour, done, faded, struck, style, surface }) {
   if (style === "solid") return { background: colour, text: textOn(colour), line: colour, extra: decoration + inner };
 
   const background = style === "faded" ? mix(colour, surface, 0.38) : surface;
-  const extra = decoration + (style === "outline" ? `box-shadow:inset 0 0 0 2px ${colour}!important;` : "") + inner;
+  const extra = decoration + (style === "outline" ? `--powertasks-outline:inset 0 0 0 2px ${colour};box-shadow:var(--powertasks-outline)!important;` : "") + inner;
 
   return { background, text: strongestTextOn(background), line: colour, extra };
 }
@@ -56,9 +56,14 @@ function lateRule(selector, { days, look, surface, isSchedule }) {
     + `padding:0 5px 0 18px;border-radius:6px;font-size:11px;white-space:nowrap;opacity:1;color:#fff;background:${TARGET} 5px center/10px no-repeat ${red}}}`;
 }
 
+// Inset shadows follow Calendar's corners. Keep the optional task outline behind the stripe.
+function roundedEdge(colour, separator = "") {
+  return `box-shadow:inset 4px 0 0 ${colour}${separator},var(--powertasks-outline,inset 0 0 transparent)!important;padding-left:10px!important;`;
+}
+
 // Calendar's own "Due:" entry stays red, with the list colour down its left edge.
 function dueRule(selector, colour) {
-  return `${selector}{&[role="button"],& [role="button"]{background-image:linear-gradient(90deg,${colour} 5px,transparent 5px)!important;padding-left:10px!important}}`;
+  return `${selector}{&[role="button"],& [role="button"]{${roundedEdge(colour)}}}`;
 }
 
 function sinceRule(selector, label) {
@@ -70,7 +75,7 @@ function sinceRule(selector, label) {
 function priorityRule(selector, priority, mark) {
   const look = mark === "edge"
     // A white line keeps the stripe apart from a list of the same colour, and it takes no room from the name.
-    ? `background-image:linear-gradient(90deg,${PRIORITIES[priority].colour} 5px,#fff 5px,#fff 6px,transparent 6px)!important;padding-left:10px!important;`
+    ? roundedEdge(PRIORITIES[priority].colour, ",inset 5px 0 0 #fff")
     : `background-image:${priorityMarkUrl(priority)}!important;background-repeat:no-repeat!important;background-position:right 2px center!important;padding-right:24px!important;`;
 
   return `${selector}{&${FILL},& ${FILL}{${look}box-sizing:border-box!important}}`;

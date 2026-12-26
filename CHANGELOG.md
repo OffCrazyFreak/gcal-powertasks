@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The coloured stripes on “Due:” entries and priority tasks follow the rounded corners again. Task names stay in the same position.
+
 ## 0.10.0
 
 - In Settings under More, use Write a review to open the store you installed PowerTasks from. This works for Chrome Web Store and Microsoft Edge Add-ons installs.

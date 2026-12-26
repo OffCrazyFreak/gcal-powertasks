@@ -66,7 +66,8 @@ test("finished tasks are hidden only when asked", () => {
 test("Calendar's own due entry gets the list colour on its edge", () => {
   const matched = new Map([["tasks_/dl_a", { ...task, deadline: "2026-05-09" }]]);
 
-  assert.ok(css({}, {}, { matched }).includes("#4285f4 5px,transparent 5px"));
+  assert.ok(css({}, {}, { matched }).includes("box-shadow:inset 4px 0 0 #4285f4"));
+  assert.ok(css({}, {}, { matched }).includes("padding-left:10px!important"));
   assert.ok(!css({}, {}, { matched }).includes('content:"1d"'));
 });
 
@@ -80,7 +81,7 @@ test("late marks, due edges, strike-through and reveal follow their settings", (
 
   const matched = new Map([["tasks_/dl_a", { ...task, ...late }]]);
 
-  assert.ok(!css({}, { dueEdge: false }, { matched }).includes("5px,transparent 5px"));
+  assert.ok(!css({}, { dueEdge: false }, { matched }).includes("inset 4px"));
 });
 
 test("a late task is marked on its schedule dot, and a faded name is dimmed only once", () => {
@@ -105,4 +106,12 @@ test("priority bars replace the moved tag unless asked for, and the mark can cha
   assert.ok(css({ tagBesidePriority: true }).includes("↩"));
   assert.ok(css({ priorityMark: "edge" }).includes("↩") && !css({ priorityMark: "edge" }).includes("svg+xml"));
   assert.ok(!css({ priorityMark: "off" }).includes("svg+xml"));
+});
+
+test("priority edges follow the corners and keep the separator, outline and title spacing", () => {
+  const edge = css({}, { priorities: { t: "high" }, priorityMark: "edge", style: "outline" });
+
+  assert.ok(edge.includes("box-shadow:inset 4px 0 0 #bf8700,inset 5px 0 0 #fff,var(--powertasks-outline,"));
+  assert.ok(edge.includes("--powertasks-outline:inset 0 0 0 2px #4285f4"));
+  assert.ok(edge.includes("padding-left:10px!important"));
 });
