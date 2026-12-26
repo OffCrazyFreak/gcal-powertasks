@@ -49,6 +49,8 @@ A task past its deadline is flagged, by default with how many days late it is, a
 
 The toolbar menu opens on **Today**: late and due tasks from every list, search, and a button to add one. **Select** marks several tasks done, gives them another day or list, or deletes them, with Undo for all but deleting. **Side panel** keeps the same view beside any website.
 
+Click a task name to open it in Google Tasks when a link is available. With single-task colours enabled, click the coloured dot to choose a colour, type a hex code or return to the list colour. In **Lists**, use the dot to recolour a list, the eye to show or hide it, and the list name to change whether unfinished tasks move.
+
 <img src="docs/screenshots/5-today-and-search.png" alt="The toolbar menu finding two tasks for the word plan" width="100%">
 <img src="docs/screenshots/7-side-panel.png" alt="The side panel listing today's tasks beside a recipe" width="100%">
 

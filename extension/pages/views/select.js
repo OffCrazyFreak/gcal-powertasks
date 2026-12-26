@@ -108,7 +108,7 @@ export function createSelectView({ draw }) {
     for (const id of picked) if (!rows.some((task) => task.id === id)) picked.delete(id);
 
     return element("div", { class: "select" },
-      element("ul", { class: "scroll" }, ...rows.map((task) => taskRow(task, data.settings, data.today, box(task)))),
+      element("ul", { class: "scroll" }, ...rows.map((task) => taskRow(task, data, box(task)))),
       !rows.length && element("p", { class: "empty dim", text: "No open tasks" }),
       isBusy ? element("div", { class: "note", role: "status" }, element("p", { text: "Working…" })) : picked.size > 0 && bar(data),
       !isBusy && note && element("div", { class: `note ${note.isWarning ? "warning" : ""}`, role: "status" }, element("p", { text: note.text }),

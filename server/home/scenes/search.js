@@ -52,7 +52,7 @@ function filter(timeline, node, id, row, firstPlace) {
 export const search = {
   name: "Search",
   title: "Today and search, in one place",
-  text: "The toolbar menu shows late and due tasks. A few letters find the rest.",
+  text: "Search across lists and open linked tasks in Google Tasks.",
   build(timeline, box) {
     const { flagged, rowHeight } = layout(box);
     const { menuWidth, left, top, step, row } = menuSpots(box);

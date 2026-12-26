@@ -33,7 +33,7 @@ const FEATURES = [
   "Unfinished tasks move to today, with a preview and Undo",
   "Four levels of priority",
   "Flags on missed deadlines, with the days since",
-  "Today's tasks and search in the toolbar menu",
+  "Today's tasks and search in the toolbar menu, with links to tasks and colour controls",
   "Tasks added from any page by right-click",
   "A side panel beside any website",
   "Solid, faded or outlined tasks, and hiding of finished ones",

@@ -67,6 +67,7 @@ const calendarHandlers = {
 };
 
 const pageHandlers = {
+  setTaskColour,
   readOverview,
   readTaskViews,
   changeTasks,

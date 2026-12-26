@@ -13,7 +13,7 @@ PRIORITIES AND DEADLINES
 Give a task one of four priorities, shown as bars or a coloured edge in Calendar, or set its deadline. Priorities are PowerTasks' own and do not show in Google's apps.
 
 TODAY, SEARCH AND BULK CHANGES
-The toolbar menu or side panel lists late and due tasks, searches all lists, and completes, reschedules, moves or deletes several at once. Right-click selected text or a link to add it as a task.
+The toolbar menu or side panel lists late and due tasks, searches all lists, and completes, reschedules, moves or deletes several at once. Open linked tasks in Google Tasks. Click a dot to recolour a list or, with single-task colours on, a task. Right-click selected text or a link to add it as a task.
 
 MOVE TO TODAY
 Move unfinished tasks to today with a preview and Undo, with a keyboard shortcut, or once a day. Daily moving is optional and needs the browser running. Check times after moving tasks because a time can be lost.
