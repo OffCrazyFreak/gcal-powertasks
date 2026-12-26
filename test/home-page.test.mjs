@@ -136,7 +136,8 @@ test("each public page has a distinct description and the current sharing pictur
     const summary = html.match(/<meta name="description" content="([^"]+)">/)[1];
     summaries.add(summary);
     assert.ok(html.includes(`property="og:description" content="${summary}"`));
-    assert.equal(html.split("https://powertasks.app/shot.png?v=2").length, 3);
+    assert.equal(html.split("https://powertasks.app/shot.png?v=3").length, 3);
+    assert.ok(html.includes('href="/icon.png?v=2"'));
     assert.match(html, /property="og:image:alt" content="PowerTasks/);
   }
   assert.equal(summaries.size, 3);

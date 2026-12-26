@@ -1,4 +1,6 @@
 """What happens in the README picture, in seconds from the start. Made-up tasks only."""
+from brand import LOGO
+
 from demo_sheet import HEIGHT, WIDTH
 
 INK, PLAIN = "#0b0f18", "#7fb0ff"
@@ -28,11 +30,6 @@ CAPTIONS = (
     ("Priorities and late flags", PRIORITIES, PAGE - 0.1),
     ("Add tasks from any page", PAGE + 0.1, ADD + 0.6),
     ("powertasks.app", ADD + 0.8, END),
-)
-LOGO = (
-    ("#4285f4", 18, "M76.94 15.7A50 50 0 0 1 112.3 51.06"), ("#34a853", 18, "M112.3 76.94A50 50 0 0 1 76.94 112.3"),
-    ("#fbbc04", 18, "M51.06 112.3A50 50 0 0 1 15.7 76.94"), ("#ea4335", 18, "M15.7 51.06A50 50 0 0 1 51.06 15.7"),
-    ("#4285f4", 16, "M40 66 57 83 89 47"),
 )
 
 
@@ -121,12 +118,11 @@ def calendar(theme):
 
 
 def header(sheet, theme):
-    arcs = "".join(f'<path d="{path}" stroke="{colour}" stroke-width="{width}"/>' for colour, width, path in LOGO)
     seen = sheet.animate((MOVE + 0.3, "opacity:1"), (MOVE + 0.6, "opacity:0"), (END + 0.25, "opacity:0"), (END + 0.5, "opacity:1"))
     pressed = sheet.animate((MOVE - 0.08, at(690, 43)), (MOVE, at(690, 43, 0.93)), (MOVE + 0.12, at(690, 43)))
 
     return (
-        f'<g transform="translate(20 16) scale(.4)" fill="none" stroke-linecap="round" stroke-linejoin="round">{arcs}</g>'
+        LOGO.replace("<svg ", '<svg x="20" y="16" width="52" height="52" ')
         + text(84, 53, "PowerTasks", theme["text"], 'class="big" style="font-size:34px"')
         + f'<g class="{seen}"><g class="{pressed}"><rect x="-86" y="-21" width="172" height="42" rx="21" fill="{PLAIN}"/>{text(0, 6, "Move 5 to today", INK, """text-anchor="middle" """)}</g></g>'
     )
