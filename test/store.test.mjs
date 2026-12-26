@@ -35,3 +35,19 @@ test("the menu knows which tasks were assigned", async () => {
   globalThis.chrome = { storage: { local: { get: async () => saved } } };
   assert.equal((await readTaskViews()).tasks[0].isAssigned, true);
 });
+
+test("the popup shows only dates from moves still matching the task", async () => {
+  const saved = {
+    tasks: { a: { webId: "w", due: "2026-05-10" } },
+    firstDays: { w: { from: "2026-05-05", to: "2026-05-10" } },
+  };
+  globalThis.chrome = { storage: { local: { get: async () => saved } } };
+  const day = async () => (await readTaskViews()).tasks[0].since;
+
+  assert.equal(await day(), "2026-05-05");
+  saved.settings = { showFirstDay: false };
+  assert.equal(await day(), "");
+  saved.settings.showFirstDay = true;
+  saved.tasks.a.due = "2026-05-11";
+  assert.equal(await day(), "");
+});

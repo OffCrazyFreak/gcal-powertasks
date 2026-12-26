@@ -125,7 +125,15 @@ export async function readOverview() {
 
 // Titles go only to the extension's own pages.
 export async function readTaskViews() {
-  const [{ tasks }, settings] = await Promise.all([readCache(), readSettings()]);
+  const [{ tasks }, settings, { firstDays = {} }] = await Promise.all([
+    readCache(), readSettings(), chrome.storage.local.get("firstDays"),
+  ]);
 
-  return { settings, tasks: Object.entries(tasks).map(([id, { list, title, due, deadline, done, webId, isAssigned }]) => ({ id, list, title, due, deadline, done, webId, isAssigned })) };
+  return {
+    settings,
+    tasks: Object.entries(tasks).map(([id, { list, title, due, deadline, done, webId, isAssigned }]) => ({
+      id, list, title, due, deadline, done, webId, isAssigned,
+      since: settings.showFirstDay && !done ? sinceFor(firstDays[webId], due) : "",
+    })),
+  };
 }

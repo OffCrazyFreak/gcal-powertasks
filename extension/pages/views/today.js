@@ -4,11 +4,11 @@ import { taskRow } from "./task-row.js";
 
 const MOST_FOUND = 50;
 
-function group(title, tasks, { settings, today }, action, kind = "") {
+function group(title, tasks, data, action, kind = "") {
   if (!tasks.length) return [];
 
   return [element("h2", { class: kind }, element("span", { text: title }), action),
-    element("ul", { class: "scroll" }, ...tasks.map((task) => taskRow(task, settings, today)))];
+    element("ul", { class: "scroll" }, ...tasks.map((task) => taskRow(task, data)))];
 }
 
 export function todayView(data, { onMoveAll, onAdd }) {
@@ -22,11 +22,12 @@ export function todayView(data, { onMoveAll, onAdd }) {
     element("button", { type: "button", class: "text add", "data-focus": "add", text: "+ Add a task", onclick: onAdd }));
 }
 
-export function searchView({ tasks, settings, today }, query) {
+export function searchView(data, query) {
+  const { tasks, settings } = data;
   const found = searchTasks(tasks, query, settings);
   const count = `${found.length} ${found.length === 1 ? "task" : "tasks"} in all lists`;
 
   return element("div", { class: "found" },
     element("p", { class: "empty dim", role: "status", text: found.length > MOST_FOUND ? `${count}, showing ${MOST_FOUND}` : count }),
-    element("ul", { class: "scroll" }, ...found.slice(0, MOST_FOUND).map((task) => taskRow(task, settings, today))));
+    element("ul", { class: "scroll" }, ...found.slice(0, MOST_FOUND).map((task) => taskRow(task, data))));
 }

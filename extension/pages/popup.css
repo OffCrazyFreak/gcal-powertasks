@@ -45,3 +45,28 @@ footer u.idle{background:var(--dim)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .note{animation:popup-note .2s ease-out}
 @keyframes popup-note{from{opacity:0;transform:translateY(4px)}}
+
+html:not(.panel){background:var(--sub)}
+html:not(.panel) body:has(.picker[open]){min-height:360px}
+html:not(.panel) body{border-radius:22px;overflow-x:clip}
+li b a{display:block;color:inherit;transition:color .18s ease;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+li b a:hover,li b a:focus-visible{color:var(--task-colour,var(--acc))}
+li b a:focus-visible{outline-offset:-2px}
+li button.dot{position:relative;box-shadow:0 0 0 1px var(--line)}
+li button.dot::after{content:"";position:absolute;inset:-5px;border-radius:50%}
+li button.dot:hover{outline:2px solid var(--dim);outline-offset:2px}
+.list{flex-wrap:wrap}
+.list-name,.list-options{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.list-name{flex:1;min-width:0;text-align:start}
+.list-name::after{content:"⌄"}
+.list-name[aria-expanded=true]::after{content:"⌃"}
+.list-options{width:100%;padding:6px 0 6px 26px}
+.picker{margin:auto;border:0;border-radius:20px;background:var(--bg);color:var(--fg);width:min(330px,96%);max-height:96%;padding:10px 14px}
+.picker::backdrop{background:#0006}
+.picker header{padding:0 0 6px;gap:8px}
+.picker b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picker .powertasks-menu{width:100%;grid-template-columns:repeat(8,minmax(0,1fr));justify-items:center;gap:8px 4px}
+.picker .powertasks-menu .swatch{max-width:100%;aspect-ratio:1;height:auto}
+.picker form{grid-column:1/-1;display:flex;justify-self:stretch;justify-content:space-between}
+.picker form input{width:9em;height:34px;background:var(--sub);padding:4px 10px;color:inherit;cursor:text;border-radius:10px;font:inherit}
+@media(prefers-reduced-motion:no-preference){.picker[open],.list-options{animation:popup-note .18s ease-out}}
