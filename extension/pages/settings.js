@@ -47,6 +47,16 @@ function summaries({ settings: chosen, lists, isConnected }) {
   };
 }
 
+function revealCurrentLink() {
+  const link = document.querySelector("nav a[aria-current]");
+  const nav = link.parentElement;
+  const bounds = nav.getBoundingClientRect();
+  const item = link.getBoundingClientRect();
+
+  if (item.left < bounds.left) nav.scrollLeft += item.left - bounds.left;
+  if (item.right > bounds.right) nav.scrollLeft += item.right - bounds.right;
+}
+
 function showCurrent() {
   const wanted = location.hash.slice(1);
   const current = document.getElementById(wanted)?.tagName === "SECTION" ? wanted : "lists";
@@ -56,6 +66,7 @@ function showCurrent() {
     if (link.getAttribute("href") === `#${current}`) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  revealCurrentLink();
   if (settings) scrollPreview(settings);
 }
 
@@ -106,6 +117,7 @@ document.addEventListener("click", (event) => {
   if (closeListMenu() && !event.target.closest("button, input, summary, a")) draw();
 });
 showCurrent();
+window.addEventListener("resize", revealCurrentLink);
 // The previews read the theme's colours when drawn.
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
 draw();

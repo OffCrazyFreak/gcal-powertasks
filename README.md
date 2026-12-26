@@ -19,6 +19,8 @@
 
 PowerTasks automatically colours tasks by list so you can tell work, studies and hobbies apart. Use the toolbar or side panel to find tasks, check deadlines and edit several tasks at once.
 
+The toolbar, side panel, New task window and Settings follow your browser’s light or dark theme. On narrow screens, scroll the Settings tabs sideways to reach all eight sections.
+
 It is a browser extension with no dependencies and no build step, plus a small sign-in server. The code is source-available under BUSL-1.1. PowerTasks is not made or endorsed by Google.
 
 ## Features

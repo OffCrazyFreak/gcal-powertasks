@@ -1,12 +1,21 @@
-body{min-width:320px;padding:16px}
+body{background:var(--shell);padding:8px}
+form{background:var(--bg);border-radius:22px;padding:18px}
 form,fieldset{display:grid;gap:12px}
 fieldset{border:0;min-width:0}
 h1{font-size:16px}
 label{display:grid;gap:4px;font-weight:500;font-size:13px;min-width:0}
 label.check{display:flex;align-items:center;gap:8px;font-weight:400}
 label[hidden]{display:none}
-input:not([type=checkbox]),textarea,select{font:inherit;font-weight:400;color:inherit;background:var(--sub);border:0;border-radius:8px;padding:6px 10px;width:100%;min-width:0}
+input:not([type=checkbox]),textarea,select{font:inherit;font-weight:400;color:inherit;background:var(--sub);border:0;border-radius:12px;padding:9px 12px;width:100%;min-width:0}
 textarea{resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .problem{color:#d1242f}
-button{justify-self:end}
+label:first-child span{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+label input[name=title]{font-size:20px;line-height:28px;background:transparent;border-radius:0;border-bottom:1px solid var(--line);padding:6px 0}
+label input[name=title]:focus{outline:none;border-color:var(--acc);box-shadow:0 1px var(--acc)}
+.priority{grid-template-columns:20px 1fr auto;align-items:center;gap:10px}
+.priority svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.priority select{border-radius:20px}
+button.tonal{justify-self:end;background:var(--acc);color:var(--on);padding:9px 20px}
+button.tonal:hover{background:color-mix(in srgb,var(--acc) 90%,var(--fg))}
+@media(max-width:359px){.two{grid-template-columns:1fr}}
