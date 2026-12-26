@@ -31,7 +31,7 @@ Each Google Tasks list gets its own colour, so work, studies and home are told a
 
 ### Move to today
 
-Unfinished tasks move to today from the toolbar menu, with a preview and Undo, or with Alt+Shift+M. A moved task can show the day it came from. Check its time after moving it because Google can drop the time.
+Unfinished tasks move to today from the toolbar menu, with a preview and Undo, or with Alt+Shift+M. A task moved by this browser can show its original day alongside a late badge. Moves by the separate nightly script or another browser do not write this local history. Check its time after moving it because Google can drop the time.
 
 <img src="docs/screenshots/2-move-to-today.png" alt="Five unfinished tasks moved to today, with an Undo button" width="100%">
 <img src="docs/screenshots/move-to-today.gif" alt="A week before and after unfinished tasks move to today" width="100%">
@@ -58,7 +58,7 @@ Right-click a page, a link or selected text and choose **Add to Google Tasks**.
 
 ### Priorities and deadlines
 
-Open a task in Calendar to give it a priority (Low, Medium, High, Urgent, shown as bars) or a deadline. Google Tasks has no priorities, so they are kept by PowerTasks and do not show in Google's own apps. A repeating task cannot have a deadline.
+Open a task in Calendar to give it a priority (Low, Medium, High, Urgent, shown as bars) or a deadline. Use the priority dropdown and expand Task colour for the palette. PowerTasks supplies a deadline field when it cannot find Calendar’s own. Google Tasks has no priorities, so they are kept by PowerTasks and do not show in Google's own apps. A repeating task cannot have a deadline.
 
 **Priority mark** in settings shows a priority as bars, as a coloured left edge or not at all. A task with bars leaves out the "↩" day it started unless you ask for both.
 

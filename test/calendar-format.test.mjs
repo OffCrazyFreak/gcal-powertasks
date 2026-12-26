@@ -61,3 +61,23 @@ test("a borrowed copy does not pass on its finished look or deadline", () => {
   assert.deepEqual(read({ id: "t", isCopy: true }), { ...done, done: false, deadline: "", since: "", isCopy: true });
   assert.deepEqual(read({ id: "t" }), done);
 });
+
+test("the editor recognises native deadlines and ignores PowerTasks fields", async () => {
+  const { editorControls } = await import("../extension/shared/calendar-format.js");
+  const button = (textContent, own = false) => ({
+    textContent, checkVisibility: () => true, closest: () => own, getClientRects: () => [1], matches: (selector) => selector.startsWith("button"), getAttribute: () => null,
+  });
+  const save = button("Save");
+  const controls = [button("Deadline", true), save];
+  const dialog = { querySelectorAll: () => controls };
+
+  assert.deepEqual(editorControls(dialog), { save, hasDeadline: false });
+  for (const control of [button("Deadline review"), { ...button("Add deadline"), checkVisibility: () => false }]) {
+    controls[0] = control;
+    assert.equal(editorControls(dialog).hasDeadline, false);
+  }
+  for (const label of ["Add deadline", "Ajouter une échéance", "Dodaj rok"]) {
+    controls[0] = button(label);
+    assert.deepEqual(editorControls(dialog), { save, hasDeadline: true });
+  }
+});
